@@ -72,7 +72,7 @@ const MobileNav = memo(() => {
             leaveTo="translate-x-full"
             unmount={false}
           >
-            <DialogPanel className="paper-popover fixed right-0 top-0 z-70 h-full w-80 max-w-[85vw] border-l">
+            <DialogPanel className="paper-popover fixed right-0 top-0 z-70 h-full w-80 max-w-[85vw] overflow-y-auto border-l">
               {/* 关闭按钮 */}
               <div className="flex justify-end p-4">
                 <button
@@ -93,7 +93,7 @@ const MobileNav = memo(() => {
               </div>
 
               {/* 导航菜单 */}
-              <nav className="flex flex-col space-y-2 overflow-y-auto px-6 pb-6">
+              <nav className="flex flex-col space-y-2 px-6 pb-6">
                 {headerNavLinks.map((link, index) => (
                   <TransitionChild
                     key={link.key}
@@ -139,8 +139,8 @@ const MobileNav = memo(() => {
                 ))}
               </nav>
 
-              <div className="px-8 py-3">
-                <LanguageSwitcher />
+              <div className="px-6 py-3">
+                <LanguageSwitcher inDrawer />
               </div>
             </DialogPanel>
           </TransitionChild>

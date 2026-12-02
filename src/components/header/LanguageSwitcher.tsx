@@ -9,7 +9,7 @@ import { routing } from '@/i18n/routing';
 
 type Locale = (typeof routing.locales)[number];
 
-export default function LanguageSwitcher() {
+export default function LanguageSwitcher({ inDrawer = false }: { inDrawer?: boolean }) {
   const locale = useLocale() as Locale;
   const pathname = usePathname();
   const router = useRouter();
@@ -24,21 +24,35 @@ export default function LanguageSwitcher() {
   return (
     <Listbox as="div" className="relative" value={locale} onChange={handleChange}>
       <ListboxButton
-        className="flex h-9 items-center gap-1 rounded-md px-1 text-paper-accent transition-colors hover:bg-paper-inset sm:px-2"
+        className={clsx(
+          'flex h-9 items-center rounded-md text-paper-accent transition-colors hover:bg-paper-inset',
+          inDrawer ? 'w-full gap-2 px-3 text-sm' : 'gap-1 px-1 sm:px-2'
+        )}
         aria-label={t('switchLanguage')}
         title={t('switchLanguage')}
       >
         {({ open }) => (
           <>
             <Languages className="h-[18px] w-[18px]" aria-hidden="true" />
+            {inDrawer && <span>{t('switchLanguage')}</span>}
             <ChevronDown
-              className={clsx('h-3.5 w-3.5 transition-transform duration-200', open && 'rotate-180')}
+              className={clsx(
+                'h-3.5 w-3.5 transition-transform duration-200',
+                inDrawer && 'ml-auto',
+                open && 'rotate-180'
+              )}
               aria-hidden="true"
             />
           </>
         )}
       </ListboxButton>
-      <ListboxOptions className="paper-popover absolute right-0 z-50 mt-3 w-32 rounded-xl p-2 focus:outline-hidden">
+      <ListboxOptions
+        modal={!inDrawer}
+        className={clsx(
+          'paper-popover rounded-xl p-2 focus:outline-hidden',
+          inDrawer ? 'mt-2' : 'absolute right-0 z-50 mt-3 w-32'
+        )}
+      >
         {routing.locales.map((value) => (
           <ListboxOption key={value} value={value}>
             {({ focus, selected }) => (
