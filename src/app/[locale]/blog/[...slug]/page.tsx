@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { hasLocale } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
+import { articleMdxComponents } from '@/components/blog/articleMdxComponents';
 import { bodyModules } from '@/data/generated/body-modules';
 import { articles, authors } from '@/data/published-content';
 import siteMetadata from '@/data/siteMetadata';
@@ -14,6 +15,9 @@ import 'react-medium-image-zoom/dist/styles.css';
 import 'remark-github-blockquote-alert/alert.css';
 
 type Props = { params: Promise<{ locale: string; slug: string[] }> };
+
+// Article navigation can wait for slug validation before rendering.
+export const instant = false;
 
 function articlePath(slug: string) {
   return '/blog/' + slug.split('/').map(encodeURIComponent).join('/');
@@ -91,7 +95,7 @@ export default async function ArticlePage({ params }: Props) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       <Layout content={post} authorDetails={authorDetails} headings={headings} prev={prev} next={next}>
-        <Body />
+        <Body components={articleMdxComponents} />
       </Layout>
     </>
   );
