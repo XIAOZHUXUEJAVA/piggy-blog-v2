@@ -1,0 +1,23 @@
+.root {
+  display: inline-block;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.visual {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Keep the original text's metrics so the surrounding underline stays still. */
+.placeholder {
+  visibility: hidden;
+}
+
+.scramble {
+  position: absolute;
+  inset: 0;
+}

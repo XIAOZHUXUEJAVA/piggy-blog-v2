@@ -1,0 +1,33 @@
+.visual {
+  position: relative;
+  display: inline-block;
+  white-space: pre;
+}
+
+.placeholder {
+  visibility: hidden;
+}
+
+.typed {
+  position: absolute;
+  inset: 0;
+  text-align: start;
+}
+
+.cursor {
+  position: absolute;
+  animation: blink 1s steps(1) infinite;
+  font-weight: 400;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor {
+    display: none;
+  }
+}

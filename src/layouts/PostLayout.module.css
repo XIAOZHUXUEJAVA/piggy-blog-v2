@@ -1,0 +1,157 @@
+.shell {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+.article {
+  width: 100%;
+  min-width: 0;
+  max-width: 49rem;
+  margin-inline: auto;
+  padding: clamp(1.25rem, 3.2vw, 3rem);
+}
+
+.back {
+  max-width: 49rem;
+  margin-inline: auto;
+}
+
+.sidebar {
+  display: none;
+  align-self: stretch;
+  min-width: 0;
+}
+
+.sticky {
+  position: sticky;
+  top: 7.5rem;
+  max-height: calc(100dvh - 9rem);
+  padding-top: 0.375rem;
+}
+
+.meta {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.625rem;
+  color: var(--paper-muted);
+  font-family: var(--font-site);
+  font-size: 0.75rem;
+  line-height: 1.8;
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+}
+
+.metaRow dt::after {
+  margin-left: 0.5rem;
+  content: '·';
+}
+
+.metaRow dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.625rem;
+}
+
+.metaRow a {
+  color: var(--paper-accent);
+  text-underline-offset: 4px;
+}
+
+.metaRow a:hover {
+  text-decoration: underline;
+}
+
+.metaRow a {
+  display: inline-flex;
+  min-height: 1.5rem;
+  align-items: center;
+}
+
+.shell :global(.post-prose) {
+  line-height: 2;
+}
+
+.shell :global(.post-prose h2) {
+  margin-top: 2.5em;
+  letter-spacing: -0.025em;
+}
+
+.shell :global(.post-prose h3) {
+  margin-top: 2em;
+}
+
+.shell :global(.post-prose > :first-child) {
+  margin-top: 0;
+}
+
+.shell :global(.post-prose :where(h1, h2, h3, h4, h5, h6)),
+.article,
+.start {
+  scroll-margin-top: 8rem;
+}
+
+:global(html):has(.shell) {
+  scroll-behavior: smooth;
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr) 14.5rem;
+    gap: clamp(2rem, 4vw, 4rem);
+  }
+
+  .withoutToc {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .article {
+    max-width: none;
+  }
+
+  .withoutToc .article {
+    max-width: 49rem;
+  }
+
+  .back {
+    max-width: none;
+  }
+
+  .sidebar {
+    display: block;
+    padding-top: 1.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(html):has(.shell) {
+    scroll-behavior: auto;
+  }
+}
+
+@media print {
+  .grid {
+    display: block;
+  }
+
+  .sidebar,
+  .back {
+    display: none;
+  }
+
+  .article {
+    max-width: none;
+    padding: 0;
+  }
+}

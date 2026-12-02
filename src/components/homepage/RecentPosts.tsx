@@ -1,0 +1,97 @@
+'use client';
+
+import { useState } from 'react';
+import type { PostSummary } from '@/data/published-content';
+import { FileText, Folder } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import Link from '@/components/ui/Link';
+import { TypingAnimation } from '@/components/ui/typing-animation';
+import styles from './PaperSurface.module.css';
+
+const recentPostLimit = 5;
+
+export default function RecentPosts({ posts, topics }: { posts: PostSummary[]; topics: string[] }) {
+  const t = useTranslations('Homepage');
+  const recentPosts = posts.slice(0, recentPostLimit);
+  const [postsReady, setPostsReady] = useState(false);
+  const [topicsReady, setTopicsReady] = useState(false);
+
+  return (
+    <div className={styles.recentSection}>
+      <section className={styles.terminalPane} aria-labelledby="recent-posts-title">
+        <header className={styles.terminalHeading}>
+          <div className={styles.terminalTitle}>
+            <h2 id="recent-posts-title">
+              <span className="sr-only">{t('recentPosts')}</span>
+              <code className={styles.command} aria-hidden="true">
+                <span>$ </span>
+                <TypingAnimation duration={40} delay={200} onComplete={() => setPostsReady(true)}>
+                  {`ls -1t ~/blog | head -n ${recentPostLimit}`}
+                </TypingAnimation>
+              </code>
+            </h2>
+            <Link href="/archive" className={styles.archiveLink} data-ready={postsReady} aria-hidden={!postsReady}>
+              {t('discoverAllPosts')} <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+        </header>
+        <div className={styles.terminalOutput} data-ready={postsReady} aria-hidden={!postsReady}>
+          <p className={styles.outputPath}>~/blog</p>
+          {recentPosts.length > 0 ? (
+            <ol className={styles.recentList} role="list">
+              {recentPosts.map((post) => (
+                <li key={post.slug}>
+                  <Link href={`/blog/${post.slug}`} className={styles.recentRow}>
+                    <FileText size={15} aria-hidden="true" />
+                    <span className={styles.rowTitle}>{post.title}</span>
+                    <time className={styles.rowDate} dateTime={post.date}>
+                      {new Date(post.date).toISOString().slice(0, 10)}
+                    </time>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className={styles.emptyState}>{t('noPostsFound')}</p>
+          )}
+        </div>
+      </section>
+
+      <nav className={styles.terminalPane} aria-labelledby="home-topics-title">
+        <header className={styles.terminalHeading}>
+          <div className={styles.terminalTitle}>
+            <h2 id="home-topics-title">
+              <span className="sr-only">{t('browseTopics')}</span>
+              <code className={styles.command} aria-hidden="true">
+                <span>$ </span>
+                <TypingAnimation duration={60} delay={350} onComplete={() => setTopicsReady(true)}>
+                  {'ls -F ~/tags'}
+                </TypingAnimation>
+              </code>
+            </h2>
+          </div>
+        </header>
+        <div className={styles.terminalOutput} data-ready={topicsReady} aria-hidden={!topicsReady}>
+          <p className={styles.outputPath}>~/tags</p>
+          {topics.length > 0 ? (
+            <ul className={styles.topicLinks} role="list">
+              {topics.map((tag) => (
+                <li key={tag}>
+                  <Link href={`/tags/${encodeURIComponent(tag)}`} className={styles.topicLink}>
+                    <Folder size={15} aria-hidden="true" />
+                    <span>
+                      {tag}
+                      <span aria-hidden="true">/</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className={styles.emptyState}>{t('noTopicsFound')}</p>
+          )}
+        </div>
+      </nav>
+    </div>
+  );
+}
