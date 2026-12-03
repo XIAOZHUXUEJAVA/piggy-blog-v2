@@ -32,7 +32,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-      <main className={styles.main}>{children}</main>
+      <main className={`site-container ${styles.main}`}>{children}</main>
     </PaperDocument>
   );
 }

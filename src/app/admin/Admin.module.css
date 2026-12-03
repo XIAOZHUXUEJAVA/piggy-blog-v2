@@ -33,9 +33,7 @@
 }
 
 .main {
-  max-width: 76rem;
-  margin-inline: auto;
-  padding: clamp(2rem, 5vw, 4.5rem) clamp(1rem, 4vw, 2rem) 4rem;
+  padding-block: clamp(2rem, 5vw, 4.5rem) 4rem;
 }
 
 .access {
@@ -203,7 +201,7 @@
   --scroll-thumb: color-mix(in srgb, var(--paper-accent) 60%, transparent);
 
   display: grid;
-  grid-template-columns: clamp(14rem, 24vw, 18rem) minmax(0, 1fr);
+  grid-template-columns: clamp(14rem, 24%, 20rem) minmax(0, 1fr);
   align-items: start;
   gap: 1rem clamp(1rem, 2.5vw, 1.75rem);
 }
