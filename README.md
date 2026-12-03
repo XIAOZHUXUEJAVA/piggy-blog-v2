@@ -17,3 +17,55 @@ pnpm dev
 pnpm lint
 pnpm build
 ```
+
+## 网页发文
+
+部署后访问 `/admin`，使用博客仓库所属的 GitHub 账号登录。可以从仓库文件树打开文章，也可以新建文章或导入 `.md` 和 `.mdx` 文件。编辑时可预览 Markdown，草稿会保存在当前浏览器。发布会把文章提交到 `piggy-blog-v2` 的 `main` 分支，页面会显示 Netlify 部署状态。
+
+### 1. 创建 GitHub OAuth App
+
+1. 在 GitHub 打开 **Settings → Developer settings → OAuth Apps → New OAuth App**。
+2. 填写应用名称和 **Homepage URL**。主页地址填你的正式站点地址，例如 `https://your-site.example`。
+3. 在 **Authorization callback URL** 填同一个站点地址加上 `/api/auth/callback/github`，例如 `https://your-site.example/api/auth/callback/github`。
+4. 注册应用后，复制 **Client ID** 到 `AUTH_GITHUB_ID`。点击 **Generate a new client secret**，把生成的值填入 `AUTH_GITHUB_SECRET`。
+
+[GitHub 创建 OAuth App 的文档](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app)
+
+### 2. 生成登录会话密钥
+
+在本地运行以下命令，把输出填入 `AUTH_SECRET`。
+
+```powershell
+node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"
+```
+
+### 3. 创建发文 Token
+
+1. 在 GitHub 打开 **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**。
+2. 填写 Token 名称和有效期。**Resource owner** 选择博客仓库的所有者。
+3. 在 **Repository access** 选择 **Only select repositories**，勾选 `piggy-blog-v2`。
+4. 在 **Repository permissions** 下把 **Contents** 设为 **Read and write**。生成后复制 Token，填入 `BLOG_GITHUB_TOKEN`。
+
+[GitHub 创建 fine-grained Token 的文档](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#creating-a-fine-grained-personal-access-token)
+
+### 4. 配置 Netlify 环境变量
+
+在 Netlify 项目里打开 **Project configuration → Environment variables**，为正式部署添加以下变量。若界面提供变量范围选项，确保包含 **Functions**。配置完成后重新部署，再访问 `/admin`。
+
+| 变量 | 填写内容 |
+| --- | --- |
+| `AUTH_URL` | 正式站点的协议和域名，例如 `https://your-site.example`。使用和 OAuth 回调相同的域名。 |
+| `AUTH_GITHUB_ID` | GitHub OAuth App 的 Client ID |
+| `AUTH_GITHUB_SECRET` | GitHub OAuth App 的 Client secret |
+| `AUTH_SECRET` | 第 2 步生成的随机值 |
+| `BLOG_GITHUB_TOKEN` | 第 3 步生成的 fine-grained Token |
+
+`AUTH_URL` 是公开的站点地址，可以按普通配置值保存。Client secret、会话密钥和发文 Token 只填写到 Netlify 的环境变量里。
+
+[Netlify 环境变量文档](https://docs.netlify.com/build/environment-variables/get-started/)
+
+### Netlify 扫描命中 `AUTH_URL`
+
+如果部署日志报告 `AUTH_URL` 的值出现在 README，检查该次部署对应的提交。真实站点地址可能直接写在配置示例里，也可能是完整 OAuth 回调地址的一部分。把文档中的两处示例都换成占位域名，保留 Netlify 里的真实配置值，再部署包含文档修正的提交。其他凭据继续由密钥扫描保护。
+
+[Netlify 密钥扫描文档](https://docs.netlify.com/build/environment-variables/secrets-controller/#configure-secrets-scanning)

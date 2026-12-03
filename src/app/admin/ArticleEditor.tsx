@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowUpRight, Check, Clock3, Eye, FilePlus, Pencil, Send, Upload } from 'lucide-react';
+import { Description, Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
+import { ArrowUpRight, Check, Clock3, Eye, FilePlus, NotebookPen, Pencil, Send, Upload } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import rehypeKatex from 'rehype-katex';
 import remarkGfm from 'remark-gfm';
@@ -40,6 +41,7 @@ export default function ArticleEditor({ articleTitles }: { articleTitles: (reado
   const [error, setError] = useState('');
   const [listError, setListError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [pendingSwitch, setPendingSwitch] = useState<{ label: string; run: () => void } | null>(null);
   const [preview, setPreview] = useState(false);
   const [publication, setPublication] = useState<ArticlePublication | null>(null);
   const [publishedRevision, setPublishedRevision] = useState('');
@@ -119,14 +121,20 @@ export default function ArticleEditor({ articleTitles }: { articleTitles: (reado
     setPreview(false);
     setPublication(null);
     if (window.matchMedia('(max-width: 767px)').matches) {
-      editorRef.current?.focus({ preventScroll: true });
-      editorRef.current?.scrollIntoView({ block: 'start' });
+      window.requestAnimationFrame(() => {
+        editorRef.current?.focus({ preventScroll: true });
+        editorRef.current?.scrollIntoView({ block: 'start' });
+      });
     }
   }
 
-  function canSwitch() {
+  function requestSwitch(label: string, run: () => void) {
     const edited = Object.entries(draft).some(([field, value]) => value !== baseline[field as keyof ArticleDraft]);
-    return !edited || window.confirm('切换文章会替换当前浏览器里的草稿。继续吗？');
+    if (edited) {
+      setPendingSwitch({ label, run });
+    } else {
+      run();
+    }
   }
 
   async function work(action: () => Promise<void>) {
@@ -142,23 +150,23 @@ export default function ArticleEditor({ articleTitles }: { articleTitles: (reado
   }
 
   function upload(file?: File) {
-    if (!file || !canSwitch()) return;
-    void work(async () => {
+    if (!file) return;
+    requestSwitch('导入 Markdown', () => work(async () => {
       if (file.size > articleSizeLimit) throw new Error('文章大小不能超过 256 KB。');
       const next = await adminRequest<ArticleDraft>('', {
         action: 'import', filename: file.name, source: await file.text(),
       });
       switchArticle({ ...next, date: next.date || emptyDraft().date }, true);
-    });
+    }));
   }
 
   function openArticle(slug: string) {
-    if ((slug === draft.slug && draft.sha !== null) || !canSwitch()) return;
-    void work(async () => {
+    if (slug === draft.slug && draft.sha !== null) return;
+    requestSwitch('切换文章', () => work(async () => {
       const next = await adminRequest<ArticleDraft>('?' + new URLSearchParams({ slug }));
       if (next.title) setTitles((current) => new Map(current).set(slug, next.title));
       switchArticle(next);
-    });
+    }));
   }
 
   function publish(event: FormEvent<HTMLFormElement>) {
@@ -180,9 +188,8 @@ export default function ArticleEditor({ articleTitles }: { articleTitles: (reado
   return (
     <div className={styles.workspace}>
       <div className={styles.toolbar}>
-        <button type="button" disabled={busy} className="paper-button" onClick={() => {
-          if (canSwitch()) switchArticle(emptyDraft());
-        }}>
+        <button type="button" disabled={busy} className="paper-button"
+          onClick={() => requestSwitch('新建文章', () => switchArticle(emptyDraft()))}>
           <FilePlus size={16} aria-hidden="true" />
           新建文章
         </button>
@@ -291,6 +298,33 @@ export default function ArticleEditor({ articleTitles }: { articleTitles: (reado
           </div>
         )}
       </section>
+      {pendingSwitch && (
+        <Dialog open onClose={() => setPendingSwitch(null)} className={styles.draftDialog} role="alertdialog">
+          <DialogBackdrop className={styles.draftBackdrop} />
+          <div className={styles.draftDialogPosition}>
+            <DialogPanel className={`paper-reading post-article ${styles.draftPanel}`}>
+              <div className={styles.draftHeading}>
+                <span className={styles.draftIcon}><NotebookPen size={20} aria-hidden="true" /></span>
+                <DialogTitle className={styles.draftTitle}>替换当前草稿？</DialogTitle>
+              </div>
+              <Description className={styles.description}>
+                继续操作会替换当前浏览器里的草稿。你可以先回到编辑器，保留这些改动。
+              </Description>
+              <div className={styles.draftActions}>
+                <button type="button" className="paper-button" data-autofocus onClick={() => setPendingSwitch(null)}>
+                  保留草稿
+                </button>
+                <button type="button" className={`paper-button ${styles.primary}`} onClick={() => {
+                  setPendingSwitch(null);
+                  pendingSwitch.run();
+                }}>
+                  {pendingSwitch.label}
+                </button>
+              </div>
+            </DialogPanel>
+          </div>
+        </Dialog>
+      )}
     </div>
   );
 }
