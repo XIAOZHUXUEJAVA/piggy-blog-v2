@@ -23,23 +23,24 @@ const repoApi = 'https://api.github.com/repos/' + githubOwner + '/piggy-blog-v2'
 const branch = 'main';
 const articleDirectory = 'src/content/blog/';
 
+export type ArticleErrorKey = keyof typeof import('@/messages/zh.json')['Admin']['errors'];
+
 export class ArticleError extends Error {
-  constructor(message: string, readonly status = 400) {
-    super(message);
+  constructor(readonly key: ArticleErrorKey, readonly status = 400, readonly values?: Record<string, string>) {
+    super(key);
   }
 }
 
 const slugSchema = z.string().max(200).regex(
   /^[\p{L}\p{N}][\p{L}\p{N}_-]*(?:\/[\p{L}\p{N}][\p{L}\p{N}_-]*)*$/u,
-  '文章路径只能使用文字、数字、下划线、连字符和目录分隔符。',
 );
 const shaSchema = z.string().regex(/^[a-f0-9]{40}$/);
 const saveInput = z.object({
   action: z.enum(['publish', 'saveDraft']),
   slug: slugSchema,
   sha: shaSchema.nullable(),
-  title: z.string().trim().min(1, '请输入标题。').max(200),
-  date: z.string().trim().min(1, '请输入发布日期。'),
+  title: z.string().trim().min(1).max(200),
+  date: z.string().trim().min(1),
   tags: z.string().max(1000),
   summary: z.string().trim().max(2000),
   body: z.string().max(articleSizeLimit),
@@ -66,7 +67,7 @@ function parseMetadata(frontmatter: string): Record<string, unknown> {
     if (!data || typeof data !== 'object' || Array.isArray(data) || content) throw new Error();
     return data;
   } catch {
-    throw new ArticleError('文章开头的 YAML 信息格式有误。');
+    throw new ArticleError('invalidYaml');
   }
 }
 
@@ -87,7 +88,7 @@ function readArticle(source: string, slug: string, sha: string | null): { editor
 
 async function github(path: string, options: RequestInit = {}) {
   const token = process.env.BLOG_GITHUB_TOKEN;
-  if (!token) throw new ArticleError('Netlify 尚未配置博客发文凭据。', 503);
+  if (!token) throw new ArticleError('missingToken', 503);
   const response = await fetch(repoApi + path, {
     ...options,
     cache: 'no-store',
@@ -99,7 +100,7 @@ async function github(path: string, options: RequestInit = {}) {
     },
   });
   if (response.ok || [404, 409, 422].includes(response.status)) return response;
-  throw new ArticleError('GitHub 请求失败，请检查发文 Token 的有效期和仓库权限。', 502);
+  throw new ArticleError('githubFailed', 502);
 }
 
 function githubFilePath(slug: string) {
@@ -108,9 +109,9 @@ function githubFilePath(slug: string) {
 
 async function listArticleFiles() {
   const response = await github('/git/trees/' + branch + '?recursive=1');
-  if (!response.ok) throw new ArticleError('无法读取博客仓库的 main 分支。', 502);
+  if (!response.ok) throw new ArticleError('branchReadFailed', 502);
   const data: { truncated?: boolean; tree: { path: string; type: string; sha: string; size?: number }[] } = await response.json();
-  if (data.truncated) throw new ArticleError('GitHub 传回的文章列表不完整。', 502);
+  if (data.truncated) throw new ArticleError('incompleteList', 502);
   return data.tree
     .filter(({ path, type }) => type === 'blob' && path.startsWith(articleDirectory) && path.endsWith('.mdx'))
     .map(({ path, sha, size }) => ({ slug: path.slice(articleDirectory.length, -4), sha, size }))
@@ -129,7 +130,7 @@ export async function listRepositoryArticles() {
       const unknown = { slug, title: '', isDraft: null };
       if (size !== undefined && size > articleSizeLimit) return unknown;
       const response = await github('/git/blobs/' + shaSchema.parse(sha));
-      if (!response.ok) throw new ArticleError('无法读取 GitHub 文章状态，请重试。', 502);
+      if (!response.ok) throw new ArticleError('articleStatusFailed', 502);
       const blob: { content: string; size: number; encoding: string } = await response.json();
       if (blob.size > articleSizeLimit || blob.encoding !== 'base64') return unknown;
 
@@ -149,10 +150,10 @@ export async function listRepositoryArticles() {
 async function fetchArticle(slug: string) {
   const response = await github(githubFilePath(slug) + '?ref=' + branch);
   if (response.status === 404) return null;
-  if (!response.ok) throw new ArticleError('无法从 GitHub 读取文章。', 502);
+  if (!response.ok) throw new ArticleError('articleReadFailed', 502);
   const file: { content: string; sha: string; encoding: string; size: number } = await response.json();
   if (file.size > articleSizeLimit || file.encoding !== 'base64') {
-    throw new ArticleError('文章大于 256 KB，网页编辑器无法打开。');
+    throw new ArticleError('articleTooLarge');
   }
   return { source: Buffer.from(file.content, 'base64').toString('utf8'), sha: file.sha };
 }
@@ -160,7 +161,7 @@ async function fetchArticle(slug: string) {
 export async function loadArticle(slug: string) {
   const path = slugSchema.parse(slug);
   const file = await fetchArticle(path);
-  if (!file) throw new ArticleError('找不到这篇文章。', 404);
+  if (!file) throw new ArticleError('articleNotFound', 404);
   const { editor, isDraft } = readArticle(file.source, path, file.sha);
   return { ...editor, isDraft };
 }
@@ -181,7 +182,7 @@ function rejectExecutableMdx() {
         if (jsx.name === 'br' && jsx.attributes.length === 0) return;
       }
       if (node.type.startsWith('mdx')) {
-        throw new Error('网页发布支持 Markdown 和 <br />。请将 JSX 或 JavaScript 表达式放进代码块。');
+        throw new ArticleError('unsupportedMdx');
       }
     });
   };
@@ -195,13 +196,14 @@ async function validateMdx(source: string) {
       rehypePlugins: [rehypeSlug, rehypeArticle, rehypeKatex, [rehypePrism, { defaultLanguage: 'js', ignoreMissing: true }]],
     });
   } catch (error) {
-    throw new ArticleError('正文无法编译。' + (error instanceof Error ? error.message : '请检查 Markdown 格式。'));
+    if (error instanceof ArticleError) throw error;
+    throw new ArticleError('compileFailed', 400, { details: error instanceof Error ? error.message : '' });
   }
 }
 
 export async function importArticle(input: unknown) {
   const { filename, source } = importInput.parse(input);
-  if (!/\.mdx?$/i.test(filename)) throw new ArticleError('请选择 .md 或 .mdx 文件。');
+  if (!/\.mdx?$/i.test(filename)) throw new ArticleError('incorrectFileType');
   const slug = filename.replace(/\.mdx?$/i, '').toLowerCase()
     .replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^[-_]+|[-_]+$/g, '');
   return readArticle(source, slug.slice(0, 200), null).editor;
@@ -210,7 +212,7 @@ export async function importArticle(input: unknown) {
 export async function saveArticle(input: unknown): Promise<ArticleSave> {
   const draft = saveInput.parse(input);
   const isDraft = draft.action === 'saveDraft';
-  if (!isDraft && !draft.body.trim()) throw new ArticleError('请输入文章正文。');
+  if (!isDraft && !draft.body.trim()) throw new ArticleError('bodyRequired');
   const slug = draft.sha ? draft.slug : draft.slug.toLowerCase();
   const data: Record<string, unknown> = {
     ...parseMetadata(draft.frontmatter),
@@ -223,16 +225,16 @@ export async function saveArticle(input: unknown): Promise<ArticleSave> {
   else delete data.summary;
   const metadata = articleSchema.parse(data);
   for (const author of metadata.authors) {
-    if (!Object.hasOwn(authors, author)) throw new ArticleError('找不到文章作者 ' + author + '。');
+    if (!Object.hasOwn(authors, author)) throw new ArticleError('unknownAuthor', 400, { author });
   }
 
   if (draft.sha) data.lastmod = new Date().toISOString();
   const source = matter.stringify(draft.body, data).replace(/\r\n/g, '\n');
-  if (Buffer.byteLength(source) > articleSizeLimit) throw new ArticleError('文章大小不能超过 256 KB。');
+  if (Buffer.byteLength(source) > articleSizeLimit) throw new ArticleError('sizeLimit');
   await validateMdx(source);
 
   if (!draft.sha && (await listArticleFiles()).some((file) => file.slug.toLowerCase() === slug.toLowerCase())) {
-    throw new ArticleError('这条文章路径已经存在，请换一个路径，或打开旧文章进行修改。', 409);
+    throw new ArticleError('duplicateSlug', 409);
   }
   // GitHub requires the original blob SHA for edits and rejects overwrites without it.
   const response = await github(githubFilePath(slug), {
@@ -245,9 +247,9 @@ export async function saveArticle(input: unknown): Promise<ArticleSave> {
     }),
   });
   if ([409, 422].includes(response.status) || (response.status === 404 && draft.sha)) {
-    throw new ArticleError('GitHub 没有接受提交。请重新打开文章确认版本，或检查 main 分支的写入权限。', 409);
+    throw new ArticleError('saveConflict', 409);
   }
-  if (!response.ok) throw new ArticleError('无法提交文章，请检查 GitHub 仓库权限。', 502);
+  if (!response.ok) throw new ArticleError('saveFailed', 502);
   const result: { content: { sha: string }; commit?: { html_url?: string } } = await response.json();
   return {
     kind: isDraft ? 'draft' : 'published',
@@ -266,9 +268,9 @@ export async function deleteArticle(input: unknown): Promise<ArticleDeletion> {
     body: JSON.stringify({ branch, sha, message: 'Delete article: ' + slug }),
   });
   if ([404, 409, 422].includes(response.status)) {
-    throw new ArticleError('无法删除此版本。请重新打开文章确认版本，或检查 main 分支的写入权限。', 409);
+    throw new ArticleError('deleteConflict', 409);
   }
-  if (!response.ok) throw new ArticleError('无法删除文章，请检查 GitHub 仓库权限。', 502);
+  if (!response.ok) throw new ArticleError('deleteFailed', 502);
   const result: { commit?: { html_url?: string } } = await response.json();
   return { kind: 'deleted', slug, revision: 'deleted', commit: result.commit?.html_url ?? null };
 }

@@ -110,8 +110,9 @@
 }
 
 .draftDialog {
-  position: relative;
+  position: fixed;
   z-index: 60;
+  inset: 0;
 }
 
 .draftBackdrop,
@@ -577,11 +578,13 @@ textarea.control {
   }
 }
 
-@media (max-width: 379px) {
+@media (max-width: 479px) {
   .brand span {
     display: none;
   }
+}
 
+@media (max-width: 379px) {
   .saveActions,
   .publishRow button {
     width: 100%;

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { ChevronRight, FileText, Folder, FolderOpen, Search } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import treeStyles from '@/components/archive/ArchiveFileTree.module.css';
 import type { RepositoryArticle } from '@/data/admin-article';
 import styles from './Admin.module.css';
@@ -47,6 +48,7 @@ function articleTree(articles: RepositoryArticle[]) {
 
 function TreeEntries({ directory, ...actions }: TreeActions & { directory: Directory }) {
   const { activeSlug, busy, onOpen } = actions;
+  const t = useTranslations('Admin.repository');
 
   return (
     <>
@@ -81,7 +83,7 @@ function TreeEntries({ directory, ...actions }: TreeActions & { directory: Direc
               <span>
                 {title || filename}
                 {isDraft !== false && (
-                  <span className={styles.draftBadge}>{isDraft ? '草稿' : '状态未知'}</span>
+                  <span className={styles.draftBadge}>{t(isDraft ? 'draft' : 'unknown')}</span>
                 )}
               </span>
             </button>
@@ -92,15 +94,12 @@ function TreeEntries({ directory, ...actions }: TreeActions & { directory: Direc
   );
 }
 
-const filters = [
-  { value: 'all', label: '全部' },
-  { value: 'published', label: '已发布' },
-  { value: 'draft', label: '草稿' },
-] as const;
+const filters = ['all', 'published', 'draft'] as const;
 
 export default function RepositoryFileTree({ articles, error, ...actions }: Props) {
+  const t = useTranslations('Admin.repository');
   const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState<(typeof filters)[number]['value']>('all');
+  const [filter, setFilter] = useState<(typeof filters)[number]>('all');
   const query = search.trim().toLowerCase();
   const directory = useMemo(() => {
     const matching = articles?.filter(({ slug, title, isDraft }) =>
@@ -113,25 +112,25 @@ export default function RepositoryFileTree({ articles, error, ...actions }: Prop
 
   return (
     <aside className={`paper-surface ${styles.repository}`} aria-labelledby="repository-heading">
-      <h2 id="repository-heading">仓库文章</h2>
+      <h2 id="repository-heading">{t('title')}</h2>
       {articles && (
-        <div className={styles.repositoryFilters} role="group" aria-label="按文章状态筛选">
-          {filters.map(({ value, label }) => (
+        <div className={styles.repositoryFilters} role="group" aria-label={t('filter')}>
+          {filters.map((value) => (
             <button key={value} type="button" className="paper-tag" aria-pressed={filter === value}
               onClick={() => setFilter(value)}>
-              {label}
+              {t(value)}
             </button>
           ))}
         </div>
       )}
       {articles && articles.length > 0 && (
         <label className={styles.repositorySearch}>
-          <span className="sr-only">搜索仓库文章</span>
+          <span className="sr-only">{t('search')}</span>
           <Search size={15} aria-hidden="true" />
           <input
             className={styles.control}
             type="search"
-            placeholder="搜索标题或文件名"
+            placeholder={t('placeholder')}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
@@ -147,7 +146,7 @@ export default function RepositoryFileTree({ articles, error, ...actions }: Prop
         </div>
       ) : !error && (
         <p role="status" className={styles.repositoryMessage}>
-          {articles === null ? '正在读取仓库文章…' : query || filter !== 'all' ? '没有匹配的文章。' : '仓库里还没有文章。'}
+          {t(articles === null ? 'loading' : query || filter !== 'all' ? 'noMatches' : 'empty')}
         </p>
       )}
     </aside>

@@ -5,3 +5,5 @@ export const routing = defineRouting({
   defaultLocale: 'zh',
   localePrefix: 'as-needed',
 });
+
+export type SiteLocale = (typeof routing.locales)[number];
