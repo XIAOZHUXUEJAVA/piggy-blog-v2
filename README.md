@@ -70,7 +70,7 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'
 
 ### Netlify 扫描命中 `AUTH_URL`
 
-如果部署日志报告 `AUTH_URL` 命中 README 的在线预览链接，请在 Netlify 中把 `AUTH_URL` 配置为普通环境变量。如果它已被标记为密钥，需要用同一个地址重新创建这个变量，并保留原来的范围和部署上下文。登录密钥和发文 Token 仍应标记为密钥。
+在线预览链接会公开站点地址，因此仓库里的 [Netlify 配置](netlify.toml) 将 `AUTH_URL` 单独排除在密钥值扫描之外。登录密钥和发文 Token 仍由 Netlify 扫描。如果旧部署的日志报告预览链接命中 `AUTH_URL`，请部署包含这份配置的提交。
 
 [Netlify 密钥扫描文档](https://docs.netlify.com/build/environment-variables/secrets-controller/#configure-secrets-scanning)
 
