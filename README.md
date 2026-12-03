@@ -2,6 +2,8 @@
 
 使用 pnpm、Next.js App Router、TypeScript 和 Tailwind CSS 4。
 
+[在线预览](https://xiaozhulzq.netlify.app)
+
 ## 本地运行
 
 ```powershell
@@ -66,6 +68,10 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'
 
 ### Netlify 扫描命中 `AUTH_URL`
 
-如果部署日志报告 `AUTH_URL` 的值出现在 README，检查该次部署对应的提交。真实站点地址可能直接写在配置示例里，也可能是完整 OAuth 回调地址的一部分。把文档中的两处示例都换成占位域名，保留 Netlify 里的真实配置值，再部署包含文档修正的提交。其他凭据继续由密钥扫描保护。
+如果部署日志报告 `AUTH_URL` 命中 README 的在线预览链接，请在 Netlify 中把 `AUTH_URL` 配置为普通环境变量。如果它已被标记为密钥，需要用同一个地址重新创建这个变量，并保留原来的范围和部署上下文。登录密钥和发文 Token 仍应标记为密钥。
 
 [Netlify 密钥扫描文档](https://docs.netlify.com/build/environment-variables/secrets-controller/#configure-secrets-scanning)
+
+## 许可证
+
+本项目使用 [MIT 许可证](LICENSE)。
