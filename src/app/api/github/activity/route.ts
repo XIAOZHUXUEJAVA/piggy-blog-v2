@@ -1,5 +1,6 @@
 import { connection } from 'next/server';
 import { EnvHttpProxyAgent, fetch as fetchWithDispatcher } from 'undici';
+import { z } from 'zod';
 import { githubUsername, type GitHubActivityData } from '@/data/github-activity';
 
 const dispatcher = new EnvHttpProxyAgent();
@@ -25,19 +26,27 @@ const query = `
   }
 `;
 
-type CalendarDay = { date: string; contributionCount: number; weekday: number };
+const calendarDaySchema = z.object({
+  date: z.iso.date(),
+  contributionCount: z.int().nonnegative(),
+  weekday: z.int().min(0).max(6),
+});
 
-type GraphQLResponse = {
-  data?: {
-    user: {
-      repositories: { totalCount: number };
-      contributionsCollection: {
-        contributionCalendar: { weeks: { contributionDays: CalendarDay[] }[] };
-      };
-    } | null;
-  };
-  errors?: unknown[];
-};
+const responseSchema = z.object({
+  data: z.object({
+    user: z.object({
+      repositories: z.object({ totalCount: z.int().nonnegative() }),
+      contributionsCollection: z.object({
+        contributionCalendar: z.object({
+          weeks: z.array(z.object({ contributionDays: z.array(calendarDaySchema) })),
+        }),
+      }),
+    }),
+  }),
+  errors: z.array(z.unknown()).max(0).optional(),
+});
+
+type CalendarDay = z.infer<typeof calendarDaySchema>;
 
 const dateInShanghai = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Asia/Shanghai',
@@ -81,10 +90,10 @@ export async function GET() {
     });
     if (!response.ok) return unavailable();
 
-    const result: GraphQLResponse = await response.json();
-    const user = result.data?.user;
-    if (!user || result.errors?.length) return unavailable();
+    const result = responseSchema.safeParse(await response.json());
+    if (!result.success) return unavailable();
 
+    const { user } = result.data.data;
     const { weeks } = user.contributionsCollection.contributionCalendar;
     const today = dateInShanghai.format(new Date());
     const calendar = weeks
