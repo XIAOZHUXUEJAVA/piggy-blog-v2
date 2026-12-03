@@ -20,6 +20,12 @@ pnpm lint
 pnpm build
 ```
 
+## 首页 GitHub 活动
+
+首页卡片读取 `src/data/siteMetadata.ts` 里的 GitHub 账号。创建一个只读的 GitHub fine-grained personal access token，本地将它设为 `.env.local` 中的 `GITHUB_ACTIVITY_TOKEN`。部署时在 Netlify 的 **Project configuration → Environment variables** 添加同名变量，范围包含 **Functions**，然后重新部署。
+
+[GitHub 创建 fine-grained Token 的文档](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#creating-a-fine-grained-personal-access-token)
+
 ## 网页发文
 
 部署后访问 `/admin`，使用博客仓库所属的 GitHub 账号登录。可以从仓库文件树打开文章，也可以新建文章或导入 `.md` 和 `.mdx` 文件。编辑时可预览 Markdown，当前改动会自动暂存在浏览器里。

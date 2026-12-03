@@ -149,7 +149,19 @@
     "freshContent": "持续更新",
     "noPostsFound": "没有找到文章。",
     "latest": "最新",
-    "readMore": "阅读全文"
+    "readMore": "阅读全文",
+    "githubActivity": {
+      "calendar": "GitHub 贡献日历，可横向滚动",
+      "heatmap": "最近 {weeks, number} 周的贡献热力图，共 {total, number} 次贡献",
+      "day": "{date} · {count, number} 次贡献",
+      "total": "贡献次数",
+      "streak": "连续贡献天数",
+      "publicRepos": "公开仓库",
+      "less": "少",
+      "more": "多",
+      "loading": "正在加载 GitHub 活动。",
+      "unavailable": "暂时无法加载 GitHub 活动。"
+    }
   },
   "Blog": {
     "title": "归档",

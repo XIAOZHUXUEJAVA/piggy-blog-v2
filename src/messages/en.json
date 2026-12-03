@@ -149,7 +149,19 @@
     "freshContent": "Fresh Content",
     "noPostsFound": "No posts found.",
     "latest": "Latest",
-    "readMore": "Read more"
+    "readMore": "Read more",
+    "githubActivity": {
+      "calendar": "GitHub contribution calendar, scroll horizontally",
+      "heatmap": "Contribution heatmap for the past {weeks, number} weeks with {total, plural, one {# contribution} other {# contributions}}",
+      "day": "{date} · {count, plural, one {# contribution} other {# contributions}}",
+      "total": "Contributions",
+      "streak": "Day streak",
+      "publicRepos": "Public repos",
+      "less": "Less",
+      "more": "More",
+      "loading": "Loading GitHub activity.",
+      "unavailable": "GitHub activity is temporarily unavailable."
+    }
   },
   "Blog": {
     "title": "Archive",

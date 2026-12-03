@@ -1,6 +1,7 @@
 import type { AuthorSummary, PostSummary } from '@/data/published-content';
 import { slug as slugify } from 'github-slugger';
 import { FeaturedPosts, RecentPosts } from '@/components/homepage';
+import GitHubActivity from '@/components/homepage/GitHubActivity';
 import HomeIntro from '@/components/homepage/HomeIntro';
 import featuredPostSlugs from '@/data/featuredPosts';
 import siteMetadata from '@/data/siteMetadata';
@@ -15,6 +16,7 @@ export default function Home({ posts, author }: { posts: PostSummary[]; author?:
       <HomeIntro author={author} postCount={posts.length} topicCount={topics.length} />
       <RecentPosts posts={posts} topics={topics} />
       <FeaturedPosts posts={featuredPosts} />
+      <GitHubActivity />
       <footer className={styles.homeFooter}>
         <p>© {siteMetadata.author} · PiggyBlog</p>
       </footer>
