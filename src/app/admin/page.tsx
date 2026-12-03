@@ -30,7 +30,13 @@ async function AdminContent({ searchParams }: Pick<PageProps<'/admin'>, 'searchP
         'use server';
         await signIn('github', { redirectTo: '/admin' });
       }} className="space-y-3">
-        {error && <p role="alert">登录失败，请使用博客仓库所属的 GitHub 账号重试。</p>}
+        {error && (
+          <p role="alert">
+            {error === 'AccessDenied'
+              ? '此 GitHub 账号没有后台权限，请使用博客仓库所属的账号重试。'
+              : 'GitHub 登录未完成，请重试。如果仍然失败，请查看服务端的登录日志。'}
+          </p>
+        )}
         <button className="rounded bg-neutral-900 px-4 py-2 text-white">用 GitHub 登录</button>
       </form>
     );
