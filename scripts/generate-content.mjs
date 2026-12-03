@@ -4,30 +4,12 @@ import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
 import readingTime from 'reading-time';
 import { z } from 'zod';
+import { createHash } from 'node:crypto';
+import { articleSchema } from './mdx/article-schema.mjs';
 
 const root = fileURLToPath(new URL('../src/content/', import.meta.url));
 const generated = fileURLToPath(new URL('../src/data/generated/', import.meta.url));
 const text = z.string().trim().min(1);
-const date = z.preprocess((value) =>
-  typeof value === 'string'
-    ? value.replace(/^(\d{4})-(\d{1,2})-(\d{1,2})$/, (_, year, month, day) =>
-        [year, month.padStart(2, '0'), day.padStart(2, '0')].join('-'))
-    : value,
-  z.union([z.iso.date(), z.iso.datetime({ offset: true }), z.date()]),
-)
-  .transform((value) => new Date(value).toISOString());
-const articleSchema = z.object({
-  title: text,
-  date,
-  tags: z.array(text).default([]),
-  draft: z.boolean().default(false),
-  summary: z.string().nullish().transform((value) => value || undefined),
-  lastmod: date.optional(),
-  authors: z.array(text).default(['default']),
-  images: z.union([text, z.array(text)]).optional(),
-  layout: z.enum(['PostLayout', 'PostSimple', 'PostBanner']).default('PostLayout'),
-  canonicalUrl: z.url().optional(),
-});
 const authorSchema = z.object({
   name: text,
   avatar: text.optional(),
@@ -44,8 +26,9 @@ function readCollection(collection, schema) {
       const path = join(entry.parentPath, entry.name);
       const slug = relative(dir, path).split(sep).join('/').slice(0, -4);
       try {
-        const { data, content } = matter(readFileSync(path, 'utf8'));
-        return { slug, data: schema.parse(data), content };
+        const source = readFileSync(path, 'utf8');
+        const { data, content } = matter(source);
+        return { slug, data: schema.parse(data), content, source };
       } catch (error) {
         throw new Error(collection + '/' + slug + '.mdx\n' + error.message, { cause: error });
       }
@@ -66,7 +49,8 @@ function writeGenerated(name, content) {
 const authors = Object.fromEntries(readCollection('authors', authorSchema).map(({ slug, data }) => [slug, data]));
 if (!authors.default) throw new Error('The default author is missing.');
 
-const articles = readCollection('blog', articleSchema)
+const blogFiles = readCollection('blog', articleSchema);
+const articles = blogFiles
   .flatMap(({ slug, data: { draft, ...metadata }, content }) => {
     if (draft) return [];
     for (const author of metadata.authors) {
@@ -92,6 +76,13 @@ writeGenerated('metadata.ts', [
   'export const articles: Article[] = ' + JSON.stringify(articles, null, 2) + ';',
   'export const authors: Record<string, AuthorSummary> = ' + JSON.stringify(authors, null, 2) + ';',
   '',
+].join('\n'));
+writeGenerated('article-revisions.ts', [
+  'export const articleRevisions: Readonly<Record<string, string>> = ' + JSON.stringify(
+    Object.fromEntries(blogFiles.filter(({ data }) => !data.draft).map(({ slug, source }) =>
+      [slug, createHash('sha256').update(source.replace(/\r\n/g, '\n')).digest('hex')])),
+    null, 2,
+  ) + ';',
 ].join('\n'));
 writeGenerated('body-modules.ts', [
   "import type { ArticleModule } from '../published-content';",
