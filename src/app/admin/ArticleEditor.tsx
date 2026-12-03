@@ -1,16 +1,16 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import { ArrowUpRight, Check, ChevronDown, Clock3, Eye, FilePlus, FolderOpen, Pencil, Send, Upload } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import rehypeKatex from 'rehype-katex';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import { articleSizeLimit, type ArticleDraft, type ArticlePublication } from '@/data/admin-article';
+import styles from './Admin.module.css';
 
 const draftKey = 'piggy-blog-v2:article-draft';
 const deploysUrl = 'https://app.netlify.com/projects/xiaozhulzq/deploys';
-const inputClass = 'w-full rounded border border-neutral-400 px-2 py-1.5';
-const buttonClass = 'rounded border border-neutral-400 px-3 py-1.5 disabled:opacity-50';
 
 function emptyDraft(): ArticleDraft {
   const parts = new Intl.DateTimeFormat('en', {
@@ -158,86 +158,120 @@ export default function ArticleEditor() {
     });
   }
 
+  const isPublished = publication !== null && publishedRevision === publication.revision;
+
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end gap-4">
-        <button type="button" disabled={busy} className={buttonClass} onClick={() => {
+    <div className={`paper-surface ${styles.editor}`}>
+      <div className={styles.toolbar}>
+        <button type="button" disabled={busy} className="paper-button" onClick={() => {
           if (canSwitch()) switchArticle(emptyDraft());
-        }}>新建文章</button>
-        <label className="space-y-1">
-          <span className="block">上传 Markdown</span>
-          <input type="file" accept=".md,.mdx" disabled={busy} onChange={(event) => {
+        }}>
+          <FilePlus size={16} aria-hidden="true" />
+          新建文章
+        </button>
+        <label className={`paper-button ${styles.upload}`} data-disabled={busy}>
+          <Upload size={16} aria-hidden="true" />
+          上传 Markdown
+          <input className="sr-only" type="file" accept=".md,.mdx" disabled={busy} onChange={(event) => {
             upload(event.currentTarget.files?.[0]);
             event.currentTarget.value = '';
           }} />
         </label>
-        <label className="space-y-1">
-          <span className="block">打开仓库里的文章</span>
-          <select className={inputClass} value="" disabled={busy || articles.length === 0}
+        <label className={styles.articleSelect}>
+          <span className="sr-only">打开仓库里的文章</span>
+          <FolderOpen size={16} aria-hidden="true" />
+          <select className={styles.control} value="" disabled={busy || articles.length === 0}
             onChange={(event) => openArticle(event.currentTarget.value)}>
-            <option value="">选择文章</option>
+            <option value="">打开仓库里的文章</option>
             {articles.map((slug) => <option key={slug} value={slug}>{slug}</option>)}
           </select>
+          <ChevronDown size={15} aria-hidden="true" />
         </label>
       </div>
-      {listError && <p role="alert" className="text-red-700">{listError}</p>}
-      <form onSubmit={publish} className="space-y-4">
-        <fieldset disabled={busy} className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="space-y-1">
-              <span className="block">标题</span>
-              <input className={inputClass} required value={draft.title} maxLength={200}
+      {listError && <p role="alert" className={styles.notice}>{listError}</p>}
+      <form onSubmit={publish}>
+        <fieldset disabled={busy} className={styles.fields}>
+          <div className={styles.metadata}>
+            <label className={styles.field}>
+              标题
+              <input className={styles.control} required value={draft.title} maxLength={200}
                 onChange={(event) => update('title', event.target.value)} />
             </label>
-            <label className="space-y-1">
-              <span className="block">发布日期</span>
-              <input className={inputClass} required value={draft.date} placeholder="YYYY-MM-DD"
+            <label className={styles.field}>
+              发布日期
+              <input className={styles.control} required value={draft.date} placeholder="YYYY-MM-DD"
                 onChange={(event) => update('date', event.target.value)} />
             </label>
-            <label className="space-y-1">
-              <span className="block">文章路径</span>
-              <input className={inputClass} required readOnly={draft.sha !== null} value={draft.slug}
+            <label className={styles.field}>
+              文章路径
+              <input className={styles.control} required readOnly={draft.sha !== null} value={draft.slug}
                 maxLength={200} placeholder="my-first-post"
                 onChange={(event) => update('slug', event.target.value)} />
             </label>
-            <label className="space-y-1">
-              <span className="block">标签（逗号分隔）</span>
-              <input className={inputClass} value={draft.tags} maxLength={1000}
+            <label className={styles.field}>
+              标签（逗号分隔）
+              <input className={styles.control} value={draft.tags} maxLength={1000}
                 onChange={(event) => update('tags', event.target.value)} />
             </label>
           </div>
-          <label className="block space-y-1">
-            <span className="block">摘要</span>
-            <textarea className={inputClass} rows={2} value={draft.summary} maxLength={2000}
+          <label className={styles.field}>
+            摘要
+            <textarea className={styles.control} rows={2} value={draft.summary} maxLength={2000}
               onChange={(event) => update('summary', event.target.value)} />
           </label>
-          <div className="flex items-center justify-between">
-            <label htmlFor="article-body">正文 Markdown</label>
-            <button type="button" className={buttonClass} aria-pressed={preview}
-              onClick={() => setPreview(!preview)}>{preview ? '继续编辑' : '预览'}</button>
-          </div>
-          <textarea id="article-body" className={inputClass + ' min-h-96 font-mono'} hidden={preview}
-            required={!preview} value={draft.body} onChange={(event) => update('body', event.target.value)} />
-          {preview && (
-            <div className="prose max-w-none rounded border border-neutral-300 px-5 py-4">
-              <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>
-                {draft.body}
-              </ReactMarkdown>
+          <div className={styles.writing}>
+            <div className={styles.writingHeader}>
+              <label htmlFor="article-body">正文 Markdown</label>
+              <div className={styles.modeSwitch} role="group" aria-label="正文视图">
+                <button type="button" aria-pressed={!preview} onClick={() => setPreview(false)}>
+                  <Pencil size={14} aria-hidden="true" />
+                  编辑
+                </button>
+                <button type="button" aria-pressed={preview} onClick={() => setPreview(true)}>
+                  <Eye size={16} aria-hidden="true" />
+                  预览
+                </button>
+              </div>
             </div>
-          )}
-          <button className="rounded bg-neutral-900 px-4 py-2 text-white disabled:opacity-50">
-            {busy ? '处理中…' : '发布文章'}
-          </button>
+            <textarea id="article-body" className={`${styles.control} ${styles.body}`} hidden={preview}
+              required={!preview} value={draft.body} onChange={(event) => update('body', event.target.value)} />
+            {preview && (
+              <div className={`paper-reading ${styles.preview}`}>
+                {draft.body.trim() ? (
+                  <div className="post-prose prose max-w-none">
+                    <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>
+                      {draft.body}
+                    </ReactMarkdown>
+                  </div>
+                ) : (
+                  <p className={styles.description}>填写正文后即可预览。</p>
+                )}
+              </div>
+            )}
+          </div>
+          {error && <p role="alert" className={styles.notice}>{error}</p>}
+          <div className={styles.publishRow}>
+            <button type="submit" className={`paper-button ${styles.primary}`}>
+              <Send size={16} aria-hidden="true" />
+              {busy ? '处理中…' : '发布文章'}
+            </button>
+          </div>
         </fieldset>
       </form>
-      {error && <p role="alert" className="text-red-700">{error}</p>}
       {publication && (
-        <div className="space-y-2 border-t pt-4" role="status">
-          <p>{publishedRevision === publication.revision ? '已上线' : '已提交到 GitHub，等待 Netlify 部署。'}</p>
-          <div className="flex flex-wrap gap-4">
-            {publishedRevision === publication.revision && <a className="underline" href={publication.articleUrl}>查看文章</a>}
-            {publication.commit && <a className="underline" href={publication.commit}>查看提交</a>}
-            <a className="underline" href={deploysUrl}>查看 Netlify 部署</a>
+        <div className={styles.publication}>
+          <p role="status">
+            {isPublished ? <Check size={17} aria-hidden="true" /> : <Clock3 size={17} aria-hidden="true" />}
+            {isPublished ? '已上线' : '已提交到 GitHub，等待 Netlify 部署。'}
+          </p>
+          <div className={styles.publicationLinks}>
+            {isPublished && (
+              <a href={publication.articleUrl}>查看文章 <ArrowUpRight size={14} aria-hidden="true" /></a>
+            )}
+            {publication.commit && (
+              <a href={publication.commit}>查看提交 <ArrowUpRight size={14} aria-hidden="true" /></a>
+            )}
+            <a href={deploysUrl}>查看 Netlify 部署 <ArrowUpRight size={14} aria-hidden="true" /></a>
           </div>
         </div>
       )}
