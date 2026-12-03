@@ -1,5 +1,8 @@
 import { connection } from 'next/server';
+import { EnvHttpProxyAgent, fetch as fetchWithDispatcher } from 'undici';
 import { githubUsername, type GitHubActivityData } from '@/data/github-activity';
+
+const dispatcher = new EnvHttpProxyAgent();
 
 const query = `
   query($login: String!) {
@@ -69,11 +72,11 @@ export async function GET() {
   if (!token) return unavailable();
 
   try {
-    const response = await fetch('https://api.github.com/graphql', {
+    const response = await fetchWithDispatcher('https://api.github.com/graphql', {
+      dispatcher,
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ query, variables: { login: githubUsername } }),
-      cache: 'no-store',
       signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) return unavailable();

@@ -41,6 +41,7 @@
     "remark-gfm": "^4.0.1",
     "remark-github-blockquote-alert": "^2.1.1",
     "remark-math": "^6.0.0",
+    "undici": "^6.29.1",
     "unist-util-visit": "^5.2.0",
     "zod": "^4.6.7"
   },
