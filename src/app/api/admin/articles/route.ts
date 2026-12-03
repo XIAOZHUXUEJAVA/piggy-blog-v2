@@ -3,7 +3,7 @@ import { ZodError } from 'zod';
 import { isBlogAdmin } from '@/auth';
 import { articleSizeLimit } from '@/data/admin-article';
 import {
-  ArticleError, importArticle, listArticlePaths, loadArticle, publicationStatus, publishArticle,
+  ArticleError, articleDeploymentStatus, deleteArticle, importArticle, listRepositoryArticles, loadArticle, saveArticle,
 } from '@/data/admin-article-server';
 
 function json(data: unknown, status = 200) {
@@ -25,9 +25,9 @@ export async function GET(request: NextRequest) {
   const slug = request.nextUrl.searchParams.get('slug');
   const revision = request.nextUrl.searchParams.get('revision');
   try {
-    if (slug && revision) return json(publicationStatus(slug, revision));
+    if (slug && revision) return json(articleDeploymentStatus(slug, revision));
     if (slug) return json(await loadArticle(slug));
-    return json(await listArticlePaths());
+    return json(await listRepositoryArticles());
   } catch (error) {
     return failed(error);
   }
@@ -49,7 +49,8 @@ export async function POST(request: NextRequest) {
     const input: unknown = JSON.parse(body);
     if (input && typeof input === 'object' && 'action' in input) {
       if (input.action === 'import') return json(await importArticle(input));
-      if (input.action === 'publish') return json(await publishArticle(input));
+      if (input.action === 'publish' || input.action === 'saveDraft') return json(await saveArticle(input));
+      if (input.action === 'delete') return json(await deleteArticle(input));
     }
     return json({ error: '无效的文章操作。' }, 400);
   } catch (error) {

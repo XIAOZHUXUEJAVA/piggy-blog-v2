@@ -11,10 +11,31 @@ export type ArticleDraft = {
   frontmatter: string;
 };
 
-export type ArticlePublication = {
+export type RepositoryArticle = {
   slug: string;
+  title: string;
+  isDraft: boolean | null;
+};
+
+export type DeployedArticle = {
+  blobSha: string;
+  revision: string;
+  title: string;
+  isDraft: boolean;
+};
+
+type ArticleCommit = {
+  slug: string;
+  commit: string | null;
+};
+
+export type ArticleSave = ArticleCommit & {
+  kind: 'published' | 'draft';
   sha: string;
   revision: string;
-  commit: string | null;
   articleUrl: string;
 };
+
+export type ArticleDeletion = ArticleCommit & { kind: 'deleted'; revision: 'deleted' };
+
+export type ArticleChange = ArticleSave | ArticleDeletion;

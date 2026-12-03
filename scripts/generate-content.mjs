@@ -77,10 +77,19 @@ writeGenerated('metadata.ts', [
   'export const authors: Record<string, AuthorSummary> = ' + JSON.stringify(authors, null, 2) + ';',
   '',
 ].join('\n'));
-writeGenerated('article-revisions.ts', [
-  'export const articleRevisions: Readonly<Record<string, string>> = ' + JSON.stringify(
-    Object.fromEntries(blogFiles.filter(({ data }) => !data.draft).map(({ slug, source }) =>
-      [slug, createHash('sha256').update(source.replace(/\r\n/g, '\n')).digest('hex')])),
+writeGenerated('article-index.ts', [
+  "import type { DeployedArticle } from '../admin-article';",
+  '',
+  'export const articleIndex: Readonly<Record<string, DeployedArticle>> = ' + JSON.stringify(
+    Object.fromEntries(blogFiles.map(({ slug, source, data }) => {
+      const normalized = source.replace(/\r\n/g, '\n');
+      return [slug, {
+        blobSha: createHash('sha1').update('blob ' + Buffer.byteLength(normalized) + '\0').update(normalized).digest('hex'),
+        revision: createHash('sha256').update(normalized).digest('hex'),
+        title: data.title,
+        isDraft: data.draft,
+      }];
+    })),
     null, 2,
   ) + ';',
 ].join('\n'));

@@ -3,35 +3,35 @@
 import { useMemo, useState } from 'react';
 import { ChevronRight, FileText, Folder, FolderOpen, Search } from 'lucide-react';
 import treeStyles from '@/components/archive/ArchiveFileTree.module.css';
+import type { RepositoryArticle } from '@/data/admin-article';
 import styles from './Admin.module.css';
 
 type Directory = {
   folders: Map<string, Directory>;
-  paths: string[];
+  articles: RepositoryArticle[];
 };
 
 type TreeActions = {
-  titles: ReadonlyMap<string, string>;
   activeSlug: string | null;
   busy: boolean;
   onOpen: (slug: string) => void;
 };
 
 type Props = TreeActions & {
-  paths: string[] | null;
+  articles: RepositoryArticle[] | null;
   error: string;
 };
 
 function emptyDirectory(): Directory {
-  return { folders: new Map(), paths: [] };
+  return { folders: new Map(), articles: [] };
 }
 
-function articleTree(paths: string[]) {
+function articleTree(articles: RepositoryArticle[]) {
   const root = emptyDirectory();
 
-  for (const path of paths) {
+  for (const article of articles) {
     let directory = root;
-    for (const name of path.split('/').slice(0, -1)) {
+    for (const name of article.slug.split('/').slice(0, -1)) {
       let folder = directory.folders.get(name);
       if (!folder) {
         folder = emptyDirectory();
@@ -39,14 +39,14 @@ function articleTree(paths: string[]) {
       }
       directory = folder;
     }
-    directory.paths.push(path);
+    directory.articles.push(article);
   }
 
   return root;
 }
 
 function TreeEntries({ directory, ...actions }: TreeActions & { directory: Directory }) {
-  const { titles, activeSlug, busy, onOpen } = actions;
+  const { activeSlug, busy, onOpen } = actions;
 
   return (
     <>
@@ -65,20 +65,25 @@ function TreeEntries({ directory, ...actions }: TreeActions & { directory: Direc
           </details>
         </li>
       ))}
-      {directory.paths.map((path) => {
-        const filename = path.slice(path.lastIndexOf('/') + 1) + '.mdx';
+      {directory.articles.map(({ slug, title, isDraft }) => {
+        const filename = slug.slice(slug.lastIndexOf('/') + 1) + '.mdx';
         return (
-          <li key={path} className={treeStyles.file}>
+          <li key={slug} className={treeStyles.file}>
             <button
               type="button"
               className={`${treeStyles.link} ${styles.repositoryFile}`}
-              aria-current={path === activeSlug ? 'true' : undefined}
-              title={path + '.mdx'}
+              aria-current={slug === activeSlug ? 'true' : undefined}
+              title={slug + '.mdx'}
               disabled={busy}
-              onClick={() => onOpen(path)}
+              onClick={() => onOpen(slug)}
             >
               <FileText size={15} className={treeStyles.fileIcon} aria-hidden="true" />
-              <span>{titles.get(path) || filename}</span>
+              <span>
+                {title || filename}
+                {isDraft !== false && (
+                  <span className={styles.draftBadge}>{isDraft ? '草稿' : '状态未知'}</span>
+                )}
+              </span>
             </button>
           </li>
         );
@@ -87,22 +92,39 @@ function TreeEntries({ directory, ...actions }: TreeActions & { directory: Direc
   );
 }
 
-export default function RepositoryFileTree({ paths, error, ...actions }: Props) {
-  const { titles } = actions;
+const filters = [
+  { value: 'all', label: '全部' },
+  { value: 'published', label: '已发布' },
+  { value: 'draft', label: '草稿' },
+] as const;
+
+export default function RepositoryFileTree({ articles, error, ...actions }: Props) {
   const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<(typeof filters)[number]['value']>('all');
   const query = search.trim().toLowerCase();
   const directory = useMemo(() => {
-    const matching = paths?.filter((path) =>
-      !query || (path + '.mdx').toLowerCase().includes(query) || titles.get(path)?.toLowerCase().includes(query)
+    const matching = articles?.filter(({ slug, title, isDraft }) =>
+      (filter === 'all' || isDraft === (filter === 'draft')) &&
+      (!query || (slug + '.mdx').toLowerCase().includes(query) || title.toLowerCase().includes(query))
     ) ?? [];
     return articleTree(matching);
-  }, [paths, query, titles]);
-  const hasArticles = directory.paths.length > 0 || directory.folders.size > 0;
+  }, [articles, filter, query]);
+  const hasArticles = directory.articles.length > 0 || directory.folders.size > 0;
 
   return (
     <aside className={`paper-surface ${styles.repository}`} aria-labelledby="repository-heading">
       <h2 id="repository-heading">仓库文章</h2>
-      {paths && paths.length > 0 && (
+      {articles && (
+        <div className={styles.repositoryFilters} role="group" aria-label="按文章状态筛选">
+          {filters.map(({ value, label }) => (
+            <button key={value} type="button" className="paper-tag" aria-pressed={filter === value}
+              onClick={() => setFilter(value)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+      {articles && articles.length > 0 && (
         <label className={styles.repositorySearch}>
           <span className="sr-only">搜索仓库文章</span>
           <Search size={15} aria-hidden="true" />
@@ -119,13 +141,13 @@ export default function RepositoryFileTree({ paths, error, ...actions }: Props) 
       {hasArticles ? (
         <div className={`${treeStyles.tree} ${styles.repositoryList}`}>
           <p className={treeStyles.root}>~/blog</p>
-          <ul key={query} className={treeStyles.branches}>
+          <ul key={filter + ':' + query} className={treeStyles.branches}>
             <TreeEntries directory={directory} {...actions} />
           </ul>
         </div>
       ) : !error && (
         <p role="status" className={styles.repositoryMessage}>
-          {paths === null ? '正在读取仓库文章…' : query ? '没有匹配的文章。' : '仓库里还没有文章。'}
+          {articles === null ? '正在读取仓库文章…' : query || filter !== 'all' ? '没有匹配的文章。' : '仓库里还没有文章。'}
         </p>
       )}
     </aside>

@@ -90,6 +90,27 @@
   color: var(--paper-solid);
 }
 
+.deleteButton,
+.deleteButton:hover {
+  color: #81443a;
+}
+
+.deleteButton:hover:not(:disabled) {
+  background: #fbf1ee;
+}
+
+.danger {
+  border-color: #81443a;
+  background: #81443a;
+  color: var(--paper-solid);
+}
+
+.danger:hover {
+  border-color: #663229;
+  background: #663229;
+  color: var(--paper-solid);
+}
+
 .draftDialog {
   position: relative;
   z-index: 60;
@@ -232,6 +253,28 @@
 .repository h2 {
   color: var(--paper-accent-hover);
   font-weight: 600;
+}
+
+.repositoryFilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.repositoryFilters button {
+  min-height: 2rem;
+}
+
+.draftBadge {
+  display: inline-block;
+  margin-inline-start: 0.375rem;
+  border-radius: 0.25rem;
+  padding: 0.125rem 0.375rem;
+  background: var(--paper-inset);
+  color: var(--paper-accent-hover);
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  white-space: nowrap;
 }
 
 .repositorySearch {
@@ -439,11 +482,32 @@ textarea.control {
   overflow-x: auto;
 }
 
-.publishRow {
+.editorStatus {
   display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  color: var(--paper-muted);
+  font-size: 0.875rem;
+}
+
+.publishRow,
+.saveActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+.publishRow {
+  align-items: center;
   justify-content: flex-end;
   border-top: 1px dashed var(--paper-line-hover);
   padding-top: 1.125rem;
+}
+
+.saveActions {
+  justify-content: flex-end;
+  margin-inline-start: auto;
 }
 
 .notice {
@@ -520,6 +584,7 @@ textarea.control {
     display: none;
   }
 
+  .saveActions,
   .publishRow button {
     width: 100%;
   }
