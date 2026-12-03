@@ -15,9 +15,9 @@ export default function ArchiveFileTree({ path, groups }: Props) {
   return (
     <div className={styles.tree}>
       <p className={styles.root}>{path}</p>
-      <ul className={styles.years}>
+      <ul className={styles.branches}>
         {groups.map(({ year, posts }) => (
-          <li key={year} className={styles.year}>
+          <li key={year} className={styles.branch}>
             <details open>
               <summary className={styles.folder}>
                 <Folder size={18} className={styles.closedIcon} aria-hidden="true" />

@@ -2,7 +2,7 @@
   container-type: inline-size;
   --branch: color-mix(in srgb, var(--paper-muted) 36%, transparent);
   --indent: 1.25rem;
-  --year-center: 1.375rem;
+  --folder-center: 1.375rem;
   --file-center: 1.375rem;
   color: var(--paper-ink);
   font-family: var(--font-site);
@@ -14,14 +14,14 @@
   font-weight: 600;
 }
 
-.years,
+.branches,
 .files {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.years {
+.branches {
   margin-inline-start: 0.42rem;
 }
 
@@ -29,16 +29,16 @@
   margin-inline-start: 0.56rem;
 }
 
-.year,
+.branch,
 .file {
   position: relative;
   padding-inline-start: var(--indent);
 }
 
 /* Each sibling continues the trunk to the next elbow. The last stops at its own elbow. */
-.year::before,
+.branch::before,
 .file::before,
-.year::after,
+.branch::after,
 .file::after {
   position: absolute;
   inset-inline-start: 0;
@@ -46,28 +46,28 @@
   content: '';
 }
 
-.year::before,
+.branch::before,
 .file::before {
   inset-block: 0;
   border-inline-start: 1px solid var(--branch);
 }
 
-.year:last-child::before {
-  height: var(--year-center);
+.branch:last-child::before {
+  height: var(--folder-center);
 }
 
 .file:last-child::before {
   height: var(--file-center);
 }
 
-.year::after,
+.branch::after,
 .file::after {
   width: calc(var(--indent) - 0.2rem);
   border-block-start: 1px solid var(--branch);
 }
 
-.year::after {
-  top: var(--year-center);
+.branch::after {
+  top: var(--folder-center);
 }
 .file::after {
   top: var(--file-center);
@@ -76,7 +76,7 @@
 .folder {
   display: flex;
   width: fit-content;
-  min-height: calc(var(--year-center) * 2);
+  min-height: calc(var(--folder-center) * 2);
   align-items: center;
   gap: 0.55rem;
   padding-inline-end: 0.5rem;
@@ -90,13 +90,13 @@
   display: none;
 }
 .folder .openIcon,
-.year details[open] > .folder .closedIcon {
+.branch details[open] > .folder .closedIcon {
   display: none;
 }
-.year details[open] > .folder .openIcon {
+.branch details[open] > .folder .openIcon {
   display: block;
 }
-.year details[open] > .folder .chevron {
+.branch details[open] > .folder .chevron {
   transform: rotate(90deg);
 }
 

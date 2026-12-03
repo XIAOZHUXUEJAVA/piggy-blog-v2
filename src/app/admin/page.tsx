@@ -4,8 +4,11 @@ import { ArrowRight, LogOut } from 'lucide-react';
 import { isBlogAdmin, signIn, signOut } from '@/auth';
 import GitHubIcon from '@/components/ui/GitHubIcon';
 import PageHeader from '@/components/ui/PageHeader';
+import { posts } from '@/data/published-content';
 import ArticleEditor from './ArticleEditor';
 import styles from './Admin.module.css';
+
+const articleTitles = posts.map(({ slug, title }) => [slug, title] as const);
 
 export default function AdminPage({ searchParams }: PageProps<'/admin'>) {
   return (
@@ -90,7 +93,7 @@ async function AdminContent({ searchParams }: Pick<PageProps<'/admin'>, 'searchP
           </button>
         </form>
       </div>
-      <ArticleEditor />
+      <ArticleEditor articleTitles={articleTitles} />
     </>
   );
 }

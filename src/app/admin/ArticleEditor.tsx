@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowUpRight, Check, ChevronDown, Clock3, Eye, FilePlus, FolderOpen, Pencil, Send, Upload } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { ArrowUpRight, Check, Clock3, Eye, FilePlus, Pencil, Send, Upload } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import rehypeKatex from 'rehype-katex';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import { articleSizeLimit, type ArticleDraft, type ArticlePublication } from '@/data/admin-article';
+import RepositoryFileTree from './RepositoryFileTree';
 import styles from './Admin.module.css';
 
 const draftKey = 'piggy-blog-v2:article-draft';
@@ -31,15 +32,18 @@ async function adminRequest<T>(query = '', payload?: object): Promise<T> {
   return data;
 }
 
-export default function ArticleEditor() {
+export default function ArticleEditor({ articleTitles }: { articleTitles: (readonly [string, string])[] }) {
   const [draft, setDraft] = useState(emptyDraft);
-  const [articles, setArticles] = useState<string[]>([]);
+  const [baseline, setBaseline] = useState(draft);
+  const [titles, setTitles] = useState(() => new Map(articleTitles));
+  const [articles, setArticles] = useState<string[] | null>(null);
   const [error, setError] = useState('');
   const [listError, setListError] = useState('');
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState(false);
   const [publication, setPublication] = useState<ArticlePublication | null>(null);
   const [publishedRevision, setPublishedRevision] = useState('');
+  const editorRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -58,9 +62,12 @@ export default function ArticleEditor() {
       }
     });
     adminRequest<string[]>().then((paths) => {
-      if (active) setArticles(paths);
+      if (active) setArticles((current) => current ? mergeArticlePaths(paths, current) : paths);
     }).catch((failure: Error) => {
-      if (active) setListError(failure.message);
+      if (active) {
+        setListError(failure.message);
+        setArticles((current) => current ?? []);
+      }
     });
     return () => {
       active = false;
@@ -105,15 +112,21 @@ export default function ArticleEditor() {
     saveDraft({ ...draft, [field]: value });
   }
 
-  function switchArticle(next: ArticleDraft) {
+  function switchArticle(next: ArticleDraft, imported = false) {
     saveDraft(next);
+    setBaseline(imported ? emptyDraft() : next);
     setError('');
     setPreview(false);
     setPublication(null);
+    if (window.matchMedia('(max-width: 767px)').matches) {
+      editorRef.current?.focus({ preventScroll: true });
+      editorRef.current?.scrollIntoView({ block: 'start' });
+    }
   }
 
   function canSwitch() {
-    return !(draft.body || draft.title) || window.confirm('切换文章会替换当前浏览器里的草稿。继续吗？');
+    const edited = Object.entries(draft).some(([field, value]) => value !== baseline[field as keyof ArticleDraft]);
+    return !edited || window.confirm('切换文章会替换当前浏览器里的草稿。继续吗？');
   }
 
   async function work(action: () => Promise<void>) {
@@ -135,14 +148,15 @@ export default function ArticleEditor() {
       const next = await adminRequest<ArticleDraft>('', {
         action: 'import', filename: file.name, source: await file.text(),
       });
-      switchArticle({ ...next, date: next.date || emptyDraft().date });
+      switchArticle({ ...next, date: next.date || emptyDraft().date }, true);
     });
   }
 
   function openArticle(slug: string) {
-    if (!slug || !canSwitch()) return;
+    if ((slug === draft.slug && draft.sha !== null) || !canSwitch()) return;
     void work(async () => {
       const next = await adminRequest<ArticleDraft>('?' + new URLSearchParams({ slug }));
+      if (next.title) setTitles((current) => new Map(current).set(slug, next.title));
       switchArticle(next);
     });
   }
@@ -153,15 +167,18 @@ export default function ArticleEditor() {
     void work(async () => {
       const next = await adminRequest<ArticlePublication>('', { action: 'publish', ...draft });
       setPublication(next);
-      saveDraft({ ...draft, slug: next.slug, sha: next.sha });
-      setArticles((paths) => [...new Set([...paths, next.slug])].sort((a, b) => a.localeCompare(b)));
+      const committed = { ...draft, slug: next.slug, sha: next.sha };
+      saveDraft(committed);
+      setBaseline(committed);
+      setTitles((current) => new Map(current).set(next.slug, committed.title));
+      setArticles((paths) => mergeArticlePaths(paths ?? [], [next.slug]));
     });
   }
 
   const isPublished = publication !== null && publishedRevision === publication.revision;
 
   return (
-    <div className={`paper-surface ${styles.editor}`}>
+    <div className={styles.workspace}>
       <div className={styles.toolbar}>
         <button type="button" disabled={busy} className="paper-button" onClick={() => {
           if (canSwitch()) switchArticle(emptyDraft());
@@ -177,104 +194,107 @@ export default function ArticleEditor() {
             event.currentTarget.value = '';
           }} />
         </label>
-        <label className={styles.articleSelect}>
-          <span className="sr-only">打开仓库里的文章</span>
-          <FolderOpen size={16} aria-hidden="true" />
-          <select className={styles.control} value="" disabled={busy || articles.length === 0}
-            onChange={(event) => openArticle(event.currentTarget.value)}>
-            <option value="">打开仓库里的文章</option>
-            {articles.map((slug) => <option key={slug} value={slug}>{slug}</option>)}
-          </select>
-          <ChevronDown size={15} aria-hidden="true" />
-        </label>
       </div>
-      {listError && <p role="alert" className={styles.notice}>{listError}</p>}
-      <form onSubmit={publish}>
-        <fieldset disabled={busy} className={styles.fields}>
-          <div className={styles.metadata}>
-            <label className={styles.field}>
-              标题
-              <input className={styles.control} required value={draft.title} maxLength={200}
-                onChange={(event) => update('title', event.target.value)} />
-            </label>
-            <label className={styles.field}>
-              发布日期
-              <input className={styles.control} required value={draft.date} placeholder="YYYY-MM-DD"
-                onChange={(event) => update('date', event.target.value)} />
-            </label>
-            <label className={styles.field}>
-              文章路径
-              <input className={styles.control} required readOnly={draft.sha !== null} value={draft.slug}
-                maxLength={200} placeholder="my-first-post"
-                onChange={(event) => update('slug', event.target.value)} />
-            </label>
-            <label className={styles.field}>
-              标签（逗号分隔）
-              <input className={styles.control} value={draft.tags} maxLength={1000}
-                onChange={(event) => update('tags', event.target.value)} />
-            </label>
-          </div>
-          <label className={styles.field}>
-            摘要
-            <textarea className={styles.control} rows={2} value={draft.summary} maxLength={2000}
-              onChange={(event) => update('summary', event.target.value)} />
-          </label>
-          <div className={styles.writing}>
-            <div className={styles.writingHeader}>
-              <label htmlFor="article-body">正文 Markdown</label>
-              <div className={styles.modeSwitch} role="group" aria-label="正文视图">
-                <button type="button" aria-pressed={!preview} onClick={() => setPreview(false)}>
-                  <Pencil size={14} aria-hidden="true" />
-                  编辑
-                </button>
-                <button type="button" aria-pressed={preview} onClick={() => setPreview(true)}>
-                  <Eye size={16} aria-hidden="true" />
-                  预览
-                </button>
-              </div>
+      <RepositoryFileTree
+        paths={articles}
+        titles={titles}
+        error={listError}
+        activeSlug={draft.sha === null ? null : draft.slug}
+        busy={busy}
+        onOpen={openArticle}
+      />
+      <section ref={editorRef} tabIndex={-1} aria-label="文章编辑" className={`paper-surface ${styles.editor}`}>
+        <form onSubmit={publish}>
+          <fieldset disabled={busy} className={styles.fields}>
+            <div className={styles.metadata}>
+              <label className={styles.field}>
+                标题
+                <input className={styles.control} required value={draft.title} maxLength={200}
+                  onChange={(event) => update('title', event.target.value)} />
+              </label>
+              <label className={styles.field}>
+                发布日期
+                <input className={styles.control} required value={draft.date} placeholder="YYYY-MM-DD"
+                  onChange={(event) => update('date', event.target.value)} />
+              </label>
+              <label className={styles.field}>
+                文章路径
+                <input className={styles.control} required readOnly={draft.sha !== null} value={draft.slug}
+                  maxLength={200} placeholder="my-first-post"
+                  onChange={(event) => update('slug', event.target.value)} />
+              </label>
+              <label className={styles.field}>
+                标签（逗号分隔）
+                <input className={styles.control} value={draft.tags} maxLength={1000}
+                  onChange={(event) => update('tags', event.target.value)} />
+              </label>
             </div>
-            <textarea id="article-body" className={`${styles.control} ${styles.body}`} hidden={preview}
-              required={!preview} value={draft.body} onChange={(event) => update('body', event.target.value)} />
-            {preview && (
-              <div className={`paper-reading ${styles.preview}`}>
-                {draft.body.trim() ? (
-                  <div className="post-prose prose max-w-none">
-                    <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>
-                      {draft.body}
-                    </ReactMarkdown>
-                  </div>
-                ) : (
-                  <p className={styles.description}>填写正文后即可预览。</p>
-                )}
+            <label className={styles.field}>
+              摘要
+              <textarea className={styles.control} rows={2} value={draft.summary} maxLength={2000}
+                onChange={(event) => update('summary', event.target.value)} />
+            </label>
+            <div className={styles.writing}>
+              <div className={styles.writingHeader}>
+                <label htmlFor="article-body">正文 Markdown</label>
+                <div className={styles.modeSwitch} role="group" aria-label="正文视图">
+                  <button type="button" aria-pressed={!preview} onClick={() => setPreview(false)}>
+                    <Pencil size={14} aria-hidden="true" />
+                    编辑
+                  </button>
+                  <button type="button" aria-pressed={preview} onClick={() => setPreview(true)}>
+                    <Eye size={16} aria-hidden="true" />
+                    预览
+                  </button>
+                </div>
               </div>
-            )}
+              <textarea id="article-body" className={`${styles.control} ${styles.body}`} hidden={preview}
+                required={!preview} value={draft.body} onChange={(event) => update('body', event.target.value)} />
+              {preview && (
+                <div className={`paper-reading ${styles.preview}`}>
+                  {draft.body.trim() ? (
+                    <div className="post-prose prose max-w-none">
+                      <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>
+                        {draft.body}
+                      </ReactMarkdown>
+                    </div>
+                  ) : (
+                    <p className={styles.description}>填写正文后即可预览。</p>
+                  )}
+                </div>
+              )}
+            </div>
+            {error && <p role="alert" className={styles.notice}>{error}</p>}
+            <div className={styles.publishRow}>
+              <button type="submit" className={`paper-button ${styles.primary}`}>
+                <Send size={16} aria-hidden="true" />
+                {busy ? '处理中…' : '发布文章'}
+              </button>
+            </div>
+          </fieldset>
+        </form>
+        {publication && (
+          <div className={styles.publication}>
+            <p role="status">
+              {isPublished ? <Check size={17} aria-hidden="true" /> : <Clock3 size={17} aria-hidden="true" />}
+              {isPublished ? '已上线' : '已提交到 GitHub，等待 Netlify 部署。'}
+            </p>
+            <div className={styles.publicationLinks}>
+              {isPublished && (
+                <a href={publication.articleUrl}>查看文章 <ArrowUpRight size={14} aria-hidden="true" /></a>
+              )}
+              {publication.commit && (
+                <a href={publication.commit}>查看提交 <ArrowUpRight size={14} aria-hidden="true" /></a>
+              )}
+              <a href={deploysUrl}>查看 Netlify 部署 <ArrowUpRight size={14} aria-hidden="true" /></a>
+            </div>
           </div>
-          {error && <p role="alert" className={styles.notice}>{error}</p>}
-          <div className={styles.publishRow}>
-            <button type="submit" className={`paper-button ${styles.primary}`}>
-              <Send size={16} aria-hidden="true" />
-              {busy ? '处理中…' : '发布文章'}
-            </button>
-          </div>
-        </fieldset>
-      </form>
-      {publication && (
-        <div className={styles.publication}>
-          <p role="status">
-            {isPublished ? <Check size={17} aria-hidden="true" /> : <Clock3 size={17} aria-hidden="true" />}
-            {isPublished ? '已上线' : '已提交到 GitHub，等待 Netlify 部署。'}
-          </p>
-          <div className={styles.publicationLinks}>
-            {isPublished && (
-              <a href={publication.articleUrl}>查看文章 <ArrowUpRight size={14} aria-hidden="true" /></a>
-            )}
-            {publication.commit && (
-              <a href={publication.commit}>查看提交 <ArrowUpRight size={14} aria-hidden="true" /></a>
-            )}
-            <a href={deploysUrl}>查看 Netlify 部署 <ArrowUpRight size={14} aria-hidden="true" /></a>
-          </div>
-        </div>
-      )}
+        )}
+      </section>
     </div>
   );
+}
+
+function mergeArticlePaths(first: string[], second: string[]) {
+  return [...new Set([...first, ...second])].sort((a, b) => a.localeCompare(b));
 }
