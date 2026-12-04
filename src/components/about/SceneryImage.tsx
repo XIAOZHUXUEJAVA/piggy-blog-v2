@@ -17,7 +17,7 @@ export default function SceneryImage({ src, alt }: { src: string; alt: string })
       zoomImg={{ src, alt, srcSet: '', sizes: '' }}
       zoomMargin={24}
     >
-      <Image src={src} alt={alt} width={1086} height={1448} unoptimized />
+      <Image src={src} alt={alt} width={1086} height={1448} sizes="(max-width: 430px) 35vw, 168px" />
     </Zoom>
   );
 }

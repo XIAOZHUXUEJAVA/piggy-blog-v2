@@ -1,6 +1,9 @@
 import { parse } from 'acorn';
 import { toString } from 'hast-util-to-string';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
+import rehypeKatex from 'rehype-katex';
+import rehypePrism from 'rehype-prism-plus';
+import rehypeSlug from 'rehype-slug';
 import { visit } from 'unist-util-visit';
 
 const icon = {
@@ -19,13 +22,17 @@ const icon = {
 };
 
 export default function rehypeArticle() {
+  const addSlugs = rehypeSlug();
+  const renderMath = rehypeKatex();
+  const highlightCode = rehypePrism({ defaultLanguage: 'js', ignoreMissing: true });
   const addLinks = rehypeAutolinkHeadings({
     behavior: 'prepend',
     headingProperties: { className: ['content-header'] },
     content: icon,
   });
 
-  return (tree) => {
+  return (tree, file) => {
+    addSlugs(tree, file);
     const headings = [];
     visit(tree, 'element', (node) => {
       if (/^h[2-4]$/.test(node.tagName) && typeof node.properties.id === 'string') {
@@ -40,5 +47,7 @@ export default function rehypeArticle() {
       value,
       data: { estree: parse(value, { ecmaVersion: 'latest', sourceType: 'module' }) },
     });
+    renderMath(tree, file);
+    highlightCode(tree, file);
   };
 }

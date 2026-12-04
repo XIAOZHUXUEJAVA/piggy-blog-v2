@@ -10,7 +10,7 @@ export const palettes = [
 ] as const;
 
 export type Palette = (typeof palettes)[number]['id'];
-export const defaultPalette: Palette = 'green-soft';
+export const defaultPalette: Palette = 'purple-soft';
 export const paletteStorageKey = 'piggy-palette';
 export const paletteChangeEvent = 'piggy:palette-change';
 

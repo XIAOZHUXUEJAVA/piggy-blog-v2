@@ -78,13 +78,13 @@ function ToolkitScene({ copy }: { copy: SceneCopy }) {
             <b>const</b> developer = {'{'}
           </p>
           <p>
-            <em>02</em>&nbsp; name: <span>'Piggy'</span>,
+            <em>02</em>&nbsp; name: <span>{"'Piggy'"}</span>,
           </p>
           <p>
             <em>03</em>&nbsp; curiosity: <span>Infinity</span>,
           </p>
           <p>
-            <em>04</em>&nbsp; mode: <span>'building'</span>
+            <em>04</em>&nbsp; mode: <span>{"'building'"}</span>
           </p>
           <p>
             <em>05</em>

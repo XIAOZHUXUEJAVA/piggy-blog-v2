@@ -4,7 +4,10 @@ import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { ArrowLeft } from 'lucide-react';
+import '@/css/prism.css';
 import 'katex/dist/katex.css';
+import 'react-medium-image-zoom/dist/styles.css';
+import 'remark-github-blockquote-alert/alert.css';
 import BackgroundToggle from '@/components/header/BackgroundToggle';
 import LanguageSwitcher from '@/components/header/LanguageSwitcher';
 import PiggyLogo from '@/components/header/PiggyLogo';
@@ -34,13 +37,13 @@ export default async function AdminLayout({ children, params }: LayoutProps<'/ad
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const [t, { Admin, Background, Languages, Navigation, Theme }] = await Promise.all([
+  const [t, { AboutStudio, Admin, Background, Languages, Navigation, Post, Theme }] = await Promise.all([
     getTranslations({ locale, namespace: 'Admin' }),
     getMessages({ locale }),
   ]);
   return (
     <PaperDocument lang={locale === 'zh' ? 'zh-CN' : 'en'}>
-      <NextIntlClientProvider locale={locale} timeZone="Asia/Shanghai" messages={{ Admin, Background, Languages, Navigation, Theme }}>
+      <NextIntlClientProvider locale={locale} timeZone="Asia/Shanghai" messages={{ AboutStudio, Admin, Background, Languages, Navigation, Post, Theme }}>
         <header className="paper-header sticky top-0 z-40">
           <div className={`paper-header-shell site-container ${styles.siteHeader}`}>
             <div className={styles.brand}>

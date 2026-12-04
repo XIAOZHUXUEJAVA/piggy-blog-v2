@@ -4,7 +4,7 @@ const siteMetadata = {
   headerTitle: "Piggy's Blog",
   description: "I would be grateful for any feedback or insights you have on my writing.",
   siteUrl: "https://piggy-blog.netlify.app/",
-  siteRepo: 'https://github.com/XIAOZHUXUEJAVA/piggy-blog',
+  siteRepo: 'https://github.com/XIAOZHUXUEJAVA/piggy-blog-v2',
   github: "https://github.com/XIAOZHUXUEJAVA",
 };
 

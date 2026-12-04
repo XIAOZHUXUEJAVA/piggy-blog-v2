@@ -1,17 +1,9 @@
 import { createHash } from 'node:crypto';
-import { compile } from '@mdx-js/mdx';
 import matter from 'gray-matter';
-import rehypeKatex from 'rehype-katex';
-import rehypePrism from 'rehype-prism-plus';
-import rehypeSlug from 'rehype-slug';
-import remarkFrontmatter from 'remark-frontmatter';
-import remarkGfm from 'remark-gfm';
-import remarkMath from 'remark-math';
-import { visit } from 'unist-util-visit';
 import { z } from 'zod';
 import { articleSchema } from '../../scripts/mdx/article-schema.mjs';
-import rehypeArticle from '../../scripts/mdx/rehype-article.mjs';
-import remarkArticle from '../../scripts/mdx/remark-article.mjs';
+import { compileEditorArticle } from '../../scripts/mdx/compile-editor-article.mjs';
+import { UnsupportedArticleMdx } from '../../scripts/mdx/remark-article.mjs';
 import { githubOwner } from '@/auth';
 import {
   articleSizeLimit, type ArticleDeletion, type ArticleDraft, type ArticleSave, type RepositoryArticle,
@@ -174,29 +166,11 @@ export function articleDeploymentStatus(slug: string, revision: string) {
   return { deployed: matches, published: matches && deployed?.isDraft === false };
 }
 
-function rejectExecutableMdx() {
-  return (tree: { type: string }) => {
-    visit(tree, (node) => {
-      if (node.type === 'mdxJsxFlowElement' || node.type === 'mdxJsxTextElement') {
-        const jsx = node as typeof node & { name: string; attributes: unknown[] };
-        if (jsx.name === 'br' && jsx.attributes.length === 0) return;
-      }
-      if (node.type.startsWith('mdx')) {
-        throw new ArticleError('unsupportedMdx');
-      }
-    });
-  };
-}
-
 async function validateMdx(source: string) {
   try {
-    await compile(source, {
-      format: 'mdx',
-      remarkPlugins: [remarkFrontmatter, remarkGfm, remarkMath, rejectExecutableMdx, remarkArticle],
-      rehypePlugins: [rehypeSlug, rehypeArticle, rehypeKatex, [rehypePrism, { defaultLanguage: 'js', ignoreMissing: true }]],
-    });
+    await compileEditorArticle(source);
   } catch (error) {
-    if (error instanceof ArticleError) throw error;
+    if (error instanceof UnsupportedArticleMdx) throw new ArticleError('unsupportedMdx');
     throw new ArticleError('compileFailed', 400, { details: error instanceof Error ? error.message : '' });
   }
 }

@@ -4,25 +4,21 @@ import { Listbox, ListboxButton, ListboxOption, ListboxOptions } from '@headless
 import clsx from 'clsx';
 import { ChevronDown, Languages } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { getPathname, usePathname, useRouter } from '@/i18n/navigation';
+import { getPathname, usePathname } from '@/i18n/navigation';
 import { routing, type SiteLocale } from '@/i18n/routing';
 
 export default function LanguageSwitcher({ inDrawer = false, canonicalPath }: { inDrawer?: boolean; canonicalPath?: string }) {
   const locale = useLocale() as SiteLocale;
   const pathname = usePathname();
-  const router = useRouter();
   const t = useTranslations('Navigation');
   const tLanguages = useTranslations('Languages');
 
   const handleChange = (nextLocale: SiteLocale) => {
     if (nextLocale === locale) return;
-    if (canonicalPath) {
-      // A document navigation keeps the language switch on the public URL of a rewritten page.
-      const href = getPathname({ href: canonicalPath, locale: nextLocale, forcePrefix: true });
-      window.location.replace(href + window.location.search + window.location.hash);
-      return;
-    }
-    router.replace(pathname, { locale: nextLocale });
+    const { search, hash } = window.location;
+    const href = getPathname({ href: canonicalPath ?? pathname, locale: nextLocale, forcePrefix: true });
+    // Document navigation carries the fragment through the default locale redirect.
+    window.location.replace(href + search + hash);
   };
 
   return (

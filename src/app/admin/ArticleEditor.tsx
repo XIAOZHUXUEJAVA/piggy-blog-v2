@@ -4,19 +4,16 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Description, Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
 import { ArrowUpRight, Check, Clock3, Eye, FilePlus, NotebookPen, Pencil, Send, Trash2, Upload } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import ReactMarkdown from 'react-markdown';
-import rehypeKatex from 'rehype-katex';
-import remarkGfm from 'remark-gfm';
-import remarkMath from 'remark-math';
 import {
   articleSizeLimit, type ArticleChange, type ArticleDeletion, type ArticleDraft, type ArticleSave, type RepositoryArticle,
 } from '@/data/admin-article';
 import { getPathname } from '@/i18n/navigation';
 import type { SiteLocale } from '@/i18n/routing';
+import ArticlePreview from './ArticlePreview';
+import { articleDraftStorage, hasDraftChanges, type StoredArticleDraft } from './article-draft-storage';
 import RepositoryFileTree from './RepositoryFileTree';
 import styles from './Admin.module.css';
 
-const draftKey = 'piggy-blog-v2:article-draft';
 const deploysUrl = 'https://app.netlify.com/projects/xiaozhulzq/deploys';
 
 function emptyDraft(): ArticleDraft {
@@ -53,8 +50,12 @@ export default function ArticleEditor() {
   const repository = useTranslations('Admin.repository');
   const errors = useTranslations('Admin.errors');
   const requestFailed = errors('requestFailed');
-  const [draft, setDraft] = useState(emptyDraft);
-  const [baseline, setBaseline] = useState(draft);
+  const [initialDraft] = useState(emptyDraft);
+  const [activeDraft, setActiveDraft] = useState<StoredArticleDraft | null>(null);
+  const draft = activeDraft?.draft ?? initialDraft;
+  const baseline = activeDraft?.baseline ?? initialDraft;
+  const [draftReady, setDraftReady] = useState(false);
+  const [localDrafts, setLocalDrafts] = useState<StoredArticleDraft[]>([]);
   const [articles, setArticles] = useState<RepositoryArticle[] | null>(null);
   const [error, setError] = useState('');
   const [listError, setListError] = useState('');
@@ -66,21 +67,21 @@ export default function ArticleEditor() {
   const editorRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    let active = true;
     const frame = window.requestAnimationFrame(() => {
-      try {
-        const stored = localStorage.getItem(draftKey);
-        if (stored) {
-          const restored = JSON.parse(stored) as ArticleDraft;
-          const { sha, ...fields } = restored;
-          if ((sha === null || typeof sha === 'string') &&
-              Object.keys(emptyDraft()).every((field) => field === 'sha' ||
-                typeof fields[field as keyof typeof fields] === 'string')) setDraft(restored);
-        }
-      } catch {
-        // The editor also works with browser storage disabled.
-      }
+      setActiveDraft(articleDraftStorage.restore(initialDraft));
+      setLocalDrafts(articleDraftStorage.list());
+      setDraftReady(true);
     });
+    const refreshDrafts = () => setLocalDrafts(articleDraftStorage.list());
+    window.addEventListener('storage', refreshDrafts);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('storage', refreshDrafts);
+    };
+  }, [initialDraft]);
+
+  useEffect(() => {
+    let active = true;
     adminRequest<RepositoryArticle[]>(locale).then((entries) => {
       if (active) setArticles(entries);
     }).catch((failure: unknown) => {
@@ -89,10 +90,7 @@ export default function ArticleEditor() {
         setArticles([]);
       }
     });
-    return () => {
-      active = false;
-      window.cancelAnimationFrame(frame);
-    };
+    return () => { active = false; };
   }, [locale, requestFailed]);
 
   useEffect(() => {
@@ -122,24 +120,25 @@ export default function ArticleEditor() {
 
   const currentArticle = draft.sha === null ? undefined : articles?.find(({ slug }) => slug === draft.slug);
   const isDraft = currentArticle?.isDraft === true;
-  const canCommit = !busy && articles !== null;
+  const canCommit = draftReady && !busy && articles !== null;
+  const otherDrafts = localDrafts.filter(({ id }) => id !== activeDraft?.id);
 
-  function saveDraft(next: ArticleDraft) {
-    setDraft(next);
-    try {
-      localStorage.setItem(draftKey, JSON.stringify(next));
-    } catch {
-      // The editor also works with browser storage disabled.
-    }
+  function saveDraft(next: ArticleDraft, nextBaseline = baseline, previous = activeDraft) {
+    setActiveDraft(articleDraftStorage.save(next, nextBaseline, previous));
   }
 
   function update(field: keyof Omit<ArticleDraft, 'sha' | 'frontmatter'>, value: string) {
     saveDraft({ ...draft, [field]: value });
   }
 
-  function switchArticle(next: ArticleDraft, imported = false) {
-    saveDraft(next);
-    setBaseline(imported ? emptyDraft() : next);
+  function switchArticle(next: ArticleDraft, nextBaseline = next, restored?: StoredArticleDraft) {
+    if (restored) {
+      articleDraftStorage.remember(restored);
+      setActiveDraft(restored);
+    } else {
+      saveDraft(next, nextBaseline, null);
+    }
+    setLocalDrafts(articleDraftStorage.list());
     setError('');
     setPreview(false);
     setChange(null);
@@ -152,8 +151,7 @@ export default function ArticleEditor() {
   }
 
   function requestSwitch(label: string, run: () => void) {
-    const edited = Object.entries(draft).some(([field, value]) => value !== baseline[field as keyof ArticleDraft]);
-    if (edited) {
+    if (hasDraftChanges(draft, baseline)) {
       setConfirmation({ label, run });
     } else {
       run();
@@ -179,7 +177,8 @@ export default function ArticleEditor() {
       const next = await adminRequest<ArticleDraft>(locale, '', {
         action: 'import', filename: file.name, source: await file.text(),
       });
-      switchArticle({ ...next, date: next.date || emptyDraft().date }, true);
+      const initial = emptyDraft();
+      switchArticle({ ...next, date: next.date || initial.date }, initial);
     }));
   }
 
@@ -209,8 +208,8 @@ export default function ArticleEditor() {
       const next = await adminRequest<ArticleSave>(locale, '', { action: saveAsDraft ? 'saveDraft' : 'publish', ...draft });
       setChange(next);
       const committed = { ...draft, slug: next.slug, sha: next.sha };
-      saveDraft(committed);
-      setBaseline(committed);
+      saveDraft(committed, committed);
+      setLocalDrafts(articleDraftStorage.list());
       updateArticle({ slug: next.slug, title: committed.title.trim(), isDraft: next.kind === 'draft' });
     });
   }
@@ -223,6 +222,7 @@ export default function ArticleEditor() {
       deleteTitle: currentArticle?.title || title || slug,
       run: () => work(async () => {
         const removed = await adminRequest<ArticleDeletion>(locale, '', { action: 'delete', slug, sha });
+        articleDraftStorage.discard(activeDraft);
         setArticles((current) => current?.filter((article) => article.slug !== slug) ?? []);
         switchArticle(emptyDraft());
         setChange(removed);
@@ -240,25 +240,35 @@ export default function ArticleEditor() {
   return (
     <div className={styles.workspace}>
       <div className={styles.toolbar}>
-        <button type="button" disabled={busy} className="paper-button"
+        <button type="button" disabled={busy || !draftReady} className="paper-button"
           onClick={() => requestSwitch(t('new'), () => switchArticle(emptyDraft()))}>
           <FilePlus size={16} aria-hidden="true" />
           {t('new')}
         </button>
-        <label className={`paper-button ${styles.upload}`} data-disabled={busy}>
+        <label className={`paper-button ${styles.upload}`} data-disabled={busy || !draftReady}>
           <Upload size={16} aria-hidden="true" />
           {t('upload')}
-          <input className="sr-only" type="file" accept=".md,.mdx" disabled={busy} onChange={(event) => {
+          <input className="sr-only" type="file" accept=".md,.mdx" disabled={busy || !draftReady} onChange={(event) => {
             upload(event.currentTarget.files?.[0]);
             event.currentTarget.value = '';
           }} />
         </label>
+        {otherDrafts.length > 0 && (
+          <select className={`${styles.control} ${styles.draftSelect}`} aria-label={t('localDrafts')} value="" disabled={busy || !draftReady}
+            onChange={(event) => {
+              const restored = articleDraftStorage.list().find(({ id }) => id === event.currentTarget.value);
+              if (restored) requestSwitch(t('openLocalDraft'), () => switchArticle(restored.draft, restored.baseline, restored));
+            }}>
+            <option value="" disabled>{t('localDrafts')}</option>
+            {otherDrafts.map(({ id, draft: item }) => <option key={id} value={id}>{item.title || item.slug || t('untitledDraft')}</option>)}
+          </select>
+        )}
       </div>
       <RepositoryFileTree
         articles={articles}
         error={listError}
         activeSlug={draft.sha === null ? null : draft.slug}
-        busy={busy}
+        busy={busy || !draftReady}
         onOpen={openArticle}
       />
       <section ref={editorRef} tabIndex={-1} aria-label={t('label')} className={`paper-surface ${styles.editor}`}>
@@ -271,7 +281,7 @@ export default function ArticleEditor() {
           </p>
         )}
         <form onSubmit={save}>
-          <fieldset disabled={busy} className={styles.fields}>
+          <fieldset disabled={busy || !draftReady} className={styles.fields}>
             <div className={styles.metadata}>
               <label className={styles.field}>
                 {t('title')}
@@ -316,19 +326,7 @@ export default function ArticleEditor() {
               </div>
               <textarea id="article-body" className={`${styles.control} ${styles.body}`} hidden={preview}
                 value={draft.body} onChange={(event) => update('body', event.target.value)} />
-              {preview && (
-                <div className={`paper-reading ${styles.preview}`}>
-                  {draft.body.trim() ? (
-                    <div className="post-prose prose max-w-none">
-                      <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>
-                        {draft.body}
-                      </ReactMarkdown>
-                    </div>
-                  ) : (
-                    <p className={styles.description}>{t('emptyPreview')}</p>
-                  )}
-                </div>
-              )}
+              {preview && <ArticlePreview source={draft.body} />}
             </div>
             {error && <p role="alert" className={styles.notice}>{error}</p>}
             <div className={styles.publishRow}>

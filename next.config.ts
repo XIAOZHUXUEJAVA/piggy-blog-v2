@@ -8,13 +8,8 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
 const withMDX = createMDX({
   options: {
-    remarkPlugins: [
-      'remark-frontmatter', 'remark-gfm', 'remark-math', resolve('scripts/mdx/remark-article.mjs'),
-    ],
-    rehypePlugins: [
-      'rehype-slug', resolve('scripts/mdx/rehype-article.mjs'), 'rehype-katex',
-      ['rehype-prism-plus', { defaultLanguage: 'js', ignoreMissing: true }],
-    ],
+    remarkPlugins: [resolve('scripts/mdx/remark-article.mjs')],
+    rehypePlugins: [resolve('scripts/mdx/rehype-article.mjs')],
   },
 });
 

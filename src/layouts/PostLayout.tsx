@@ -26,6 +26,7 @@ export default function PostLayout({ content, authorDetails, headings, next, pre
   const t = useTranslations('Post');
   const { slug, date, title, summary, tags, readingMinutes, lastmod } = content;
   const updated = (lastmod || date).slice(0, 10);
+  const sourcePath = slug.split('/').map(encodeURIComponent).join('/');
 
   return (
     <ArticleReadingProvider headings={headings} className={styles.shell}>
@@ -152,7 +153,7 @@ export default function PostLayout({ content, authorDetails, headings, next, pre
                 {t('backToArchive')}
               </Link>
               <Link
-                href={`${siteMetadata.siteRepo}/blob/main/data/blog/${slug}.mdx`}
+                href={`${siteMetadata.siteRepo}/blob/main/src/content/blog/${sourcePath}.mdx`}
                 className="inline-flex items-center gap-2 hover:text-paper-accent"
               >
                 <Code2 size={14} aria-hidden="true" />
