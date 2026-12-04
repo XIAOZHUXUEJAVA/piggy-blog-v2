@@ -80,7 +80,6 @@ export function attachCareerTraceMotion(root, preference) {
       : null;
   const resizeObserver = 'ResizeObserver' in window ? new ResizeObserver(measure) : null;
 
-  player.setAttribute('data-trace-ready', '');
   if (!paused && !preference.matches) player.setAttribute('data-trace-demo', '');
   measure();
   player.addEventListener('pointerenter', pointerEnter);
@@ -113,7 +112,6 @@ export function attachCareerTraceMotion(root, preference) {
     root.removeEventListener('click', navigate);
     document.removeEventListener('visibilitychange', sync);
     preference.removeEventListener('change', configure);
-    player.removeAttribute('data-trace-ready');
     player.removeAttribute('data-trace-demo');
     player.removeAttribute('data-trace-running');
     player.removeAttribute('data-trace-paused');
