@@ -9,8 +9,20 @@
     "career": "Career",
     "about": "About",
     "portfolio": "Portfolio",
+    "search": "Search",
     "language": "Language",
     "switchLanguage": "Switch language"
+  },
+  "PostSearch": {
+    "title": "Search articles",
+    "placeholder": "Title or keyword…",
+    "close": "Close search",
+    "articles": "Article",
+    "date": "Date",
+    "empty": "No matching articles.",
+    "select": "Select",
+    "open": "Open",
+    "count": "{count, plural, one {# article} other {# articles}}"
   },
   "Languages": {
     "zh": "中文",
@@ -24,14 +36,14 @@
   "Theme": {
     "title": "Theme palette",
     "choose": "Change theme palette, current: {palette}",
-    "green-soft": "Soft green",
-    "green-vivid": "Vivid green",
-    "rose-soft": "Soft rose",
-    "pink-soft": "Soft pink",
-    "purple-soft": "Soft purple",
-    "blue-soft": "Soft blue",
-    "orange-soft": "Soft orange",
-    "brown-soft": "Soft brown"
+    "green-soft": "Sage",
+    "green-vivid": "Pine",
+    "rose-soft": "Clay Rose",
+    "pink-soft": "Mauve",
+    "purple-soft": "Iris",
+    "blue-soft": "Haze Blue",
+    "orange-soft": "Ochre",
+    "brown-soft": "Smoked Taupe"
   },
   "Admin": {
     "title": "Article management",
@@ -159,6 +171,8 @@
       "publicRepos": "Public repos",
       "less": "Less",
       "more": "More",
+      "pauseSnake": "Pause snake animation",
+      "playSnake": "Play snake animation",
       "loading": "Loading GitHub activity.",
       "unavailable": "GitHub activity is temporarily unavailable."
     }

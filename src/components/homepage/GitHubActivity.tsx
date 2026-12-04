@@ -1,10 +1,12 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Pause, Play } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import GitHubIcon from '@/components/ui/GitHubIcon';
 import { githubUsername, type GitHubActivityData } from '@/data/github-activity';
 import siteMetadata from '@/data/siteMetadata';
+import { animateGitHubActivitySnake } from './github-activity-snake';
 import styles from './GitHubActivity.module.css';
 
 const levels = [0, 1, 2, 3, 4];
@@ -14,11 +16,15 @@ export default function GitHubActivity() {
   const t = useTranslations('Homepage.githubActivity');
   const format = useFormatter();
   const [activity, setActivity] = useState<GitHubActivityData | 'unavailable' | null>(null);
-  const card = useRef<HTMLElement>(null);
+  const [snakePaused, setSnakePaused] = useState(false);
+  const section = useRef<HTMLElement>(null);
   const scroll = useRef<HTMLDivElement>(null);
+  const heatmap = useRef<HTMLDivElement>(null);
+  const snakeLayer = useRef<HTMLDivElement>(null);
+  const snake = useRef<ReturnType<typeof animateGitHubActivitySnake>>(undefined);
 
   useEffect(() => {
-    const element = card.current;
+    const element = section.current;
     if (!element) return;
 
     const controller = new AbortController();
@@ -52,17 +58,47 @@ export default function GitHubActivity() {
   }, []);
 
   useEffect(() => {
-    if (scroll.current) scroll.current.scrollLeft = scroll.current.scrollWidth;
+    if (!activity || activity === 'unavailable' || !scroll.current || !heatmap.current || !snakeLayer.current) return;
+    scroll.current.scrollLeft = scroll.current.scrollWidth;
+    snake.current = animateGitHubActivitySnake(scroll.current, heatmap.current, snakeLayer.current);
+    return () => {
+      snake.current?.stop();
+      snake.current = undefined;
+    };
   }, [activity]);
 
+  const snakeAction = t(snakePaused ? 'playSnake' : 'pauseSnake');
+  const weekCount = activity && activity !== 'unavailable' ? activity.weeks.length : undefined;
+
   return (
-    <section ref={card} className={styles.card} aria-labelledby="github-activity-title">
-      <h2 id="github-activity-title" className={styles.heading}>
-        <a href={siteMetadata.github}>
-          <GitHubIcon size={16} aria-hidden="true" />
-          GitHub · @{githubUsername}
-        </a>
-      </h2>
+    <section
+      ref={section}
+      className={styles.section}
+      style={{ '--weeks': weekCount } as CSSProperties}
+      aria-labelledby="github-activity-title"
+    >
+      <header className={styles.header}>
+        <h2 id="github-activity-title" className={styles.heading}>
+          <a href={siteMetadata.github}>
+            <GitHubIcon size={16} aria-hidden="true" />
+            GitHub · @{githubUsername}
+          </a>
+        </h2>
+        {activity && activity !== 'unavailable' && activity.total > 0 && (
+          <button
+            type="button"
+            className={styles.snakeToggle}
+            aria-label={snakeAction}
+            title={snakeAction}
+            onClick={() => {
+              snake.current?.setPaused(!snakePaused);
+              setSnakePaused(!snakePaused);
+            }}
+          >
+            {snakePaused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
+          </button>
+        )}
+      </header>
       {activity === null ? (
         <div className={styles.placeholder} role="status">
           <span className="sr-only">{t('loading')}</span>
@@ -71,20 +107,20 @@ export default function GitHubActivity() {
         <p className={styles.unavailable} role="status">{t('unavailable')}</p>
       ) : (
         <>
-          <div className={styles.calendar} style={{ '--weeks': activity.weeks.length } as CSSProperties}>
+          <div className={styles.calendar}>
+            <div className={styles.weekdays} aria-hidden="true">
+              {labeledWeekdays.map((weekday) => (
+                <span key={weekday} style={{ gridRow: weekday + 2 }}>
+                  {format.dateTime(new Date(Date.UTC(2024, 0, weekday)), { weekday: 'short', timeZone: 'UTC' })}
+                </span>
+              ))}
+            </div>
             <div ref={scroll} className={styles.scroll} role="region" aria-label={t('calendar')} tabIndex={0}>
-              <div className={styles.heatmap} role="img" aria-label={t('heatmap', { weeks: activity.weeks.length, total: activity.total })}>
-                <div className={styles.weekdays} aria-hidden="true">
-                  {labeledWeekdays.map((weekday) => (
-                    <span key={weekday} style={{ gridRow: weekday + 2 }}>
-                      {format.dateTime(new Date(Date.UTC(2024, 0, weekday)), { weekday: 'short', timeZone: 'UTC' })}
-                    </span>
-                  ))}
-                </div>
+              <div ref={heatmap} className={styles.heatmap} role="img" aria-label={t('heatmap', { weeks: activity.weeks.length, total: activity.total })}>
                 {activity.weeks.map((week) => {
                   const monthStart = week.find(({ date }) => date.endsWith('-01'));
                   return (
-                    <div key={week[0].date} className={styles.week} aria-hidden="true">
+                    <div key={week[0].date} className={styles.week} data-snake-week="" aria-hidden="true">
                       {monthStart && (
                         <span className={styles.month}>
                           {format.dateTime(new Date(monthStart.date), { month: 'short', timeZone: 'UTC' })}
@@ -95,6 +131,7 @@ export default function GitHubActivity() {
                           key={day.date}
                           className={styles.cell}
                           data-level={day.level}
+                          data-snake-row={day.weekday}
                           style={{ gridRow: day.weekday + 2 }}
                           title={t('day', {
                             date: format.dateTime(new Date(day.date), { dateStyle: 'medium', timeZone: 'UTC' }),
@@ -105,6 +142,7 @@ export default function GitHubActivity() {
                     </div>
                   );
                 })}
+                <div ref={snakeLayer} className={styles.snakeLayer} aria-hidden="true" hidden />
               </div>
             </div>
           </div>

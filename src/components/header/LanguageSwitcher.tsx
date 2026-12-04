@@ -51,7 +51,7 @@ export default function LanguageSwitcher({ inDrawer = false, canonicalPath }: { 
         )}
       </ListboxButton>
       <ListboxOptions
-        modal={!inDrawer}
+        modal={false}
         className={clsx(
           'paper-popover rounded-xl p-2 focus:outline-hidden',
           inDrawer ? 'mt-2' : 'absolute right-0 z-50 mt-3 w-32'

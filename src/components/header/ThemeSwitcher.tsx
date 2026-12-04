@@ -47,7 +47,10 @@ export default function ThemeSwitcher() {
       >
         <PaletteIcon className="h-[18px] w-[18px]" aria-hidden="true" />
       </ListboxButton>
-      <ListboxOptions className="paper-popover absolute right-0 z-50 mt-3 max-h-[calc(100dvh-6rem)] w-48 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl p-2 focus:outline-hidden sm:w-56">
+      <ListboxOptions
+        modal={false}
+        className="paper-popover absolute right-0 z-50 mt-3 max-h-[calc(100dvh-6rem)] w-48 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl p-2 focus:outline-hidden sm:w-56"
+      >
         {palettes.map((palette) => (
           <ListboxOption key={palette.id} value={palette.id}>
             {({ focus, selected: isSelected }) => (

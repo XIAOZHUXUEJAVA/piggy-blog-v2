@@ -1,17 +1,24 @@
-.card {
-  min-inline-size: 0;
-  margin-block: 0.5rem 1.5rem;
-  padding: clamp(0.9rem, 2.2vw, 1.6rem);
-  border: 1px solid var(--paper-line);
-  border-radius: 0.75rem;
-  background: var(--paper-solid);
-  box-shadow: var(--paper-shadow);
+.section {
+  --gap: 0.1875rem;
+  --weekday-width: 2.1rem;
+
+  border-block-start: 1px solid var(--paper-line-hover);
+  padding-block: 0.95rem 1.15rem;
+  padding-inline: var(--homepage-gutter);
   color: var(--paper-muted);
   font-family: var(--font-site);
 }
 
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-block-size: 1.75rem;
+  margin-block-end: 0.6rem;
+}
+
 .heading {
-  margin-block-end: 1rem;
   font-size: 0.8rem;
   font-weight: 600;
 }
@@ -28,13 +35,34 @@
   text-underline-offset: 0.2em;
 }
 
+.snakeToggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: 0.35rem;
+  cursor: pointer;
+}
+
+.snakeToggle:hover {
+  background: var(--paper-inset);
+  color: var(--paper-accent-hover);
+}
+
 .heading a:focus-visible,
+.snakeToggle:focus-visible,
 .scroll:focus-visible {
   outline: 2px solid var(--paper-accent);
   outline-offset: 3px;
 }
 
 .calendar {
+  --cell-size: max(0.5625rem, calc((100cqw - var(--weekday-width) - var(--weeks) * var(--gap)) / var(--weeks)));
+
+  display: grid;
+  grid-template-columns: var(--weekday-width) minmax(0, 1fr);
+  column-gap: var(--gap);
   container-type: inline-size;
 }
 
@@ -45,14 +73,15 @@
 }
 
 .heatmap {
-  --gap: 0.1875rem;
-  --weekday-width: 2.1rem;
-  --cell-size: clamp(0.5625rem, calc((100cqw - var(--weekday-width) - var(--weeks) * var(--gap)) / var(--weeks)), 1.2rem);
+  --snake-color: #548440;
 
+  position: relative;
   display: flex;
   gap: var(--gap);
   inline-size: max-content;
   padding-block-end: 0.25rem;
+  /* Keep the bite animation from expanding the outer scroll area. */
+  overflow: clip;
 }
 
 .week,
@@ -64,16 +93,13 @@
 }
 
 .week {
+  flex: none;
   inline-size: var(--cell-size);
 }
 
 .weekdays {
-  position: sticky;
-  z-index: 1;
-  inset-inline-start: 0;
+  align-self: start;
   align-items: center;
-  inline-size: var(--weekday-width);
-  background: var(--paper-solid);
 }
 
 .weekdays span,
@@ -86,6 +112,10 @@
 .month {
   grid-row: 1;
   align-self: center;
+}
+
+.week:nth-last-child(1 of .week) .month {
+  justify-self: end;
 }
 
 .cell {
@@ -110,6 +140,58 @@
   background: var(--paper-accent-hover);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .cell[data-snake-eaten] {
+    position: relative;
+    background: color-mix(in srgb, var(--paper-accent) 11%, var(--paper-solid));
+  }
+
+  .cell[data-snake-eaten]::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: inherit;
+    animation: snake-bite 300ms ease-out;
+    content: '';
+    pointer-events: none;
+  }
+
+  .snakeLayer {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .snakeLayer > span {
+    position: absolute;
+    inset: 0 auto auto 0;
+    inline-size: var(--cell-size);
+    block-size: var(--cell-size);
+    border-radius: 0.2rem;
+  }
+
+  .snakeLayer [data-snake='body'] {
+    background: color-mix(in srgb, var(--snake-color) calc(100% - var(--snake-distance) * 12%), var(--paper-solid));
+  }
+
+  .snakeLayer [data-snake='head'] {
+    z-index: 1;
+    border-radius: 35%;
+    background: var(--snake-color);
+    box-shadow: 0 0 0.45rem color-mix(in srgb, var(--snake-color) 55%, transparent);
+  }
+}
+
+@keyframes snake-bite {
+  40% { scale: 1.3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snakeToggle,
+  .snakeLayer { display: none; }
+}
+
 .summary,
 .stats {
   display: flex;
@@ -120,7 +202,12 @@
 .summary {
   justify-content: space-between;
   gap: 0.75rem 1.5rem;
-  margin-block-start: 1rem;
+  margin-block-start: 0.7rem;
+  padding-inline-start: calc(var(--weekday-width) + var(--gap));
+}
+
+@media (max-width: 36rem) {
+  .summary { padding-inline-start: 0; }
 }
 
 .stats {

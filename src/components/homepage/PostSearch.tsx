@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, type ReactNode } from 'react';
+import { useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 import {
   KBarAnimator,
   KBarPortal,
@@ -8,89 +8,140 @@ import {
   KBarProvider,
   KBarResults,
   KBarSearch,
+  useKBar,
   useMatches,
+  VisualState,
   type Action,
 } from 'kbar';
-import { useFormatter } from 'next-intl';
+import { ChevronRight, Terminal, X } from 'lucide-react';
+import { useFormatter, useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import type { PostSummary } from '@/data/published-content';
+import styles from './PostSearch.module.css';
 
-const emptyClassName =
-  'block border-t border-gray-100 px-4 py-8 text-center text-gray-400 dark:border-gray-800 dark:text-gray-600';
+const searchOptions = { disableScrollbarManagement: true };
 
-function SearchResults() {
+function SearchPanel() {
+  const t = useTranslations('PostSearch');
+  const { query } = useKBar();
   const { results } = useMatches();
-  if (!results.length) return <div className={emptyClassName}>No results for your search...</div>;
+  const count = results.filter((item) => typeof item !== 'string').length;
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    const viewport = window.visualViewport;
+    if (!panel || !viewport) return;
+
+    // Virtual keyboards can shrink the visible viewport without changing CSS viewport units.
+    const updateHeight = () => panel.style.setProperty('--search-height', `${viewport.height}px`);
+    updateHeight();
+    viewport.addEventListener('resize', updateHeight);
+    return () => viewport.removeEventListener('resize', updateHeight);
+  }, []);
 
   return (
-    <KBarResults
-      items={results}
-      onRender={({ item, active }) =>
-        typeof item === 'string' ? (
-          <div className="pt-3">
-            <div className="block border-t border-gray-100 px-4 pb-2 pt-6 text-xs font-semibold uppercase text-primary-600 dark:border-gray-800">
-              {item}
-            </div>
-          </div>
-        ) : (
-          <div
-            className={'flex cursor-pointer justify-between px-4 py-2 ' +
-              (active ? 'bg-primary-600 text-gray-100' : 'bg-transparent text-gray-700 dark:text-gray-100')}
-          >
-            <div>
-              <div className={'text-xs ' + (active ? 'text-gray-200' : 'text-gray-400')}>{item.subtitle}</div>
-              <div>{item.name}</div>
-            </div>
-          </div>
-        )
-      }
-    />
+    <div ref={panelRef} role="dialog" aria-modal="true" aria-label={t('title')} className={styles.panel}>
+      <div className={styles.titleBar}>
+        <div className={styles.heading}>
+          <Terminal size={16} aria-hidden="true" />
+          <span>{t('title')}</span>
+        </div>
+        <button
+          type="button"
+          className={styles.close}
+          aria-label={t('close')}
+          aria-keyshortcuts="Escape"
+          tabIndex={-1}
+          onClick={() => query.setVisualState(VisualState.animatingOut)}
+        >
+          <kbd aria-hidden="true" className={styles.keyboard}>
+            Esc
+          </kbd>
+          <X size={16} aria-hidden="true" />
+        </button>
+      </div>
+      <div className={styles.searchBar}>
+        <div className={styles.prompt}>
+          <span className={styles.path} aria-hidden="true">
+            ~/blog $
+          </span>
+          <KBarSearch
+            aria-label={t('title')}
+            className={styles.input}
+            defaultPlaceholder={t('placeholder')}
+            enterKeyHint="go"
+            onKeyDown={(event) => {
+              // The search field is the dialog's only tab stop. Escape returns focus to the page.
+              if (event.key === 'Tab') event.preventDefault();
+            }}
+          />
+        </div>
+      </div>
+      <div className={styles.results}>
+        {count === 0 && <div className={styles.empty}>{t('empty')}</div>}
+        <KBarResults
+          items={results}
+          onRender={({ item, active }) =>
+            typeof item === 'string' ? (
+              <div className={styles.columns} aria-hidden="true">
+                <span>{item}</span>
+                <span className={styles.dateHeading}>{t('date')}</span>
+              </div>
+            ) : (
+              <div className={styles.result} data-active={active}>
+                <ChevronRight size={15} className={styles.marker} aria-hidden="true" />
+                <span className={styles.resultTitle}>{item.name}</span>
+                <span className={styles.date}>{item.subtitle}</span>
+              </div>
+            )
+          }
+        />
+      </div>
+      <footer className={styles.footer}>
+        <div className={styles.keyboard} aria-hidden="true">
+          <span>
+            <kbd>↑</kbd> <kbd>↓</kbd> {t('select')}
+          </span>
+          <span>
+            <kbd>↵</kbd> {t('open')}
+          </span>
+        </div>
+        <span className={styles.count} role="status">
+          {t('count', { count })}
+        </span>
+      </footer>
+    </div>
   );
 }
 
 export default function PostSearch({ children, posts }: { children: ReactNode; posts: PostSummary[] }) {
   const router = useRouter();
   const format = useFormatter();
+  const section = useTranslations('PostSearch')('articles');
   const actions = useMemo<Action[]>(
     () =>
       posts.map((post) => ({
         id: post.slug,
         name: post.title,
         keywords: post.summary || '',
-        section: 'Content',
+        section,
         subtitle: format.dateTime(new Date(post.date), { dateStyle: 'long', timeZone: 'UTC' }),
         perform: () => router.push('/blog/' + post.slug),
       })),
-    [format, posts, router]
+    [format, posts, router, section]
   );
 
   return (
-    <KBarProvider actions={actions}>
+    <KBarProvider actions={actions} options={searchOptions}>
       {children}
       <KBarPortal>
-        <KBarPositioner className="z-50 bg-gray-300/50 p-4 backdrop-blur-sm backdrop-filter dark:bg-black/50">
-          <KBarAnimator className="w-full max-w-xl">
-            <div className="overflow-hidden rounded-2xl border border-gray-100 bg-gray-50 dark:border-gray-800 dark:bg-gray-900">
-              <div className="flex items-center gap-4 p-4">
-                <span className="block w-5">
-                  <svg
-                    className="text-gray-400 dark:text-gray-300"
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    aria-hidden="true"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                  </svg>
-                </span>
-                <KBarSearch className="h-8 w-full bg-transparent text-gray-600 placeholder-gray-400 focus:outline-hidden dark:text-gray-200 dark:placeholder-gray-500" />
-                <kbd className="inline-block rounded-sm border border-gray-400 px-1.5 align-middle text-xs font-medium leading-4 tracking-wide whitespace-nowrap text-gray-400">
-                  ESC
-                </kbd>
-              </div>
-              <SearchResults />
-            </div>
+        <KBarPositioner
+          className={styles.backdrop}
+          style={{ padding: 'var(--search-top) var(--search-gutter) var(--search-gutter)' }}
+        >
+          <KBarAnimator className={styles.frame}>
+            <SearchPanel />
           </KBarAnimator>
         </KBarPositioner>
       </KBarPortal>

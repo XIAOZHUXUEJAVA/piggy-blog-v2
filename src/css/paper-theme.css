@@ -18,9 +18,22 @@
   --font-site: var(--font-zh), var(--font-maple-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
+html {
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--paper-accent) 70%, var(--paper-base)) var(--paper-base);
+}
+
+@media (forced-colors: active) {
+  html {
+    scrollbar-color: auto;
+  }
+}
+
 body {
   background: var(--paper-base);
   color: var(--paper-ink);
+  scrollbar-color: auto;
 }
 
 .paper-background {

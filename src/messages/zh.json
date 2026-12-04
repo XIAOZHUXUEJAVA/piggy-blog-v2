@@ -9,8 +9,20 @@
     "career": "历程",
     "about": "关于",
     "portfolio": "作品集",
+    "search": "搜索",
     "language": "语言",
     "switchLanguage": "切换语言"
+  },
+  "PostSearch": {
+    "title": "文章搜索",
+    "placeholder": "输入标题或关键词…",
+    "close": "关闭搜索",
+    "articles": "文章",
+    "date": "日期",
+    "empty": "找不到匹配的文章。",
+    "select": "选择",
+    "open": "打开",
+    "count": "{count} 篇文章"
   },
   "Languages": {
     "zh": "中文",
@@ -24,14 +36,14 @@
   "Theme": {
     "title": "主题配色",
     "choose": "切换主题配色，当前：{palette}",
-    "green-soft": "柔绿",
-    "green-vivid": "鲜绿",
-    "rose-soft": "玫瑰",
-    "pink-soft": "柔粉",
-    "purple-soft": "浅紫",
-    "blue-soft": "雾蓝",
-    "orange-soft": "暖橙",
-    "brown-soft": "浅棕"
+    "green-soft": "鼠尾草",
+    "green-vivid": "松针绿",
+    "rose-soft": "陶土玫瑰",
+    "pink-soft": "藕荷",
+    "purple-soft": "鸢尾紫",
+    "blue-soft": "灰霭蓝",
+    "orange-soft": "赭石",
+    "brown-soft": "烟熏棕"
   },
   "Admin": {
     "title": "文章管理",
@@ -159,6 +171,8 @@
       "publicRepos": "公开仓库",
       "less": "少",
       "more": "多",
+      "pauseSnake": "暂停贪吃蛇动画",
+      "playSnake": "播放贪吃蛇动画",
       "loading": "正在加载 GitHub 活动。",
       "unavailable": "暂时无法加载 GitHub 活动。"
     }

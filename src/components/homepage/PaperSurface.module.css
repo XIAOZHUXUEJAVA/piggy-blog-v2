@@ -1,4 +1,6 @@
 .paper {
+  --homepage-gutter: clamp(0.9rem, 2.2vw, 1.6rem);
+
   max-width: 76rem;
   margin-inline: auto;
   padding-top: clamp(1.5rem, 3vw, 3rem);
@@ -125,7 +127,6 @@
 }
 
 .recentSection {
-  --terminal-gutter: clamp(0.9rem, 2.2vw, 1.6rem);
   --branch: color-mix(in srgb, var(--paper-muted) 36%, transparent);
   display: grid;
   font-family: var(--font-site);
@@ -140,7 +141,7 @@
 }
 
 .terminalHeading {
-  padding: 0.95rem var(--terminal-gutter) 0.85rem;
+  padding: 0.95rem var(--homepage-gutter) 0.85rem;
 }
 
 .terminalTitle {
@@ -179,7 +180,7 @@
 }
 
 .terminalOutput {
-  padding: 0.35rem var(--terminal-gutter) 0.75rem;
+  padding: 0.35rem var(--homepage-gutter) 0.75rem;
 }
 
 .archiveLink,
@@ -373,7 +374,6 @@
 }
 
 .featured {
-  --terminal-gutter: clamp(0.9rem, 2.2vw, 1.6rem);
   margin-top: clamp(1.5rem, 3vw, 2.5rem);
   border-top: 1px solid var(--paper-line-hover);
   padding-block: 0.5rem 1.25rem;

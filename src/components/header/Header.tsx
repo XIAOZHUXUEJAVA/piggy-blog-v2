@@ -1,6 +1,8 @@
 'use client';
 
 import clsx from 'clsx';
+import { useKBar } from 'kbar';
+import { Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { usePathname } from '@/i18n/navigation';
 import Link from '@/components/ui/Link';
@@ -8,7 +10,7 @@ import Link from '@/components/ui/Link';
 import siteMetadata from '@/data/siteMetadata';
 import headerNavLinks from '@/data/headerNavLinks';
 
-import { memo, useEffect, useState } from 'react';
+import { memo, useEffect, useState, useSyncExternalStore } from 'react';
 
 import Logo from './PiggyLogo';
 
@@ -18,9 +20,15 @@ import ThemeSwitcher from './ThemeSwitcher';
 import BackgroundToggle from './BackgroundToggle';
 import { isActivePath } from '@/utils/isActivePath';
 
+const subscribeToPlatform = () => () => {};
+const usesMetaShortcut = () => /Mac|iPod|iPhone|iPad/.test(navigator.platform);
+const serverUsesMetaShortcut = () => false;
+
 const Header = memo(() => {
   const pathname = usePathname();
   const t = useTranslations('Navigation');
+  const { query } = useKBar();
+  const isMetaShortcut = useSyncExternalStore(subscribeToPlatform, usesMetaShortcut, serverUsesMetaShortcut);
   const [isCompact, setIsCompact] = useState(false);
 
   useEffect(() => {
@@ -54,19 +62,19 @@ const Header = memo(() => {
           <div className="animate-wave motion-reduce:animate-none">
             <Logo className="paper-header-logo fill-paper-ink" />
           </div>
-          <div className="paper-header-brand group ml-2 text-xl font-bold transition duration-300 max-[379px]:hidden">
+          <div className="paper-header-brand group ml-2 text-xl font-bold transition duration-300 max-[431px]:hidden">
             PiggyBlog
             <span className="block h-0.5 max-w-0 bg-paper-accent transition-all duration-500 group-hover:max-w-[85%]"></span>
           </div>
         </Link>
-        <div className="flex shrink-0 items-center gap-3 text-base leading-5">
-          <div className="hidden whitespace-nowrap lg:block">
+        <div className="flex shrink-0 items-center gap-2 text-base leading-5 xl:gap-3">
+          <div className="hidden text-sm leading-5 whitespace-nowrap lg:block xl:text-base">
             {headerNavLinks.map((link) => (
               <Link
                 key={link.key}
                 href={link.href}
                 aria-current={isActivePath(pathname, link.href) ? 'page' : undefined}
-                className="paper-nav-link group relative mx-2 rounded-lg px-3 py-2 font-medium transition-colors duration-200"
+                className="paper-nav-link group relative rounded-lg px-2 py-2 font-medium transition-colors duration-200 xl:mx-2 xl:px-3"
               >
                 <span className="relative z-10">{t(link.key)}</span>
                 {/* 背景动画效果 */}
@@ -83,6 +91,23 @@ const Header = memo(() => {
               </Link>
             ))}
           </div>
+          <button
+            type="button"
+            aria-label={t('search')}
+            aria-haspopup="dialog"
+            aria-keyshortcuts={isMetaShortcut ? 'Meta+K' : 'Control+K'}
+            onClick={() => query.toggle()}
+            className="flex h-9 w-9 cursor-pointer items-center justify-center gap-1.5 rounded-md bg-paper-inset text-sm font-medium whitespace-nowrap text-paper-accent-hover transition-colors hover:ring-1 hover:ring-paper-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper-accent sm:w-auto sm:px-2"
+          >
+            <Search className="size-[18px] shrink-0" aria-hidden="true" />
+            <span className="hidden sm:inline">{t('search')}</span>
+            <kbd
+              aria-hidden="true"
+              className="hidden items-center rounded border border-paper-accent/30 bg-paper-solid px-1.5 py-0.5 font-mono text-xs leading-none font-normal sm:pointer-fine:inline-flex"
+            >
+              {isMetaShortcut ? '⌘ K' : 'Ctrl K'}
+            </kbd>
+          </button>
           <div
             role="separator"
             data-orientation="vertical"

@@ -6,8 +6,8 @@ import '@/css/chinese-fonts.css';
 import '@/css/paper-theme.css';
 import '@/css/paper-palettes.css';
 import PaperBackground from '@/components/ui/PaperBackground';
-import { backgroundInitScript } from '@/utils/paperBackground';
-import { defaultPalette, paletteInitScript } from '@/utils/palettes';
+import { defaultPalette } from '@/utils/palettes';
+import PaperPreferences from './PaperPreferences';
 
 const mapleMono = localFont({
   src: [
@@ -39,11 +39,8 @@ export default function PaperDocument({ lang, children }: { lang: 'zh-CN' | 'en'
       data-paper-background="on"
       suppressHydrationWarning
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: paletteInitScript }} />
-        <script dangerouslySetInnerHTML={{ __html: backgroundInitScript }} />
-      </head>
-      <body className="isolate pl-[calc(100vw-100%)] antialiased">
+      <body className="isolate antialiased">
+        <PaperPreferences />
         <PaperBackground />
         {children}
       </body>
