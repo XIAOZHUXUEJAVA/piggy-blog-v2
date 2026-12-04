@@ -57,6 +57,10 @@
   outline-offset: 3px;
 }
 
+.body {
+  position: relative;
+}
+
 .calendar {
   --cell-size: max(0.5625rem, calc((100cqw - var(--weekday-width) - var(--weeks) * var(--gap)) / var(--weeks)));
 
@@ -247,11 +251,24 @@
 }
 
 .placeholder {
-  min-block-size: clamp(9rem, 14vw, 12rem);
+  position: absolute;
+  inset: 0;
   border-radius: 0.35rem;
   background: var(--paper-inset);
 }
 
 .unavailable {
+  position: absolute;
+  inset: 0;
   font-size: 0.8rem;
+}
+
+.body[data-ready='false'] :is(.calendar, .summary) {
+  visibility: hidden;
+}
+
+.body[data-ready='false'] .heatmap {
+  /* Reserve the populated grid and any horizontal scrollbar. */
+  min-inline-size: calc(var(--weeks) * (var(--cell-size) + var(--gap)) - var(--gap));
+  min-block-size: calc(1.15rem + 7 * var(--cell-size) + 7 * var(--gap) + 0.25rem);
 }

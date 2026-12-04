@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useMotionValue, useTransform, type MotionValue } from 'motion/react';
 
 export interface ArticleHeading {
   value: string;
@@ -8,13 +9,12 @@ export interface ArticleHeading {
   depth: number;
 }
 
-interface ReadingState {
+interface ReadingContext {
   activeUrl: string;
-  progress: number;
-  position: number;
-}
-
-interface ReadingContext extends ReadingState {
+  atStart: boolean;
+  progress: MotionValue<number>;
+  position: MotionValue<number>;
+  percent: MotionValue<number>;
   navigate: (url: string) => void;
 }
 
@@ -30,9 +30,20 @@ export function ArticleReadingProvider({
   children: ReactNode;
   className: string;
 }) {
-  const [reading, setReading] = useState<ReadingState>({ activeUrl: '#article-start', progress: 0, position: 0 });
+  const [activeUrl, setActiveUrl] = useState('#article-start');
+  const currentUrl = useRef(activeUrl);
+  const [atStart, setAtStart] = useState(true);
+  const progress = useMotionValue(0);
+  const position = useMotionValue(0);
+  const percent = useTransform(progress, (value) => Math.round(value * 100));
   const navigation = useRef<{ url: string; top: number; expires: number } | null>(null);
   const refresh = useRef(() => {});
+
+  const selectSection = useCallback((url: string) => {
+    if (currentUrl.current === url) return;
+    currentUrl.current = url;
+    setActiveUrl(url);
+  }, []);
 
   useEffect(() => {
     const article = document.querySelector<HTMLElement>('[data-post-content]');
@@ -52,27 +63,26 @@ export function ArticleReadingProvider({
 
     const update = () => {
       frame = 0;
-      const progress = clamp((window.scrollY - start) / (end - start));
-      const readingLine = window.scrollY + readingOffset;
+      const scrollY = window.scrollY;
+      const nextProgress = clamp((scrollY - start) / (end - start));
+      const readingLine = scrollY + readingOffset;
       let activeIndex = 0;
       offsets.forEach((offset, index) => {
         if (offset <= readingLine + 1) activeIndex = index;
       });
-      if (progress >= 1) activeIndex = targets.length - 1;
+      if (nextProgress >= 1) activeIndex = targets.length - 1;
       const sectionStart = offsets[activeIndex];
       const sectionEnd = offsets[activeIndex + 1] ?? end + readingOffset;
       const sectionProgress = clamp((readingLine - sectionStart) / Math.max(1, sectionEnd - sectionStart));
-      const position = progress >= 1 ? 1 : (activeIndex + sectionProgress) / targets.length;
       const pending = navigation.current;
-      if (pending && (Math.abs(window.scrollY - pending.top) < 2 || performance.now() > pending.expires)) {
+      if (pending && (Math.abs(scrollY - pending.top) < 2 || performance.now() > pending.expires)) {
         navigation.current = null;
       }
-      const activeUrl = navigation.current?.url ?? targets[activeIndex].url;
-      setReading((current) =>
-        current.activeUrl === activeUrl && current.progress === progress && current.position === position
-          ? current
-          : { activeUrl, progress, position }
-      );
+      const nextAtStart = nextProgress === 0;
+      if (nextAtStart !== (progress.get() === 0)) setAtStart(nextAtStart);
+      progress.set(nextProgress);
+      position.set(nextProgress >= 1 ? 1 : (activeIndex + sectionProgress) / targets.length);
+      selectSection(navigation.current?.url ?? targets[activeIndex].url);
     };
     const schedule = () => {
       if (!frame) frame = window.requestAnimationFrame(update);
@@ -122,7 +132,7 @@ export function ArticleReadingProvider({
       window.removeEventListener('keydown', onKeyDown);
       observer.disconnect();
     };
-  }, [headings]);
+  }, [headings, position, progress, selectSection]);
 
   const navigate = useCallback((url: string) => {
     const target = document.getElementById(decodeURIComponent(url.slice(1)));
@@ -136,7 +146,7 @@ export function ArticleReadingProvider({
       )
     );
     navigation.current = { url, top, expires: performance.now() + 2500 };
-    setReading((current) => ({ ...current, activeUrl: url }));
+    selectSection(url);
     if (window.location.hash !== url) window.history.pushState(window.history.state, '', url);
     if (!target.hasAttribute('tabindex')) {
       target.setAttribute('tabindex', '-1');
@@ -148,9 +158,12 @@ export function ArticleReadingProvider({
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
     });
     refresh.current();
-  }, []);
+  }, [selectSection]);
 
-  const value = useMemo(() => ({ ...reading, navigate }), [reading, navigate]);
+  const value = useMemo(
+    () => ({ activeUrl, atStart, progress, position, percent, navigate }),
+    [activeUrl, atStart, progress, position, percent, navigate]
+  );
   return (
     <ArticleReadingContext.Provider value={value}>
       <div className={className} data-post-layout>

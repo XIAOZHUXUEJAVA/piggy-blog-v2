@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Pause, Play } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import GitHubIcon from '@/components/ui/GitHubIcon';
-import { githubUsername, type GitHubActivityData } from '@/data/github-activity';
+import { githubActivityWeeks, githubUsername, type GitHubActivityData } from '@/data/github-activity';
 import siteMetadata from '@/data/siteMetadata';
 import { animateGitHubActivitySnake } from './github-activity-snake';
 import styles from './GitHubActivity.module.css';
@@ -68,13 +68,13 @@ export default function GitHubActivity() {
   }, [activity]);
 
   const snakeAction = t(snakePaused ? 'playSnake' : 'pauseSnake');
-  const weekCount = activity && activity !== 'unavailable' ? activity.weeks.length : undefined;
+  const data = activity === 'unavailable' ? null : activity;
 
   return (
     <section
       ref={section}
       className={styles.section}
-      style={{ '--weeks': weekCount } as CSSProperties}
+      style={{ '--weeks': data?.weeks.length ?? githubActivityWeeks } as CSSProperties}
       aria-labelledby="github-activity-title"
     >
       <header className={styles.header}>
@@ -84,7 +84,7 @@ export default function GitHubActivity() {
             GitHub · @{githubUsername}
           </a>
         </h2>
-        {activity && activity !== 'unavailable' && activity.total > 0 && (
+        {data && data.total > 0 && (
           <button
             type="button"
             className={styles.snakeToggle}
@@ -99,72 +99,72 @@ export default function GitHubActivity() {
           </button>
         )}
       </header>
-      {activity === null ? (
-        <div className={styles.placeholder} role="status">
-          <span className="sr-only">{t('loading')}</span>
-        </div>
-      ) : activity === 'unavailable' ? (
-        <p className={styles.unavailable} role="status">{t('unavailable')}</p>
-      ) : (
-        <>
-          <div className={styles.calendar}>
-            <div className={styles.weekdays} aria-hidden="true">
-              {labeledWeekdays.map((weekday) => (
-                <span key={weekday} style={{ gridRow: weekday + 2 }}>
-                  {format.dateTime(new Date(Date.UTC(2024, 0, weekday)), { weekday: 'short', timeZone: 'UTC' })}
-                </span>
-              ))}
-            </div>
-            <div ref={scroll} className={styles.scroll} role="region" aria-label={t('calendar')} tabIndex={0}>
-              <div ref={heatmap} className={styles.heatmap} role="img" aria-label={t('heatmap', { weeks: activity.weeks.length, total: activity.total })}>
-                {activity.weeks.map((week) => {
-                  const monthStart = week.find(({ date }) => date.endsWith('-01'));
-                  return (
-                    <div key={week[0].date} className={styles.week} data-snake-week="" aria-hidden="true">
-                      {monthStart && (
-                        <span className={styles.month}>
-                          {format.dateTime(new Date(monthStart.date), { month: 'short', timeZone: 'UTC' })}
-                        </span>
-                      )}
-                      {week.map((day) => (
-                        <span
-                          key={day.date}
-                          className={styles.cell}
-                          data-level={day.level}
-                          data-snake-row={day.weekday}
-                          style={{ gridRow: day.weekday + 2 }}
-                          title={t('day', {
-                            date: format.dateTime(new Date(day.date), { dateStyle: 'medium', timeZone: 'UTC' }),
-                            count: day.count,
-                          })}
-                        />
-                      ))}
-                    </div>
-                  );
-                })}
-                <div ref={snakeLayer} className={styles.snakeLayer} aria-hidden="true" hidden />
-              </div>
-            </div>
+      <div className={styles.body} data-ready={Boolean(data)}>
+        {activity === null && (
+          <div className={styles.placeholder} role="status">
+            <span className="sr-only">{t('loading')}</span>
           </div>
-          <div className={styles.summary}>
-            <dl className={styles.stats}>
-              {(['total', 'streak', 'publicRepos'] as const).map((key) => (
-                <div key={key}>
-                  <dt>{t(key)}</dt>
-                  <dd>{format.number(activity[key])}</dd>
-                </div>
-              ))}
-            </dl>
-            <div className={styles.legend} aria-hidden="true">
-              {t('less')}
-              <span className={styles.swatches}>
-                {levels.map((level) => <span key={level} className={styles.cell} data-level={level} />)}
+        )}
+        {activity === 'unavailable' && (
+          <p className={styles.unavailable} role="status">{t('unavailable')}</p>
+        )}
+        <div className={styles.calendar}>
+          <div className={styles.weekdays} aria-hidden="true">
+            {labeledWeekdays.map((weekday) => (
+              <span key={weekday} style={{ gridRow: weekday + 2 }}>
+                {format.dateTime(new Date(Date.UTC(2024, 0, weekday)), { weekday: 'short', timeZone: 'UTC' })}
               </span>
-              {t('more')}
+            ))}
+          </div>
+          <div ref={scroll} className={styles.scroll} role="region" aria-label={t('calendar')} tabIndex={0}>
+            <div ref={heatmap} className={styles.heatmap} role="img" aria-label={data ? t('heatmap', { weeks: data.weeks.length, total: data.total }) : undefined}>
+              {data?.weeks.map((week) => {
+                const monthStart = week.find(({ date }) => date.endsWith('-01'));
+                return (
+                  <div key={week[0].date} className={styles.week} data-snake-week="" aria-hidden="true">
+                    {monthStart && (
+                      <span className={styles.month}>
+                        {format.dateTime(new Date(monthStart.date), { month: 'short', timeZone: 'UTC' })}
+                      </span>
+                    )}
+                    {week.map((day) => (
+                      <span
+                        key={day.date}
+                        className={styles.cell}
+                        data-level={day.level}
+                        data-snake-row={day.weekday}
+                        style={{ gridRow: day.weekday + 2 }}
+                        title={t('day', {
+                          date: format.dateTime(new Date(day.date), { dateStyle: 'medium', timeZone: 'UTC' }),
+                          count: day.count,
+                        })}
+                      />
+                    ))}
+                  </div>
+                );
+              })}
+              <div ref={snakeLayer} className={styles.snakeLayer} aria-hidden="true" hidden />
             </div>
           </div>
-        </>
-      )}
+        </div>
+        <div className={styles.summary}>
+          <dl className={styles.stats}>
+            {(['total', 'streak', 'publicRepos'] as const).map((key) => (
+              <div key={key}>
+                <dt>{t(key)}</dt>
+                <dd>{format.number(data?.[key] ?? 0)}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className={styles.legend} aria-hidden="true">
+            {t('less')}
+            <span className={styles.swatches}>
+              {levels.map((level) => <span key={level} className={styles.cell} data-level={level} />)}
+            </span>
+            {t('more')}
+          </div>
+        </div>
+      </div>
     </section>
   );
 }

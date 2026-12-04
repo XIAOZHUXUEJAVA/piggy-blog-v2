@@ -6,6 +6,12 @@ export function attachCareerMotion(root) {
   const rows = Array.from(root.querySelectorAll('[data-career-row]'));
   const bars = Array.from(root.querySelectorAll('[data-career-bar]'));
   const traceLinks = Array.from(root.querySelectorAll('[data-career-trace]'));
+  const linksByHash = new Map();
+  for (const link of [...bars, ...traceLinks]) {
+    const links = linksByHash.get(link.hash) ?? [];
+    links.push(link);
+    linksByHash.set(link.hash, links);
+  }
   const search = root.querySelector('[data-career-search]');
   const searchControl = root.querySelector('[data-career-search-control]');
   const empty = root.querySelector('[data-career-empty]');
@@ -18,6 +24,13 @@ export function attachCareerMotion(root) {
   const counterFrames = new Set();
   let observer;
   let frame = 0;
+  let geometry = [];
+  let needsMeasure = true;
+  let anchorOffset = 0;
+  let viewportHeight = 0;
+  let pageHeight = 0;
+  let activeRow;
+  const lineStates = new Map();
 
   const play = (element, keyframes, options) => {
     if (!element.animate) return;
@@ -77,40 +90,67 @@ export function attachCareerMotion(root) {
     });
   };
 
+  const setActive = (row, selected) => {
+    if (!row) return;
+    row.toggleAttribute('data-career-active', selected);
+    for (const link of linksByHash.get(`#${row.id}`) ?? []) {
+      link.toggleAttribute('data-career-active', selected);
+      if (selected) link.setAttribute('aria-current', 'step');
+      else link.removeAttribute('aria-current');
+    }
+  };
+
   const update = () => {
     frame = 0;
-    // Read all geometry before writing styles, once per animation frame.
-    const readingLine = window.innerHeight * 0.72;
-    const geometry = rows.map((row) => ({ row, rect: row.getBoundingClientRect() }));
-    let active = traceLinks.find((link) => `#${link.id}` === window.location.hash)?.hash.slice(1) || rows[0]?.id;
-    const anchorLine = rows.length ? parseFloat(getComputedStyle(rows[0]).scrollMarginTop) + 2 : 0;
-    for (const { row, rect } of geometry) {
-      const progress = Math.max(0, Math.min(1, (readingLine - rect.top - 12) / Math.max(1, rect.height - 12)));
-      row.style.setProperty('--draw-progress', preference.matches ? '1' : String(progress));
-      row.style.setProperty(
-        '--draw-distance',
-        preference.matches ? '99999px' : `${Math.max(0, readingLine - rect.top)}px`
-      );
-      row.toggleAttribute('data-node-reached', rect.top + 12 <= readingLine);
-      if (rect.top <= anchorLine) active = row.id;
+    const scrollY = window.scrollY;
+    if (needsMeasure) {
+      needsMeasure = false;
+      viewportHeight = window.innerHeight;
+      pageHeight = document.documentElement.scrollHeight;
+      anchorOffset = rows.length ? (parseFloat(getComputedStyle(rows[0]).scrollMarginTop) || 0) + 2 : 0;
+      geometry = rows.map((row) => {
+        const { top, height } = row.getBoundingClientRect();
+        return { row, top: top + scrollY, height };
+      });
     }
-    if (Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight) {
-      const destination = geometry.find(
-        ({ row, rect }) => `#${row.id}` === window.location.hash && rect.top >= 0 && rect.top < window.innerHeight
-      );
-      active = destination?.row.id || rows.at(-1)?.id;
+
+    const readingLine = scrollY + viewportHeight * 0.72;
+    const hash = window.location.hash;
+    const traceTarget = hash.startsWith('#trace-') ? hash.slice(7) : null;
+    let nextActive = rows.find((row) => row.id === traceTarget) ?? rows[0];
+    for (const { row, top, height } of geometry) {
+      if (top <= scrollY + anchorOffset) nextActive = row;
+      const distance = readingLine - top;
+      // Rows outside the reading line stay fully drawn or fully hidden.
+      const draw = preference.matches || distance >= height ? null : Math.max(0, distance);
+      const previous = lineStates.get(row);
+      if (draw === previous) continue;
+      lineStates.set(row, draw);
+      if (draw === null) row.style.removeProperty('--draw-distance');
+      else row.style.setProperty('--draw-distance', `${draw}px`);
+      const reached = draw === null || draw >= 12;
+      if (reached !== (previous === null || previous >= 12)) {
+        row.toggleAttribute('data-node-reached', reached);
+      }
     }
-    for (const row of rows) row.toggleAttribute('data-career-active', row.id === active);
-    for (const bar of [...bars, ...traceLinks]) {
-      const selected = bar.hash === `#${active}`;
-      bar.toggleAttribute('data-career-active', selected);
-      if (selected) bar.setAttribute('aria-current', 'step');
-      else bar.removeAttribute('aria-current');
+    if (Math.ceil(scrollY + viewportHeight) >= pageHeight) {
+      nextActive = geometry.find(
+        ({ row, top }) => `#${row.id}` === hash && top >= scrollY && top < scrollY + viewportHeight
+      )?.row ?? rows.at(-1);
+    }
+    if (nextActive !== activeRow) {
+      setActive(activeRow, false);
+      setActive(nextActive, true);
+      activeRow = nextActive;
     }
   };
 
   const schedule = () => {
     if (!frame) frame = requestAnimationFrame(update);
+  };
+  const invalidateGeometry = () => {
+    needsMeasure = true;
+    schedule();
   };
 
   const configure = () => {
@@ -181,12 +221,14 @@ export function attachCareerMotion(root) {
   const rulerScroll = root.querySelector('[data-career-ruler-scroll]');
   if (rulerScroll) rulerScroll.scrollLeft = rulerScroll.scrollWidth - rulerScroll.clientWidth;
   window.addEventListener('scroll', schedule, { passive: true });
-  window.addEventListener('resize', schedule, { passive: true });
+  window.addEventListener('resize', invalidateGeometry, { passive: true });
   window.addEventListener('hashchange', schedule);
   preference.addEventListener('change', configure);
   root.addEventListener('click', click);
-  const resizeObserver = 'ResizeObserver' in window ? new ResizeObserver(schedule) : null;
+  const resizeObserver = 'ResizeObserver' in window ? new ResizeObserver(invalidateGeometry) : null;
   resizeObserver?.observe(root);
+  resizeObserver?.observe(document.body);
+  rows.forEach((row) => resizeObserver?.observe(row));
 
   return () => {
     detachTraceMotion();
@@ -197,14 +239,15 @@ export function attachCareerMotion(root) {
     for (const handle of counterFrames) cancelAnimationFrame(handle);
     for (const animation of animations) animation.cancel();
     window.removeEventListener('scroll', schedule);
-    window.removeEventListener('resize', schedule);
+    window.removeEventListener('resize', invalidateGeometry);
     window.removeEventListener('hashchange', schedule);
     preference.removeEventListener('change', configure);
     root.removeEventListener('click', click);
     delete root.dataset.motionReady;
+    setActive(activeRow, false);
     rows.forEach((row) => {
-      row.style.removeProperty('--draw-progress');
       row.style.removeProperty('--draw-distance');
+      row.removeAttribute('data-node-reached');
     });
   };
 }

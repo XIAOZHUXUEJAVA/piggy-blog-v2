@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion, useSpring, useTransform, type MotionValue } from 'motion/react';
+import { motion, useMotionValueEvent, useReducedMotion, useSpring, useTransform, type MotionValue } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { ChevronDown, ListTree } from 'lucide-react';
 import { useArticleReading, type ArticleHeading } from './ArticleReadingProvider';
@@ -14,29 +14,37 @@ interface Props {
   variant?: 'sidebar' | 'mobile';
 }
 
-function wavePoint(position: number, height: number) {
-  const center = 12 + position * 376;
-  const distance = height - center;
-  const bulge = 14 * Math.sin(Math.PI * position) * Math.exp(-(distance * distance) / (2 * 26 * 26));
-  return { horizontal: 12 + bulge, slope: (-distance * bulge) / (26 * 26) };
+const trailY = (position: number) => 12 + position * 376;
+const waveAmplitude = (position: number) => 14 * Math.sin(Math.PI * position);
+const waveVariance = 26 * 26;
+const waveSegments = 24;
+const waveStep = 376 / waveSegments / 3;
+
+function waveOffset(distance: number, amplitude: number) {
+  return amplitude * Math.exp(-(distance * distance) / (2 * waveVariance));
 }
 
 function wavePath(position: number) {
-  let path = `M${wavePoint(position, 12).horizontal} 12`;
-  for (let index = 0; index < 24; index++) {
-    const from = 12 + (index * 376) / 24;
-    const to = 12 + ((index + 1) * 376) / 24;
-    const first = wavePoint(position, from);
-    const last = wavePoint(position, to);
-    const step = (to - from) / 3;
-    path += ` C${first.horizontal + first.slope * step} ${from + step},${last.horizontal - last.slope * step} ${to - step},${last.horizontal} ${to}`;
+  const center = trailY(position);
+  const amplitude = waveAmplitude(position);
+  let from = 12;
+  let offset = waveOffset(from - center, amplitude);
+  let path = `M${12 + offset} 12`;
+  for (let index = 1; index <= waveSegments; index++) {
+    const to = 12 + (index * 376) / waveSegments;
+    const nextOffset = waveOffset(to - center, amplitude);
+    const fromControl = 12 + offset - ((from - center) * offset * waveStep) / waveVariance;
+    const toControl = 12 + nextOffset + ((to - center) * nextOffset * waveStep) / waveVariance;
+    path += ` C${fromControl} ${from + waveStep},${toControl} ${to - waveStep},${12 + nextOffset} ${to}`;
+    from = to;
+    offset = nextOffset;
   }
   return path;
 }
 
 function ChapterNode({ position, stop, active }: { position: MotionValue<number>; stop: number; active: boolean }) {
-  const height = 12 + stop * 376;
-  const horizontal = useTransform(position, (value) => wavePoint(value, height).horizontal);
+  const height = trailY(stop);
+  const horizontal = useTransform(position, (value) => 12 + waveOffset(height - trailY(value), waveAmplitude(value)));
   return (
     <motion.circle
       cx={horizontal}
@@ -48,16 +56,19 @@ function ChapterNode({ position, stop, active }: { position: MotionValue<number>
 }
 
 function ReadingTrail({ entries }: { entries: ArticleHeading[] }) {
-  const { activeUrl, progress, position } = useArticleReading();
+  const { activeUrl, percent, position } = useArticleReading();
   const reducedMotion = useReducedMotion();
-  const smoothPosition = useSpring(position, { stiffness: 180, damping: 32, mass: 0.5 });
+  const smoothPosition = useSpring(position.get(), { stiffness: 180, damping: 32, mass: 0.5 });
+  useMotionValueEvent(position, 'change', (value) => {
+    if (reducedMotion) smoothPosition.jump(value);
+    else smoothPosition.set(value);
+  });
   useEffect(() => {
-    if (reducedMotion) smoothPosition.jump(position);
-    else smoothPosition.set(position);
+    if (reducedMotion) smoothPosition.jump(position.get());
   }, [position, reducedMotion, smoothPosition]);
   const path = useTransform(smoothPosition, wavePath);
-  const horizontal = useTransform(smoothPosition, (value) => wavePoint(value, 12 + value * 376).horizontal);
-  const vertical = useTransform(smoothPosition, (value) => 12 + value * 376);
+  const horizontal = useTransform(smoothPosition, (value) => 12 + waveAmplitude(value));
+  const vertical = useTransform(smoothPosition, trailY);
   const captionTop = useTransform(smoothPosition, (value) => `${6 + value * 88}%`);
   const dashOffset = useTransform(smoothPosition, (value) => -Math.max(0, value - 0.06));
   const active = entries.find((entry) => entry.url === activeUrl) ?? entries[0];
@@ -85,19 +96,50 @@ function ReadingTrail({ entries }: { entries: ArticleHeading[] }) {
       </svg>
       <motion.span className={styles.trailCaption} style={{ top: captionTop }}>
         <span className={styles.trailTitle}>{active.value}</span>
-        <span className={styles.trailPercent}>{Math.round(progress * 100)}%</span>
+        <span className={styles.trailPercent}><motion.span>{percent}</motion.span>%</span>
       </motion.span>
     </span>
   );
 }
 
+function TocProgress({ expanded }: { expanded: boolean }) {
+  const t = useTranslations('Post');
+  const { progress, percent } = useArticleReading();
+  const ringOffset = useTransform(progress, (value) => 1 - value);
+  const label = useTransform(percent, (value) => t('readingProgress', { percent: value }));
+
+  return (
+    <div className={styles.progress} aria-hidden={!expanded}>
+      <motion.span className="sr-only">{label}</motion.span>
+      <svg className={styles.divider} viewBox="0 0 150 12" fill="none" aria-hidden="true">
+        <path d="M2 7 C22 1 35 11 54 6 S80 3 97 7 S124 3 148 6" />
+      </svg>
+      <span className={styles.progressValue} aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16">
+          <circle cx="8" cy="8" r="6" className={styles.progressRing} />
+          <motion.circle
+            cx="8"
+            cy="8"
+            r="6"
+            pathLength="1"
+            strokeDasharray="1"
+            strokeDashoffset={ringOffset}
+            className={styles.progressFill}
+          />
+        </svg>
+        <span><motion.span>{percent}</motion.span>%</span>
+      </span>
+    </div>
+  );
+}
+
 export default function ArticleToc({ headings, variant = 'sidebar' }: Props) {
   const t = useTranslations('Post');
-  const { activeUrl, progress, navigate } = useArticleReading();
+  const { activeUrl, atStart, navigate } = useArticleReading();
   const reducedMotion = useReducedMotion();
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  const expanded = progress === 0 || hovered || focused;
+  const expanded = atStart || hovered || focused;
   const viewportRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLOListElement>(null);
   const [indicator, setIndicator] = useState({ top: 0, height: 0 });
@@ -217,30 +259,7 @@ export default function ArticleToc({ headings, variant = 'sidebar' }: Props) {
           </div>
         </nav>
       </div>
-      <div
-        className={styles.progress}
-        aria-hidden={!expanded}
-        aria-label={t('readingProgress', { percent: Math.round(progress * 100) })}
-      >
-        <svg className={styles.divider} viewBox="0 0 150 12" fill="none" aria-hidden="true">
-          <path d="M2 7 C22 1 35 11 54 6 S80 3 97 7 S124 3 148 6" />
-        </svg>
-        <span className={styles.progressValue} aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 16 16">
-            <circle cx="8" cy="8" r="6" className={styles.progressRing} />
-            <circle
-              cx="8"
-              cy="8"
-              r="6"
-              pathLength="1"
-              strokeDasharray="1"
-              strokeDashoffset={1 - progress}
-              className={styles.progressFill}
-            />
-          </svg>
-          {Math.round(progress * 100)}%
-        </span>
-      </div>
+      <TocProgress expanded={expanded} />
     </div>
   );
 }

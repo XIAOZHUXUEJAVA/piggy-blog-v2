@@ -1,7 +1,7 @@
 import { connection } from 'next/server';
 import { EnvHttpProxyAgent, fetch as fetchWithDispatcher } from 'undici';
 import { z } from 'zod';
-import { githubUsername, type GitHubActivityData } from '@/data/github-activity';
+import { githubActivityWeeks, githubUsername, type GitHubActivityData } from '@/data/github-activity';
 
 const dispatcher = new EnvHttpProxyAgent();
 
@@ -101,7 +101,7 @@ export async function GET() {
       .filter((days) => days.length > 0);
     if (!calendar.length) return unavailable();
 
-    const recentWeeks = calendar.slice(-46);
+    const recentWeeks = calendar.slice(-githubActivityWeeks);
     const recentDays = recentWeeks.flat();
     const nonZeroCounts = recentDays.map((day) => day.contributionCount)
       .filter((count) => count > 0)
