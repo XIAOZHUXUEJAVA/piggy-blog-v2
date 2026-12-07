@@ -21,9 +21,31 @@ pnpm test
 pnpm build
 ```
 
+## Docker 部署
+
+在项目根目录使用 Docker Engine 25+ 和 Docker Compose v2 构建并启动生产容器。
+
+```console
+docker compose up --build -d --wait
+docker compose ps
+```
+
+访问 [http://localhost:3000](http://localhost:3000)。需要配置 GitHub 热力图、网页发文或端口时，把 [`.env.example`](.env.example) 复制为同目录下的 `.env`，填写需要的变量。`GITHUB_ACTIVITY_TOKEN` 用于首页热力图。启用网页发文时，按下方步骤创建 OAuth App、会话密钥和发文 Token，并填写 `AUTH_*` 与 `BLOG_GITHUB_TOKEN`。Compose 在容器启动时注入这些值。修改 `.env` 后，运行 `docker compose up -d --wait` 应用新配置。
+
+正式部署时，可将宿主机上的 HTTPS 反向代理指向 `127.0.0.1:3000`，并将 `AUTH_URL` 设为公开站点地址。GitHub OAuth 回调地址使用同一个域名，例如 `https://your-site.example/api/auth/callback/github`。在同一 Docker 网络运行反向代理时，可使用 `blog:3000` 作为上游。通过 `BLOG_PORT` 可以更换宿主机端口。
+
+文章包含在镜像构建产物里。通过网页后台向 GitHub 发布后，在部署服务器上拉取最新代码并重新构建，Docker 站点才会显示新文章。
+
+```console
+git pull --ff-only
+docker compose up --build -d --wait
+```
+
+用 `docker compose logs -f blog` 查看运行日志，用 `docker compose down` 停止服务。需要更新 Node 基础镜像时，先执行 `docker compose build --pull`，再执行 `docker compose up -d --wait`。
+
 ## 首页 GitHub 活动
 
-首页卡片读取 `src/data/siteMetadata.ts` 里的 GitHub 账号。创建一个只读的 GitHub fine-grained personal access token，本地将它设为 `.env.local` 中的 `GITHUB_ACTIVITY_TOKEN`。部署时在 Netlify 的 **Project configuration → Environment variables** 添加同名变量，范围包含 **Functions**，然后重新部署。
+首页卡片读取 `src/data/siteMetadata.ts` 里的 GitHub 账号。创建一个只读的 GitHub fine-grained personal access token，并将它设为 `GITHUB_ACTIVITY_TOKEN`。本地开发填在 `.env.local`，Docker Compose 填在 `.env`。使用 Netlify 时，在 **Project configuration → Environment variables** 添加同名变量，范围包含 **Functions**，然后重新部署。
 
 [GitHub 创建 fine-grained Token 的文档](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#creating-a-fine-grained-personal-access-token)
 
@@ -71,7 +93,7 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'
 | `AUTH_SECRET` | 第 2 步生成的随机值 |
 | `BLOG_GITHUB_TOKEN` | 第 3 步生成的 fine-grained Token |
 
-`AUTH_URL` 是公开的站点地址，可以按普通配置值保存。Client secret、会话密钥和发文 Token 只填写到 Netlify 的环境变量里。
+`AUTH_URL` 是公开的站点地址。Client secret、会话密钥和发文 Token 放在部署环境的变量中。Docker Compose 使用未纳入版本控制的 `.env`，Netlify 使用项目环境变量。
 
 [Netlify 环境变量文档](https://docs.netlify.com/build/environment-variables/get-started/)
 

@@ -1,0 +1,20 @@
+services:
+  blog:
+    build: .
+    init: true
+    restart: unless-stopped
+    ports:
+      - "${BLOG_BIND_ADDRESS:-127.0.0.1}:${BLOG_PORT:-3000}:3000"
+    environment:
+      AUTH_URL: ${AUTH_URL:-}
+      AUTH_SECRET: ${AUTH_SECRET:-}
+      AUTH_GITHUB_ID: ${AUTH_GITHUB_ID:-}
+      AUTH_GITHUB_SECRET: ${AUTH_GITHUB_SECRET:-}
+      BLOG_GITHUB_TOKEN: ${BLOG_GITHUB_TOKEN:-}
+      GITHUB_ACTIVITY_TOKEN: ${GITHUB_ACTIVITY_TOKEN:-}
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: local
