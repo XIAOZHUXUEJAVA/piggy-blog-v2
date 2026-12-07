@@ -167,7 +167,6 @@
     "latest": "Latest",
     "readMore": "Read more",
     "githubActivity": {
-      "calendar": "GitHub contribution calendar, scroll horizontally",
       "heatmap": "Contribution heatmap for the past {weeks, number} weeks with {total, plural, one {# contribution} other {# contributions}}",
       "day": "{date} · {count, plural, one {# contribution} other {# contributions}}",
       "total": "Contributions",

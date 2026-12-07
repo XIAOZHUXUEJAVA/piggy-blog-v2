@@ -46,7 +46,7 @@ function planSnake(board: Board, start: Cell) {
   return path;
 }
 
-export function animateGitHubActivitySnake(scroll: HTMLElement, heatmap: HTMLElement, layer: HTMLElement) {
+export function animateGitHubActivitySnake(heatmap: HTMLElement, layer: HTMLElement) {
   const board: Board = Array.from(heatmap.querySelectorAll<HTMLElement>('[data-snake-week]'), (week, column) => {
     const cells: Board[number] = [];
     for (const element of week.querySelectorAll<HTMLElement>('[data-snake-row]')) {
@@ -55,7 +55,7 @@ export function animateGitHubActivitySnake(scroll: HTMLElement, heatmap: HTMLEle
     }
     return cells;
   });
-  const start = (scroll.scrollLeft > 0 ? board.at(-1) : board[0])?.find(Boolean);
+  const start = board[0]?.find(Boolean);
   if (!start) return;
   const path = planSnake(board, start);
   if (!path.length) return;
@@ -78,7 +78,6 @@ export function animateGitHubActivitySnake(scroll: HTMLElement, heatmap: HTMLEle
   let frame: number | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let visible = !('IntersectionObserver' in window);
-  let paused = false;
   let hovered = heatmap.matches(':hover');
 
   function measurePath(anchor: Cell) {
@@ -175,7 +174,7 @@ export function animateGitHubActivitySnake(scroll: HTMLElement, heatmap: HTMLEle
   }
 
   function schedule() {
-    if (paused || !visible || hovered || document.hidden || reducedMotion.matches) {
+    if (!visible || hovered || document.hidden || reducedMotion.matches) {
       cancelScheduledWork();
     } else if (phase === 'moving') {
       frame ??= requestAnimationFrame(move);
@@ -188,7 +187,7 @@ export function animateGitHubActivitySnake(scroll: HTMLElement, heatmap: HTMLEle
     visible = entry.isIntersecting;
     schedule();
   }) : undefined;
-  observer?.observe(scroll);
+  observer?.observe(heatmap);
 
   const onEnter = (event: PointerEvent) => {
     if (event.pointerType !== 'mouse') return;
@@ -209,22 +208,15 @@ export function animateGitHubActivitySnake(scroll: HTMLElement, heatmap: HTMLEle
   reducedMotion.addEventListener('change', onMotionChange);
   schedule();
 
-  return {
-    setPaused(value: boolean) {
-      paused = value;
-      if (paused) reset();
-      schedule();
-    },
-    stop() {
-      cancelScheduledWork();
-      observer?.disconnect();
-      resizeObserver.disconnect();
-      heatmap.removeEventListener('pointerenter', onEnter);
-      heatmap.removeEventListener('pointerleave', onLeave);
-      document.removeEventListener('visibilitychange', schedule);
-      reducedMotion.removeEventListener('change', onMotionChange);
-      reset();
-      layer.replaceChildren();
-    },
+  return () => {
+    cancelScheduledWork();
+    observer?.disconnect();
+    resizeObserver.disconnect();
+    heatmap.removeEventListener('pointerenter', onEnter);
+    heatmap.removeEventListener('pointerleave', onLeave);
+    document.removeEventListener('visibilitychange', schedule);
+    reducedMotion.removeEventListener('change', onMotionChange);
+    reset();
+    layer.replaceChildren();
   };
 }

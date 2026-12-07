@@ -51,8 +51,7 @@
 }
 
 .heading a:focus-visible,
-.snakeToggle:focus-visible,
-.scroll:focus-visible {
+.snakeToggle:focus-visible {
   outline: 2px solid var(--paper-accent);
   outline-offset: 3px;
 }
@@ -62,18 +61,12 @@
 }
 
 .calendar {
-  --cell-size: max(0.5625rem, calc((100cqw - var(--weekday-width) - var(--weeks) * var(--gap)) / var(--weeks)));
+  --cell-size: calc((100cqw - var(--weekday-width) - var(--weeks) * var(--gap)) / var(--weeks));
 
   display: grid;
   grid-template-columns: var(--weekday-width) minmax(0, 1fr);
   column-gap: var(--gap);
   container-type: inline-size;
-}
-
-.scroll {
-  overflow-x: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--paper-line-hover) transparent;
 }
 
 .heatmap {
@@ -82,9 +75,7 @@
   position: relative;
   display: flex;
   gap: var(--gap);
-  inline-size: max-content;
   padding-block-end: 0.25rem;
-  /* Keep the bite animation from expanding the outer scroll area. */
   overflow: clip;
 }
 
@@ -118,7 +109,7 @@
   align-self: center;
 }
 
-.week:nth-last-child(1 of .week) .month {
+.week:nth-last-child(-n+2 of .week) .month {
   justify-self: end;
 }
 
@@ -268,7 +259,6 @@
 }
 
 .body[data-ready='false'] .heatmap {
-  /* Reserve the populated grid and any horizontal scrollbar. */
-  min-inline-size: calc(var(--weeks) * (var(--cell-size) + var(--gap)) - var(--gap));
-  min-block-size: calc(1.15rem + 7 * var(--cell-size) + 7 * var(--gap) + 0.25rem);
+  /* Reserve the grid height before the data and container measurement arrive. */
+  min-block-size: calc(1.15rem + 7 * max(var(--min-cell-size), var(--cell-size)) + 7 * var(--gap) + 0.25rem);
 }

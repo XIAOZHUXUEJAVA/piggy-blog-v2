@@ -11,17 +11,36 @@ import styles from './GitHubActivity.module.css';
 
 const levels = [0, 1, 2, 3, 4];
 const labeledWeekdays = [1, 3, 5];
+const minCellSizeRem = 0.5625;
 
 export default function GitHubActivity() {
   const t = useTranslations('Homepage.githubActivity');
   const format = useFormatter();
   const [activity, setActivity] = useState<GitHubActivityData | 'unavailable' | null>(null);
+  const [weekCapacity, setWeekCapacity] = useState<number>();
   const [snakePaused, setSnakePaused] = useState(false);
   const section = useRef<HTMLElement>(null);
-  const scroll = useRef<HTMLDivElement>(null);
   const heatmap = useRef<HTMLDivElement>(null);
   const snakeLayer = useRef<HTMLDivElement>(null);
-  const snake = useRef<ReturnType<typeof animateGitHubActivitySnake>>(undefined);
+  const data = activity === 'unavailable' ? null : activity;
+  const weeks = data && weekCapacity ? data.weeks.slice(-weekCapacity) : [];
+  const weekCount = weeks.length;
+  const total = weeks.flat().reduce((sum, day) => sum + day.count, 0);
+  const hasVisibleActivity = total > 0;
+
+  useEffect(() => {
+    const element = heatmap.current;
+    if (!element) return;
+
+    const observer = new ResizeObserver(([{ contentRect }]) => {
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const gap = parseFloat(getComputedStyle(element).columnGap);
+      const capacity = Math.floor((contentRect.width + gap) / (minCellSizeRem * rem + gap));
+      setWeekCapacity(Math.max(1, Math.min(capacity, githubActivityWeeks)));
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const element = section.current;
@@ -58,23 +77,20 @@ export default function GitHubActivity() {
   }, []);
 
   useEffect(() => {
-    if (!activity || activity === 'unavailable' || !scroll.current || !heatmap.current || !snakeLayer.current) return;
-    scroll.current.scrollLeft = scroll.current.scrollWidth;
-    snake.current = animateGitHubActivitySnake(scroll.current, heatmap.current, snakeLayer.current);
-    return () => {
-      snake.current?.stop();
-      snake.current = undefined;
-    };
-  }, [activity]);
+    if (!hasVisibleActivity || snakePaused || !heatmap.current || !snakeLayer.current) return;
+    return animateGitHubActivitySnake(heatmap.current, snakeLayer.current);
+  }, [data, hasVisibleActivity, snakePaused, weekCount]);
 
   const snakeAction = t(snakePaused ? 'playSnake' : 'pauseSnake');
-  const data = activity === 'unavailable' ? null : activity;
 
   return (
     <section
       ref={section}
       className={styles.section}
-      style={{ '--weeks': data?.weeks.length ?? githubActivityWeeks } as CSSProperties}
+      style={{
+        '--weeks': weekCount || weekCapacity || githubActivityWeeks,
+        '--min-cell-size': `${minCellSizeRem}rem`,
+      } as CSSProperties}
       aria-labelledby="github-activity-title"
     >
       <header className={styles.header}>
@@ -84,22 +100,19 @@ export default function GitHubActivity() {
             GitHub · @{githubUsername}
           </a>
         </h2>
-        {data && data.total > 0 && (
+        {hasVisibleActivity && (
           <button
             type="button"
             className={styles.snakeToggle}
             aria-label={snakeAction}
             title={snakeAction}
-            onClick={() => {
-              snake.current?.setPaused(!snakePaused);
-              setSnakePaused(!snakePaused);
-            }}
+            onClick={() => setSnakePaused(!snakePaused)}
           >
             {snakePaused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
           </button>
         )}
       </header>
-      <div className={styles.body} data-ready={Boolean(data)}>
+      <div className={styles.body} data-ready={Boolean(data && weekCapacity)}>
         {activity === null && (
           <div className={styles.placeholder} role="status">
             <span className="sr-only">{t('loading')}</span>
@@ -116,35 +129,33 @@ export default function GitHubActivity() {
               </span>
             ))}
           </div>
-          <div ref={scroll} className={styles.scroll} role="region" aria-label={t('calendar')} tabIndex={0}>
-            <div ref={heatmap} className={styles.heatmap} role="img" aria-label={data ? t('heatmap', { weeks: data.weeks.length, total: data.total }) : undefined}>
-              {data?.weeks.map((week) => {
-                const monthStart = week.find(({ date }) => date.endsWith('-01'));
-                return (
-                  <div key={week[0].date} className={styles.week} data-snake-week="" aria-hidden="true">
-                    {monthStart && (
-                      <span className={styles.month}>
-                        {format.dateTime(new Date(monthStart.date), { month: 'short', timeZone: 'UTC' })}
-                      </span>
-                    )}
-                    {week.map((day) => (
-                      <span
-                        key={day.date}
-                        className={styles.cell}
-                        data-level={day.level}
-                        data-snake-row={day.weekday}
-                        style={{ gridRow: day.weekday + 2 }}
-                        title={t('day', {
-                          date: format.dateTime(new Date(day.date), { dateStyle: 'medium', timeZone: 'UTC' }),
-                          count: day.count,
-                        })}
-                      />
-                    ))}
-                  </div>
-                );
-              })}
-              <div ref={snakeLayer} className={styles.snakeLayer} aria-hidden="true" hidden />
-            </div>
+          <div ref={heatmap} className={styles.heatmap} role="img" aria-label={weekCount ? t('heatmap', { weeks: weekCount, total }) : undefined}>
+            {weeks.map((week) => {
+              const monthStart = week.find(({ date }) => date.endsWith('-01'));
+              return (
+                <div key={week[0].date} className={styles.week} data-snake-week="" aria-hidden="true">
+                  {monthStart && (
+                    <span className={styles.month}>
+                      {format.dateTime(new Date(monthStart.date), { month: 'short', timeZone: 'UTC' })}
+                    </span>
+                  )}
+                  {week.map((day) => (
+                    <span
+                      key={day.date}
+                      className={styles.cell}
+                      data-level={day.level}
+                      data-snake-row={day.weekday}
+                      style={{ gridRow: day.weekday + 2 }}
+                      title={t('day', {
+                        date: format.dateTime(new Date(day.date), { dateStyle: 'medium', timeZone: 'UTC' }),
+                        count: day.count,
+                      })}
+                    />
+                  ))}
+                </div>
+              );
+            })}
+            <div ref={snakeLayer} className={styles.snakeLayer} aria-hidden="true" hidden />
           </div>
         </div>
         <div className={styles.summary}>
@@ -152,7 +163,7 @@ export default function GitHubActivity() {
             {(['total', 'streak', 'publicRepos'] as const).map((key) => (
               <div key={key}>
                 <dt>{t(key)}</dt>
-                <dd>{format.number(data?.[key] ?? 0)}</dd>
+                <dd>{format.number(key === 'total' ? total : data?.[key] ?? 0)}</dd>
               </div>
             ))}
           </dl>
