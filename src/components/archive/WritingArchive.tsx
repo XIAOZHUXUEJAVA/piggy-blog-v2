@@ -14,12 +14,16 @@ const months = Array.from({ length: 12 }, (_, index) => index);
 
 export default function WritingArchive({ posts }: { posts: PostSummary[] }) {
   const t = useTranslations('WritingArchive');
+  const tPost = useTranslations('Post');
   const format = useFormatter();
   const { activeMonth, toggleMonth } = useArchiveFilter();
   const [calendarReady, setCalendarReady] = useState(false);
   const [totalsReady, setTotalsReady] = useState(false);
   const siteViews = usePageView('/api/site-views?path=%2Farchive');
   if (!posts.length) return null;
+
+  const mostViewed = siteViews?.mostViewed;
+  const mostViewedPost = posts.find(({ slug }) => slug === mostViewed?.slug);
 
   // The archive supplies all published posts in descending publication order.
   const firstYear = new Date(posts[posts.length - 1].date).getUTCFullYear();
@@ -194,6 +198,17 @@ export default function WritingArchive({ posts }: { posts: PostSummary[] }) {
               <small>{t('approxWords', { count: longest.wordCount })}</small>
             </dd>
           </div>
+          {mostViewed && mostViewedPost && (
+            <div>
+              <dt>{t('mostViewed')}</dt>
+              <dd>
+                <Link href={`/blog/${mostViewedPost.slug.split('/').map(encodeURIComponent).join('/')}`}>
+                  {mostViewedPost.title}
+                </Link>
+                <small>{tPost('viewCount', { count: mostViewed.views })}</small>
+              </dd>
+            </div>
+          )}
         </dl>
       </div>
       <RandomArchivePost posts={posts.map(({ slug, title, date }) => ({ slug, title, date }))} />

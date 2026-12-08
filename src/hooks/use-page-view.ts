@@ -23,7 +23,13 @@ function getBrowserId() {
   return browserId;
 }
 
-type ViewCounts = { views?: number; total?: number; today?: number; month?: number };
+type ViewCounts = {
+  views?: number;
+  total?: number;
+  today?: number;
+  month?: number;
+  mostViewed?: { slug: string; views: number };
+};
 
 export function usePageView(endpoint: string | null, showCounts = true) {
   const [counts, setCounts] = useState<ViewCounts | null>(null);

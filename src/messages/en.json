@@ -219,6 +219,7 @@
     "peak": "Peak months",
     "perMonth": "{count, plural, one {# post} other {# posts}} per month",
     "longest": "Longest post",
+    "mostViewed": "Most viewed",
     "approxWords": "≈{count, number} words",
     "random": "Random read",
     "shuffle": "Shuffle"

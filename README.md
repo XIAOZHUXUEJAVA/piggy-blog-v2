@@ -87,9 +87,13 @@ docker compose up --build -d --wait
 
 ### 浏览计数
 
-在 Upstash 创建 Redis 数据库，从 **Connect → REST** 复制 REST URL 和 Standard Token。部署到 Netlify 时，建议把变量值限定在 **Production**。`pnpm dev` 使用单独的 Redis 键，方便本地试用。
+文章页显示单篇累计浏览次数。归档页的「写作档案」显示全站累计、今日和本月浏览次数，也会链接到累计浏览次数最多的已发布文章。
 
-同一浏览器打开同一个公开页面，30 分钟内计一次；中英文入口共用计数。归档页的「写作档案」显示全站累计浏览、今日浏览和本月浏览，按北京时间换日、换月。首次启用全站计数时，会把已有的文章浏览数计入累计值。首次启用月统计时，会计入本月尚未过期的每日计数。未配置或 Redis 不可用时，页面隐藏浏览次数。
+1. 在 Upstash 创建 Redis 数据库，在 **Connect → REST** 复制 REST URL 和 Standard Token，分别填入 `UPSTASH_REDIS_REST_URL` 和 `UPSTASH_REDIS_REST_TOKEN`。
+2. 本地把这两项填入 `.env.local`，用 `pnpm dev` 启动。开发环境使用独立计数。Docker Compose 部署时填入项目根目录的 `.env`。
+3. 在 Netlify 的 **Project configuration → Environment variables** 添加这两项。有作用域选项时包含 **Functions**，部署环境可选 **Production**。保存后重新部署。
+
+同一浏览器打开同一个公开页面，30 分钟内计一次，中英文入口共用计数。今日和本月浏览按北京时间换日、换月。首次启用全站计数时，累计值会接上已有文章浏览数。本月统计启用时会计入本月尚未过期的每日计数。浏览次数并列时优先展示较晚发布的文章。未配置浏览计数或 Redis 不可用时，页面会隐藏浏览数据。
 
 ### 首页 GitHub 热力图
 

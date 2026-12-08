@@ -219,6 +219,7 @@
     "peak": "最活跃月份",
     "perMonth": "每月 {count} 篇",
     "longest": "最长文章",
+    "mostViewed": "浏览最多",
     "approxWords": "约 {count, number} 字",
     "random": "随机翻一篇",
     "shuffle": "再抽"
