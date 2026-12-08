@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type AnimationEvent } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Shuffle } from 'lucide-react';
 import Link from '@/components/ui/Link';
@@ -16,6 +16,7 @@ export default function RandomArchivePost({ posts }: Props) {
   const format = useFormatter();
   const [index, setIndex] = useState(0);
   const [outputReady, setOutputReady] = useState(false);
+  const [transition, setTransition] = useState<'leaving' | 'entering' | null>(null);
   const post = posts[index] ?? posts[0];
   if (!post) return null;
 
@@ -24,9 +25,30 @@ export default function RandomArchivePost({ posts }: Props) {
     setOutputReady(true);
   }
 
-  function draw() {
+  function pickAnotherPost() {
     const offset = 1 + Math.floor(Math.random() * (posts.length - 1));
     setIndex((current) => (current + offset) % posts.length);
+  }
+
+  function draw() {
+    if (transition) return;
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      pickAnotherPost();
+    } else {
+      setTransition('leaving');
+    }
+  }
+
+  function finishTransition(event: AnimationEvent<HTMLDivElement>) {
+    if (event.target !== event.currentTarget) return;
+
+    if (transition === 'leaving') {
+      pickAnotherPost();
+      setTransition('entering');
+    } else {
+      setTransition(null);
+    }
   }
 
   return (
@@ -42,7 +64,7 @@ export default function RandomArchivePost({ posts }: Props) {
           </code>
         </h3>
         {posts.length > 1 && (
-          <button type="button" onClick={draw} disabled={!outputReady}>
+          <button type="button" onClick={draw} disabled={!outputReady} aria-disabled={transition !== null}>
             <Shuffle size={13} aria-hidden="true" />
             {t('shuffle')}
           </button>
@@ -55,12 +77,14 @@ export default function RandomArchivePost({ posts }: Props) {
         aria-live="polite"
         aria-atomic="true"
       >
-        <Link href={`/blog/${post.slug}`} className={styles.pickedTitle}>
-          {post.title}
-        </Link>
-        <time dateTime={post.date}>
-          {format.dateTime(new Date(post.date), { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })}
-        </time>
+        <div className={styles.pickResult} data-transition={transition} onAnimationEnd={finishTransition}>
+          <Link href={`/blog/${post.slug}`} className={styles.pickedTitle}>
+            {post.title}
+          </Link>
+          <time dateTime={post.date}>
+            {format.dateTime(new Date(post.date), { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })}
+          </time>
+        </div>
       </div>
     </div>
   );
