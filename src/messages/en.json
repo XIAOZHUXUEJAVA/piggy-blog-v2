@@ -144,7 +144,7 @@
     }
   },
   "Homepage": {
-    "introGreeting": "Hi, I'm <name>xiaozhu</name>",
+    "introGreeting": "Hi~ I'm <name>xiaozhu</name>",
     "introDescription": "An ordinary programmer exploring code, ideas, and life beyond the screen.",
     "introMotto": "“Stay curious. Let each discovery become a little piece of your own story.”",
     "introAvatarAlt": "{name}'s avatar",
