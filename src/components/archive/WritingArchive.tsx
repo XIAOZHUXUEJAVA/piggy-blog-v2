@@ -5,6 +5,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import type { PostSummary } from '@/data/published-content';
 import Link from '@/components/ui/Link';
 import { TypingAnimation } from '@/components/ui/typing-animation';
+import { usePageView } from '@/hooks/use-page-view';
 import { useArchiveFilter } from './ArchiveFilterContext';
 import RandomArchivePost from './RandomArchivePost';
 import styles from './WritingArchive.module.css';
@@ -17,6 +18,7 @@ export default function WritingArchive({ posts }: { posts: PostSummary[] }) {
   const { activeMonth, toggleMonth } = useArchiveFilter();
   const [calendarReady, setCalendarReady] = useState(false);
   const [totalsReady, setTotalsReady] = useState(false);
+  const siteViews = usePageView('/api/site-views?path=%2Farchive');
   if (!posts.length) return null;
 
   // The archive supplies all published posts in descending publication order.
@@ -138,6 +140,22 @@ export default function WritingArchive({ posts }: { posts: PostSummary[] }) {
             <dt>{t('average')}</dt>
             <dd>≈{format.number(Math.round(totalWords / posts.length))}</dd>
           </div>
+          {siteViews?.total !== undefined && siteViews.today !== undefined && siteViews.month !== undefined && (
+            <>
+              <div>
+                <dt>{t('totalViews')}</dt>
+                <dd>{format.number(siteViews.total)}</dd>
+              </div>
+              <div>
+                <dt>{t('todayViews')}</dt>
+                <dd>{format.number(siteViews.today)}</dd>
+              </div>
+              <div>
+                <dt>{t('monthViews')}</dt>
+                <dd>{format.number(siteViews.month)}</dd>
+              </div>
+            </>
+          )}
         </dl>
         <dl className={styles.records}>
           <div>

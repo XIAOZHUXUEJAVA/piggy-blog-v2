@@ -4,10 +4,11 @@ import Image from '@/components/ui/Image';
 import Link from '@/components/ui/Link';
 import PageTitle from '@/components/ui/PageTitle';
 import SectionContainer from '@/components/ui/SectionContainer';
+import ArticleViewCount from '@/components/blog/ArticleViewCount';
 
 export default function PostMinimal({ content, next, prev, children }: ArticleLayoutProps) {
   const t = useTranslations('Post');
-  const { title, images } = content;
+  const { title, images, slug } = content;
   const displayImage = (typeof images === 'string' ? images : images?.[0]) ?? 'https://picsum.photos/seed/picsum/800/400';
 
   return (
@@ -22,6 +23,9 @@ export default function PostMinimal({ content, next, prev, children }: ArticleLa
             </div>
             <div className="relative pt-10">
               <PageTitle>{title}</PageTitle>
+              <dl className="text-xs leading-6 text-paper-muted sm:text-sm">
+                <ArticleViewCount key={slug} slug={slug} />
+              </dl>
             </div>
           </div>
           <div className="prose mx-auto max-w-3xl py-4">{children}</div>

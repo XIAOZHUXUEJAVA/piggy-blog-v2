@@ -10,6 +10,7 @@ import Image from '@/components/ui/Image';
 import ReadingProgress from '@/components/ReadingProgress';
 import ArticleToc, { type ArticleHeading } from '@/components/blog/ArticleToc';
 import { ArticleReadingProvider } from '@/components/blog/ArticleReadingProvider';
+import ArticleViewCount from '@/components/blog/ArticleViewCount';
 import styles from './PostLayout.module.css';
 
 export interface ArticleLayoutProps {
@@ -105,6 +106,7 @@ export default function PostLayout({ content, authorDetails, headings, next, pre
                   {t('readingTime', { minutes: Math.ceil(readingMinutes) })}
                 </dd>
               </div>
+              <ArticleViewCount key={slug} slug={slug} />
             </dl>
           </header>
           {headings.length > 0 && <ArticleToc headings={headings} variant="mobile" />}

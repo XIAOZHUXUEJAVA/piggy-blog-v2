@@ -168,8 +168,7 @@
 .totals {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.4rem;
-  border-bottom: 1px solid var(--paper-line-hover);
+  gap: 0.85rem 0.4rem;
   padding-block: 0.8rem;
 }
 .totals dt {

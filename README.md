@@ -19,7 +19,7 @@ pnpm dev
 
 首页、归档和文章页共用 `src/content/blog` 中的 MDX。开发期间新增文章或修改 frontmatter 后，运行 `pnpm content` 更新文章清单。标签和 RSS 在迁入前继续由现有站点提供。
 
-本地的 GitHub 热力图和网页发文配置填在 `.env.local`。提交前可运行代码检查、测试和生产构建。
+本地的可选功能配置填在 `.env.local`。提交前可运行代码检查、测试和生产构建。
 
 ```console
 pnpm lint
@@ -77,11 +77,19 @@ docker compose up --build -d --wait
 | 环境变量 | 用途 |
 | --- | --- |
 | `GITHUB_ACTIVITY_TOKEN` | 首页 GitHub 热力图使用的只读 Token |
+| `UPSTASH_REDIS_REST_URL` | 浏览计数使用的 Upstash Redis REST URL |
+| `UPSTASH_REDIS_REST_TOKEN` | 浏览计数使用的 Upstash Redis Standard Token |
 | `AUTH_URL` | 网页发文所在站点的访问地址，例如 `https://your-site.example` |
 | `AUTH_GITHUB_ID` | GitHub OAuth App 的 Client ID |
 | `AUTH_GITHUB_SECRET` | GitHub OAuth App 的 Client secret |
 | `AUTH_SECRET` | 登录会话密钥 |
 | `BLOG_GITHUB_TOKEN` | 具有文章仓库读写权限的 Token |
+
+### 浏览计数
+
+在 Upstash 创建 Redis 数据库，从 **Connect → REST** 复制 REST URL 和 Standard Token。部署到 Netlify 时，建议把变量值限定在 **Production**。`pnpm dev` 使用单独的 Redis 键，方便本地试用。
+
+同一浏览器打开同一个公开页面，30 分钟内计一次；中英文入口共用计数。归档页的「写作档案」显示全站累计浏览、今日浏览和本月浏览，按北京时间换日、换月。首次启用全站计数时，会把已有的文章浏览数计入累计值。首次启用月统计时，会计入本月尚未过期的每日计数。未配置或 Redis 不可用时，页面隐藏浏览次数。
 
 ### 首页 GitHub 热力图
 
