@@ -199,19 +199,34 @@
 }
 
 .fetchOutput {
-  opacity: 0;
   visibility: hidden;
-  transform: translateY(6px);
-  transition:
-    opacity 600ms cubic-bezier(0.22, 1, 0.36, 1) 100ms,
-    transform 700ms cubic-bezier(0.22, 1, 0.36, 1) 100ms,
-    visibility 0s;
 }
 
 .fetchOutput[data-ready='true'] {
-  opacity: 1;
   visibility: visible;
-  transform: translateY(0);
+}
+
+.fetchOutput :is(.identity, .detail > *, .palette, .fetchPrompt) {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.fetchOutput[data-ready='true'] :is(.identity, .detail > *, .palette, .fetchPrompt) {
+  animation: fetch-line 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--fetch-delay, 50ms);
+}
+
+@keyframes fetch-line {
+  from {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
 }
 
 .fetchOutput:not([data-ready='true']) .asciiCover {
@@ -1762,9 +1777,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fetchOutput {
+  .fetchOutput[data-ready='true'] :is(.identity, .detail > *, .palette, .fetchPrompt) {
+    opacity: 1;
+    visibility: visible;
     transform: none;
-    transition: none;
+    animation: none;
   }
 
   .terminalStage[data-terminal-motion] > .window {

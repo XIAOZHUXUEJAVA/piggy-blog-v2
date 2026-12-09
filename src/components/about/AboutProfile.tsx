@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import type { CSSProperties } from 'react';
 import { ArrowUpRight, Mail } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import GitHubIcon from '@/components/ui/GitHubIcon';
@@ -118,15 +119,23 @@ export default async function AboutProfile({ author, postCount }: AboutProfilePr
                   </div>
 
                   <dl className={styles.details}>
-                    {details.map(({ label, value }) => (
-                      <div className={styles.detail} key={label}>
+                    {details.map(({ label, value }, index) => (
+                      <div
+                        className={styles.detail}
+                        key={label}
+                        style={{ '--fetch-delay': `${170 + index * 70}ms` } as CSSProperties}
+                      >
                         <dt>{label}</dt>
                         <dd>{value}</dd>
                       </div>
                     ))}
                   </dl>
 
-                  <div className={styles.palette} aria-hidden="true">
+                  <div
+                    className={styles.palette}
+                    style={{ '--fetch-delay': `${170 + details.length * 70}ms` } as CSSProperties}
+                    aria-hidden="true"
+                  >
                     {Array.from({ length: 8 }, (_, index) => (
                       <span key={index} />
                     ))}
@@ -139,7 +148,12 @@ export default async function AboutProfile({ author, postCount }: AboutProfilePr
                 </div>
               </div>
 
-              <TerminalCommand />
+              <div
+                className={styles.fetchPrompt}
+                style={{ '--fetch-delay': `${170 + details.length * 70 + 450}ms` } as CSSProperties}
+              >
+                <TerminalCommand />
+              </div>
             </FastfetchTerminal>
           </div>
         </div>
