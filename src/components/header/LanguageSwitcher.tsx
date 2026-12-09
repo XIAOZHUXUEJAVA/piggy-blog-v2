@@ -26,15 +26,20 @@ export default function LanguageSwitcher({ inDrawer = false, canonicalPath }: { 
       <ListboxButton
         className={clsx(
           'flex h-9 items-center rounded-md text-paper-accent transition-colors hover:bg-paper-inset',
-          inDrawer ? 'w-full gap-2 px-3 text-sm' : 'gap-1 px-1 sm:px-2'
+          inDrawer ? 'w-full gap-2 px-3 text-sm' : 'relative gap-1 px-1 sm:px-2'
         )}
         aria-label={t('switchLanguage')}
-        title={t('switchLanguage')}
       >
         {({ open }) => (
           <>
             <Languages className="h-[18px] w-[18px]" aria-hidden="true" />
-            {inDrawer && <span>{t('switchLanguage')}</span>}
+            {inDrawer ? (
+              <span>{t('switchLanguage')}</span>
+            ) : (
+              <span className="paper-icon-tooltip paper-icon-tooltip--end" aria-hidden="true">
+                {t('switchLanguage')}
+              </span>
+            )}
             <ChevronDown
               className={clsx(
                 'h-3.5 w-3.5 transition-transform duration-200',

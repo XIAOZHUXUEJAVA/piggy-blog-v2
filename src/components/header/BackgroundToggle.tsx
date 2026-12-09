@@ -36,7 +36,6 @@ export default function BackgroundToggle() {
       type="button"
       aria-label={t('title')}
       aria-pressed={enabled}
-      title={t(enabled ? 'hide' : 'show')}
       onClick={() => applyBackground(!isBackgroundEnabled())}
       className={styles.button}
     >
@@ -56,6 +55,7 @@ export default function BackgroundToggle() {
         <path className={styles.fiber} pathLength={1} d="M5 25C3 18 7 8 13 7M20 3C24 5 25 9 23 13" stroke="#b9a269" />
         <path className={styles.fiber} pathLength={1} d="M3 15L5 14M21 23L24 24" stroke="currentColor" opacity=".45" />
       </svg>
+      <span className="paper-icon-tooltip" aria-hidden="true">{t(enabled ? 'hide' : 'show')}</span>
     </button>
   );
 }

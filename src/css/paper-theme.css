@@ -75,13 +75,18 @@ html[data-paper-background='off'] .paper-background {
   content: '';
 }
 
-a:focus-visible > .paper-icon-tooltip {
+.paper-icon-tooltip--end {
+  inset-inline: auto 0;
+  transform: none;
+}
+
+:where(a, button:not([aria-expanded='true'])):focus-visible > .paper-icon-tooltip {
   opacity: 1;
   pointer-events: auto;
 }
 
 @media (hover: hover) {
-  a:hover > .paper-icon-tooltip {
+  :where(a, button:not([aria-expanded='true'])):hover > .paper-icon-tooltip {
     opacity: 1;
     pointer-events: auto;
   }

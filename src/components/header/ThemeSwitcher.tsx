@@ -41,11 +41,11 @@ export default function ThemeSwitcher() {
   return (
     <Listbox as="div" className="relative" value={selected} onChange={(palette) => applyPalette(palette)}>
       <ListboxButton
-        className="flex h-9 w-9 items-center justify-center rounded-md bg-paper-inset text-paper-accent-hover transition-colors hover:ring-1 hover:ring-paper-accent"
+        className="relative flex h-9 w-9 items-center justify-center rounded-md bg-paper-inset text-paper-accent-hover transition-colors hover:ring-1 hover:ring-paper-accent"
         aria-label={t('choose', { palette: t(selected) })}
-        title={t('title')}
       >
         <PaletteIcon className="h-[18px] w-[18px]" aria-hidden="true" />
+        <span className="paper-icon-tooltip" aria-hidden="true">{t('title')}</span>
       </ListboxButton>
       <ListboxOptions
         modal={false}
