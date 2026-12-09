@@ -67,32 +67,37 @@ export default function HomeIntro({
       <div className={styles.introFooter}>
         <p className={styles.introMotto}>{t('introMotto')}</p>
         <div className={styles.introStats}>
-          <Link href="/archive">{t('articlesCount', { count: postCount })}</Link>
+          <Link href="/archive" className={styles.handwrittenUnderline}>{t('articlesCount', { count: postCount })}</Link>
           <span aria-hidden="true">·</span>
-          <span>{t('topicsCount', { count: topicCount })}</span>
+          <Link href="/archive" className={styles.handwrittenUnderline}>{t('topicsCount', { count: topicCount })}</Link>
         </div>
 
         <nav className={styles.introSocials} aria-label={t('introSocials')}>
-          <a href={github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
+          <a href={github} target="_blank" rel="noopener noreferrer">
             <GitHubIcon size={18} strokeWidth={1.6} aria-hidden="true" />
+            <span className="paper-icon-tooltip">GitHub</span>
           </a>
           {author?.twitter && (
-            <a href={author.twitter} target="_blank" rel="noopener noreferrer" aria-label="X" title="X">
+            <a href={author.twitter} target="_blank" rel="noopener noreferrer">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.5 22H2.3l7.9-9L.8 2h6.5l5.7 6.8L18.9 2Zm-1.1 18h1.7L6.4 3.9H4.6L17.8 20Z" />
               </svg>
+              <span className="paper-icon-tooltip">X</span>
             </a>
           )}
           {author?.email && (
-            <a href={`mailto:${author.email}`} aria-label={t('introEmail')} title={t('introEmail')}>
+            <a href={`mailto:${author.email}`}>
               <Mail size={18} strokeWidth={1.6} aria-hidden="true" />
+              <span className="paper-icon-tooltip">{t('introEmail')}</span>
             </a>
           )}
-          <a href={`${process.env.BASE_PATH || ''}/feed.xml`} aria-label={t('introRss')} title={t('introRss')}>
+          <a href={`${process.env.BASE_PATH || ''}/feed.xml`}>
             <Rss size={17} strokeWidth={1.6} aria-hidden="true" />
+            <span className="paper-icon-tooltip">{t('introRss')}</span>
           </a>
-          <Link href="/about" aria-label={t('introAbout')} title={t('introAbout')}>
+          <Link href="/about">
             <UserRound size={18} strokeWidth={1.6} aria-hidden="true" />
+            <span className="paper-icon-tooltip">{t('introAbout')}</span>
           </Link>
         </nav>
       </div>

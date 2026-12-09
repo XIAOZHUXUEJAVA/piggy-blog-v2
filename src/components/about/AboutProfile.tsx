@@ -84,19 +84,18 @@ export default async function AboutProfile({ author, postCount }: AboutProfilePr
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={t('githubLabel')}
-                    title="GitHub"
                   >
                     <GitHubIcon size={18} strokeWidth={1.6} aria-hidden="true" />
+                    <span className="paper-icon-tooltip" aria-hidden="true">GitHub</span>
                   </a>
                 )}
                 {author.email && (
                   <a
                     href={`mailto:${author.email}`}
                     className={styles.socialLink}
-                    aria-label={t('emailLabel')}
-                    title={t('emailLabel')}
                   >
                     <Mail size={18} strokeWidth={1.6} aria-hidden="true" />
+                    <span className="paper-icon-tooltip">{t('emailLabel')}</span>
                   </a>
                 )}
               </div>

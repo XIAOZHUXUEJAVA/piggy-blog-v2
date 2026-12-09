@@ -51,8 +51,45 @@ html[data-paper-background='off'] .paper-background {
   opacity: 0;
 }
 
+.paper-icon-tooltip {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  border: 1px solid color-mix(in srgb, var(--paper-accent) 30%, transparent);
+  border-radius: 6px;
+  padding: 0.2rem 0.5rem;
+  background: var(--paper-accent-soft);
+  color: var(--paper-accent-hover);
+  font: 500 0.75rem/1.4 var(--font-site);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+
+.paper-icon-tooltip::before {
+  position: absolute;
+  inset: -5px 0 100%;
+  content: '';
+}
+
+a:focus-visible > .paper-icon-tooltip {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: hover) {
+  a:hover > .paper-icon-tooltip {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .paper-background {
+  .paper-background,
+  .paper-icon-tooltip {
     transition: none;
   }
 }

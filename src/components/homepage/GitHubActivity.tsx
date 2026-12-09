@@ -8,6 +8,7 @@ import { githubActivityWeeks, githubUsername, type GitHubActivityData } from '@/
 import siteMetadata from '@/data/siteMetadata';
 import { animateGitHubActivitySnake } from './github-activity-snake';
 import styles from './GitHubActivity.module.css';
+import paperStyles from './PaperSurface.module.css';
 
 const levels = [0, 1, 2, 3, 4];
 const labeledWeekdays = [1, 3, 5];
@@ -97,7 +98,7 @@ export default function GitHubActivity() {
         <h2 id="github-activity-title" className={styles.heading}>
           <a href={siteMetadata.github}>
             <GitHubIcon size={16} aria-hidden="true" />
-            GitHub · @{githubUsername}
+            <span className={paperStyles.handwrittenUnderline}>GitHub · @{githubUsername}</span>
           </a>
         </h2>
         {hasVisibleActivity && (

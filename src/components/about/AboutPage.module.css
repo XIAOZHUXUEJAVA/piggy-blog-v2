@@ -136,6 +136,7 @@
 }
 
 .socialLink {
+  position: relative;
   display: grid;
   width: 2.75rem;
   height: 2.75rem;
@@ -161,6 +162,10 @@
   font-size: 0.8125rem;
   text-decoration: none;
   transition: color 160ms ease;
+}
+
+.socials:has(.socialLink) + .readLink {
+  margin-top: 1.875rem;
 }
 
 .socialLink:focus-visible,

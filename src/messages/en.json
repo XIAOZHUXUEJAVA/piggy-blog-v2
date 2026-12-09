@@ -154,7 +154,7 @@
     "introRss": "Subscribe via RSS",
     "featuredPosts": "Selected Posts",
     "collectionNote": "Tucked between pages. Worth returning to.",
-    "topicsCount": "{count, plural, one {# Topic} other {# Topics}}",
+    "topicsCount": "{count, plural, one {# Tag} other {# Tags}}",
     "updatedDaily": "Updated Daily",
     "recentPosts": "Recent Posts",
     "browseTopics": "Browse by topic",

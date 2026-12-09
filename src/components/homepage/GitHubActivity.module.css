@@ -31,8 +31,6 @@
 
 .heading a:hover {
   color: var(--paper-accent-hover);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
 }
 
 .snakeToggle {

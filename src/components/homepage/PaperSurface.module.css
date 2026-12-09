@@ -109,6 +109,7 @@
 }
 
 .introSocials a {
+  position: relative;
   display: inline-flex;
   width: 2.75rem;
   height: 2.75rem;
@@ -175,7 +176,38 @@
   color: var(--paper-muted);
 }
 
+.handwrittenUnderline {
+  position: relative;
+}
+
+.handwrittenUnderline::after {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -0.15em;
+  block-size: 4px;
+  background: var(--paper-accent);
+  clip-path: polygon(0 24%, 18% 20%, 38% 34%, 63% 51%, 84% 58%, 100% 55%, 100% 96%, 85% 100%, 62% 91%, 37% 71%, 16% 60%, 0 68%);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 280ms ease-out;
+  pointer-events: none;
+  content: '';
+}
+
+.handwrittenUnderline:focus-visible::after,
+a:focus-visible > .handwrittenUnderline::after {
+  transform: scaleX(1);
+}
+
+@media (hover: hover) {
+  .handwrittenUnderline:hover::after,
+  a:hover > .handwrittenUnderline::after {
+    transform: scaleX(1);
+  }
+}
+
 .archiveLink {
+  composes: handwrittenUnderline;
   font-size: 0.75rem;
 }
 
@@ -488,6 +520,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .handwrittenUnderline::after {
+    transition: none;
+  }
+
   .archiveLink,
   .terminalOutput {
     transform: none;
