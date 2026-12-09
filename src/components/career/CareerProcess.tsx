@@ -8,8 +8,6 @@ import {
   GitCommitHorizontal,
   GitMerge,
   GraduationCap,
-  Pause,
-  Play,
   Search,
 } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
@@ -46,8 +44,12 @@ export default async function CareerProcess({ entries, locale }: { entries: Care
           data-pause-label={t('pause')}
           data-resume-label={t('resume')}
         >
-          <Pause size={13} className={styles.pauseIcon} aria-hidden="true" />
-          <Play size={13} className={styles.playIcon} aria-hidden="true" />
+          <span className={styles.pauseAction} data-playback-icon="pause" aria-hidden="true" />
+          <span className={styles.resumeAction} data-playback-icon="play" aria-hidden="true" />
+          <span className="paper-icon-tooltip paper-icon-tooltip--end" aria-hidden="true">
+            <span className={styles.pauseAction}>{t('pause')}</span>
+            <span className={styles.resumeAction}>{t('resume')}</span>
+          </span>
         </button>
       </div>
       <div className={styles.activityGraph} aria-hidden="true">

@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Pause, Play } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import GitHubIcon from '@/components/ui/GitHubIcon';
 import { githubActivityWeeks, githubUsername, type GitHubActivityData } from '@/data/github-activity';
@@ -106,10 +105,12 @@ export default function GitHubActivity() {
             type="button"
             className={styles.snakeToggle}
             aria-label={snakeAction}
-            title={snakeAction}
             onClick={() => setSnakePaused(!snakePaused)}
           >
-            {snakePaused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
+            <span data-playback-icon={snakePaused ? 'play' : 'pause'} aria-hidden="true" />
+            <span className="paper-icon-tooltip paper-icon-tooltip--end" aria-hidden="true">
+              {snakeAction}
+            </span>
           </button>
         )}
       </header>

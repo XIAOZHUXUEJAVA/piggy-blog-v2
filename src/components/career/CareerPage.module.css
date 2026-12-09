@@ -663,10 +663,6 @@
   content: '';
 }
 
-.graphRow:target .chapter {
-  outline: 2px solid var(--tone);
-  outline-offset: 4px;
-}
 .mergeRow:target .mergeDescription,
 .mergeRow:focus-visible .mergeDescription {
   color: var(--tone);
@@ -682,7 +678,7 @@
   opacity: 0.35;
 }
 
-.graphRow[data-career-active] .graphDot {
+.graphRow:is(:target, :focus-visible, [data-career-active]) .graphDot {
   box-shadow:
     0 0 0 4px var(--surface),
     0 0 0 6px color-mix(in srgb, var(--tone) 35%, transparent);
@@ -690,11 +686,6 @@
 
 .graphRow:focus {
   outline: none;
-}
-
-.graphRow:focus-visible .chapter {
-  outline: 2px solid var(--tone);
-  outline-offset: 4px;
 }
 .chapterHeader {
   display: flex;

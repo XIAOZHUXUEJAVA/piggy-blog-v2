@@ -1,6 +1,13 @@
 :global(html):has(.traceWindow) {
   scroll-behavior: auto;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html):has(.traceWindow):has([data-career-row]:target, .step:target) {
+    scroll-behavior: smooth;
+  }
+}
+
 .traceWindow {
   position: relative;
   --trace-tone: var(--paper-accent-hover);
@@ -39,6 +46,7 @@
 }
 .search {
   margin-left: auto;
+  min-width: 0;
   max-width: 60%;
   height: var(--trace-control-height);
   border: 1px solid var(--border);
@@ -55,6 +63,7 @@
   font: inherit;
   color: var(--text);
   box-shadow: none;
+  outline: none;
 }
 .search:focus-within {
   outline: 2px solid var(--accent);
@@ -89,31 +98,26 @@
   scrollbar-width: thin;
 }
 .playback {
+  position: relative;
   display: grid;
   flex: none;
-  width: 28px;
-  height: var(--trace-control-height);
+  inline-size: var(--trace-control-height);
+  block-size: var(--trace-control-height);
   place-items: center;
-  border: 1px solid var(--border);
   border-radius: 6px;
-  background: var(--surface);
   color: var(--muted);
 }
 .playback:hover {
   color: var(--text);
-  background: var(--inset);
 }
 .playback:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 .playback[hidden],
-.playIcon,
-[data-trace-paused] .pauseIcon {
+.playback[aria-pressed='false'] .resumeAction,
+.playback[aria-pressed='true'] .pauseAction {
   display: none;
-}
-[data-trace-paused] .playIcon {
-  display: block;
 }
 
 .shipToast {

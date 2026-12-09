@@ -379,6 +379,8 @@
     "zoomImage": "Enlarge image: {name}",
     "closeImage": "Close image preview",
     "pauseDemo": "Pause or resume the {name} demo",
+    "pauseAnimation": "Pause card animation",
+    "resumeAnimation": "Resume card animation",
     "scene": {
       "cloudsAlt": "City buildings beneath golden sunset clouds, paired with a painted version of the same clouds and buildings.",
       "streetAlt": "A tree-lined street under a pink and purple sunset, paired with a painted version of the same view.",

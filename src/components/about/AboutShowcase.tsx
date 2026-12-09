@@ -301,23 +301,29 @@ export default async function AboutShowcase() {
           >
             <span className={styles.cardPaper} aria-hidden="true" />
             <header className={styles.cardHeading}>
-              <p className={styles.cardIndex}>{card.index}</p>
+              <div className={styles.cardHeadingRow}>
+                <p className={styles.cardIndex}>{card.index}</p>
+                {card.animated && (
+                  <button
+                    className={styles.sceneControl}
+                    type="button"
+                    data-scene-toggle
+                    aria-label={t('pauseDemo', { name: card.title })}
+                    aria-pressed="false"
+                  >
+                    <span className={styles.pauseAction} data-playback-icon="pause" aria-hidden="true" />
+                    <span className={styles.resumeAction} data-playback-icon="play" aria-hidden="true" />
+                    <span className="paper-icon-tooltip paper-icon-tooltip--end" aria-hidden="true">
+                      <span className={styles.pauseAction}>{t('pauseAnimation')}</span>
+                      <span className={styles.resumeAction}>{t('resumeAnimation')}</span>
+                    </span>
+                  </button>
+                )}
+              </div>
               <h3 id={`about-${card.id}`}>{card.title}</h3>
               <p>{card.description}</p>
             </header>
             <p className="sr-only">{card.summary}</p>
-            {card.animated && (
-              <button
-                className={styles.sceneControl}
-                type="button"
-                data-scene-toggle
-                aria-label={t('pauseDemo', { name: card.title })}
-                aria-pressed="false"
-              >
-                <Pause size={12} className={styles.pauseIcon} aria-hidden="true" />
-                <Play size={12} className={styles.playIcon} aria-hidden="true" />
-              </button>
-            )}
             {card.Scene}
             <div className={styles.cardFooter}>
               <span>{['🐷', '🌷', '🧸', '🌅'][index]}</span>

@@ -379,6 +379,8 @@
     "zoomImage": "放大查看：{name}",
     "closeImage": "关闭图片预览",
     "pauseDemo": "暂停或继续「{name}」的演示",
+    "pauseAnimation": "暂停卡片动画",
+    "resumeAnimation": "继续卡片动画",
     "scene": {
       "cloudsAlt": "金色晚霞下的城市建筑，下方拼接同一片云层与建筑的油画版本。",
       "streetAlt": "粉紫色晚霞映照着绿树与归家的街道，下方是同一街景的油画版本。",
