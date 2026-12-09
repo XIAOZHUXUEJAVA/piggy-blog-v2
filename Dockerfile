@@ -10,6 +10,9 @@ RUN --mount=type=cache,id=piggy-blog-v2-pnpm,target=/pnpm/store,sharing=locked \
     pnpm install --frozen-lockfile --store-dir=/pnpm/store
 
 COPY . .
+ARG NEXT_PUBLIC_GISCUS_REPO_ID
+ARG NEXT_PUBLIC_GISCUS_CATEGORY
+ARG NEXT_PUBLIC_GISCUS_CATEGORY_ID
 RUN NEXT_STANDALONE=1 pnpm build
 
 FROM node:24-bookworm-slim AS runtime

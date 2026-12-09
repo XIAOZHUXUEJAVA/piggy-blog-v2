@@ -216,12 +216,12 @@ function SceneryScene({ copy }: { copy: SceneCopy }) {
     <div className={`${styles.scene} ${styles.sceneryScene}`}>
       <figure className={`${styles.sceneryPhoto} ${styles.sceneryClouds}`}>
         <span className={styles.photoTape} aria-hidden="true" />
-        <SceneryImage src="/1bc2057a-2e67-4789-8cf1-be072ecd26f5.png" alt={copy.cloudsAlt} />
+        <SceneryImage src="/about-clouds.png" alt={copy.cloudsAlt} />
         <figcaption>01 / GOLDEN HOUR</figcaption>
       </figure>
       <figure className={`${styles.sceneryPhoto} ${styles.sceneryStreet}`}>
         <span className={styles.photoTape} aria-hidden="true" />
-        <SceneryImage src="/cb544003-3626-439b-b24e-bf6b0395a216.png" alt={copy.streetAlt} />
+        <SceneryImage src="/about-street.png" alt={copy.streetAlt} />
         <figcaption>02 / A LITTLE POETRY</figcaption>
       </figure>
     </div>

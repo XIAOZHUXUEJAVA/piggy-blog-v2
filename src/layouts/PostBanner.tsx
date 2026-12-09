@@ -5,6 +5,7 @@ import Link from '@/components/ui/Link';
 import PageTitle from '@/components/ui/PageTitle';
 import SectionContainer from '@/components/ui/SectionContainer';
 import ArticleViewCount from '@/components/blog/ArticleViewCount';
+import ArticleComments from '@/components/blog/ArticleComments';
 
 export default function PostMinimal({ content, next, prev, children }: ArticleLayoutProps) {
   const t = useTranslations('Post');
@@ -29,6 +30,7 @@ export default function PostMinimal({ content, next, prev, children }: ArticleLa
             </div>
           </div>
           <div className="prose mx-auto max-w-3xl py-4">{children}</div>
+          <ArticleComments key={slug} slug={slug} />
           <footer>
             <div className="flex flex-col text-sm font-medium sm:flex-row sm:justify-between sm:text-base">
               {prev && (

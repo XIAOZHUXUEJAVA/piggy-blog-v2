@@ -246,6 +246,7 @@
     "backToArchive": "返回归档",
     "viewOnGithub": "在 GitHub 上查看",
     "readingTime": "阅读约需 {minutes} 分钟",
+    "comments": "评论",
     "loadComments": "加载评论",
     "scrollToComments": "跳转到评论",
     "copyCode": "复制代码",

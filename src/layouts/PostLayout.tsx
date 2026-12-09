@@ -11,6 +11,7 @@ import ReadingProgress from '@/components/ReadingProgress';
 import ArticleToc, { type ArticleHeading } from '@/components/blog/ArticleToc';
 import { ArticleReadingProvider } from '@/components/blog/ArticleReadingProvider';
 import ArticleViewCount from '@/components/blog/ArticleViewCount';
+import ArticleComments from '@/components/blog/ArticleComments';
 import styles from './PostLayout.module.css';
 
 export interface ArticleLayoutProps {
@@ -117,6 +118,8 @@ export default function PostLayout({ content, authorDetails, headings, next, pre
           >
             {children}
           </div>
+
+          <ArticleComments key={slug} slug={slug} />
 
           <footer className="border-t border-paper-line">
             {(prev?.href || next?.href) && (

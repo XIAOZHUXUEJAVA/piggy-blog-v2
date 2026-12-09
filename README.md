@@ -85,6 +85,20 @@ docker compose up --build -d --wait
 | `AUTH_SECRET` | 登录会话密钥 |
 | `BLOG_GITHUB_TOKEN` | 具有文章仓库读写权限的 Token |
 
+### 文章评论
+
+在公开仓库 `XIAOZHUXUEJAVA/piggy-blog-v2` 的 **Settings → General → Features** 开启 Discussions，并为该仓库安装 [Giscus GitHub App](https://github.com/apps/giscus)。在 Discussions 中创建 `Blog Comments` 分类，可使用 Announcements 类型，让 Giscus 为文章创建讨论。
+
+在 [Giscus 配置页](https://giscus.app/zh-CN) 填入仓库并选择分类，把生成代码中的三个公开字段填入对应环境变量。
+
+| Giscus 字段 | 环境变量 |
+| --- | --- |
+| `data-repo-id` | `NEXT_PUBLIC_GISCUS_REPO_ID` |
+| `data-category` | `NEXT_PUBLIC_GISCUS_CATEGORY` |
+| `data-category-id` | `NEXT_PUBLIC_GISCUS_CATEGORY_ID` |
+
+本地填入 `.env.local` 后重启开发服务器。Netlify 的变量作用域选择 **Builds**，保存后重新部署。Docker Compose 使用 `.env`，修改后运行 `docker compose up --build -d --wait`。同一篇文章的中英文页面按文章路径共用讨论。
+
 ### 浏览计数
 
 文章页显示单篇累计浏览次数。归档页的「写作档案」显示全站累计、今日和本月浏览次数，也会链接到累计浏览次数最多的已发布文章。

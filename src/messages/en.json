@@ -246,6 +246,7 @@
     "backToArchive": "Back to archive",
     "viewOnGithub": "View on GitHub",
     "readingTime": "{minutes, plural, one {# min read} other {# mins read}}",
+    "comments": "Comments",
     "loadComments": "Load Comments",
     "scrollToComments": "Scroll to comments",
     "copyCode": "Copy code",
