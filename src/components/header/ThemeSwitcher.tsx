@@ -49,7 +49,7 @@ export default function ThemeSwitcher() {
       </ListboxButton>
       <ListboxOptions
         modal={false}
-        className="paper-popover absolute right-0 z-50 mt-3 max-h-[calc(100dvh-6rem)] w-48 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl p-2 focus:outline-hidden sm:w-56"
+        className="paper-popover absolute right-0 z-50 mt-3 max-h-[calc(100dvh-6rem)] w-max min-w-40 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl p-2 focus:outline-hidden"
       >
         {palettes.map((palette) => (
           <ListboxOption key={palette.id} value={palette.id}>
@@ -64,8 +64,10 @@ export default function ThemeSwitcher() {
                   style={{ backgroundColor: palette.color }}
                   aria-hidden="true"
                 />
-                <span>{t(palette.id)}</span>
-                {isSelected && <Check className="ml-auto h-4 w-4" aria-hidden="true" />}
+                <span className="whitespace-nowrap">{t(palette.id)}</span>
+                <span className="ml-auto h-4 w-4 shrink-0" aria-hidden="true">
+                  {isSelected && <Check className="h-4 w-4" />}
+                </span>
               </span>
             )}
           </ListboxOption>

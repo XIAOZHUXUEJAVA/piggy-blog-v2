@@ -69,6 +69,9 @@ export default function RecentPosts({ posts, topics }: { posts: PostSummary[]; t
                 </TypingAnimation>
               </code>
             </h2>
+            <Link href="/archive" className={styles.archiveLink} data-ready={topicsReady} aria-hidden={!topicsReady}>
+              {t('discoverAllTags')} <span aria-hidden="true">→</span>
+            </Link>
           </div>
         </header>
         <div className={styles.terminalOutput} data-ready={topicsReady} aria-hidden={!topicsReady}>

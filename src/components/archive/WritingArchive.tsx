@@ -108,7 +108,7 @@ export default function WritingArchive({ posts }: { posts: PostSummary[] }) {
                         onClick={() => toggleMonth(key)}
                       >
                         <span className={styles.cell} data-level={Math.min(count, 3)} data-active={active}>
-                          {count}
+                          <span className={styles.cellNumber}>{count}</span>
                         </span>
                       </button>
                     ) : (

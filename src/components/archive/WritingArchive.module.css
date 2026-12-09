@@ -115,6 +115,9 @@
   font-size: 0.64rem;
   line-height: 1;
 }
+.cellNumber {
+  transform: translateY(1px);
+}
 .cell[data-level='1'] {
   background: color-mix(in srgb, var(--paper-accent) 30%, var(--paper-solid));
 }
