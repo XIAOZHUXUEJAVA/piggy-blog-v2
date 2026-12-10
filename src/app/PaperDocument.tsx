@@ -68,7 +68,6 @@ export default function PaperDocument({ lang, children }: { lang: 'zh-CN' | 'en'
       className={mapleMono.variable + ' scroll-smooth'}
       data-scroll-behavior="smooth"
       data-palette={defaultPalette}
-      data-paper-background="on"
       suppressHydrationWarning
     >
       <style href="paper-theme-colors" precedence="default">{paperColorStyles}</style>

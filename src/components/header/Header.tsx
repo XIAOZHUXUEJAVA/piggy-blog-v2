@@ -18,7 +18,6 @@ import MobileNav from './MobileNav';
 import LanguageSwitcher from './LanguageSwitcher';
 import PaletteSwitcher from './PaletteSwitcher';
 import ColorModeSwitcher from './ColorModeSwitcher';
-import BackgroundToggle from './BackgroundToggle';
 import { isActivePath } from '@/utils/isActivePath';
 
 const subscribeToPlatform = () => () => {};
@@ -117,7 +116,6 @@ const Header = memo(() => {
           <div className="flex items-center gap-1 sm:gap-2">
             <PaletteSwitcher />
             <ColorModeSwitcher />
-            <BackgroundToggle />
             <LanguageSwitcher />
             <MobileNav />
           </div>

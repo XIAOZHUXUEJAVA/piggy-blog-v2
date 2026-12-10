@@ -3,7 +3,9 @@
 import { useEffect, useRef } from 'react';
 import { colorModeChangeEvent } from '@/utils/colorMode';
 import { paletteChangeEvent } from '@/utils/palettes';
-import { backgroundChangeEvent, isBackgroundEnabled } from '@/utils/paperBackground';
+
+const maxCanvasPixels = 2_000_000;
+const maxCanvasDimension = 4096;
 
 function seededRandom() {
   let seed = 71423;
@@ -19,94 +21,74 @@ type Fiber = {
   x: number;
   y: number;
   rotation: number;
-  color: string;
+  pale: boolean;
   opacity: number;
   lineWidth: number;
   dash: number[];
-  delay: number;
 };
 
-// Split a Bézier curve at t so the visible part grows along the actual stroke.
-function traceFiber(context: CanvasRenderingContext2D, points: Point[], t: number) {
-  const partial = [points[0]];
-  let remaining = points;
-  while (remaining.length > 1) {
-    remaining = remaining.slice(0, -1).map(([x, y], index) => {
-      const next = remaining[index + 1];
-      return [x + (next[0] - x) * t, y + (next[1] - y) * t];
-    });
-    partial.push(remaining[0]);
-  }
+function strokeFiber(context: CanvasRenderingContext2D, points: Point[]) {
   context.beginPath();
-  context.moveTo(...partial[0]);
-  if (partial.length === 4) {
-    context.bezierCurveTo(...partial[1], ...partial[2], ...partial[3]);
+  context.moveTo(...points[0]);
+  if (points.length === 4) {
+    context.bezierCurveTo(...points[1], ...points[2], ...points[3]);
   } else {
-    context.quadraticCurveTo(...partial[1], ...partial[2]);
+    context.quadraticCurveTo(...points[1], ...points[2]);
   }
   context.stroke();
 }
 
-function drawPaper(canvas: HTMLCanvasElement, fiberCanvas: HTMLCanvasElement) {
+function drawGrain(canvas: HTMLCanvasElement, width: number, height: number) {
   const context = canvas.getContext('2d');
-  const fiberContext = fiberCanvas.getContext('2d');
-  if (!context || !fiberContext) return;
-
-  const width = window.innerWidth;
-  const height = window.innerHeight;
-  const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
-  canvas.width = Math.round(width * ratio);
-  canvas.height = Math.round(height * ratio);
-  fiberCanvas.width = canvas.width;
-  fiberCanvas.height = canvas.height;
-  fiberContext.scale(ratio, ratio);
+  if (!context) return;
+  canvas.width = width;
+  canvas.height = height;
   const random = seededRandom();
-  const styles = getComputedStyle(document.documentElement);
-  const base = styles.getPropertyValue('--paper-base-rgb').trim().split(/\s+/).map(Number);
-  const accent = styles.getPropertyValue('--paper-palette-accent').trim();
-  const paleFiber = styles.getPropertyValue('--paper-fiber').trim() || '#ffffff';
-  const grain = context.createImageData(canvas.width, canvas.height);
+  const grain = context.createImageData(width, height);
+  const data = grain.data;
+  const strength = Float32Array.from({ length: width }, (_, x) => 0.4 + Math.pow(Math.abs((x / width) * 2 - 1), 1.5) * 0.6);
 
-  // Full-viewport grain avoids a visible repeating tile. Keep the reading column quieter.
-  for (let x = 0; x < canvas.width; x++) {
-    const edge = Math.pow(Math.abs((x / canvas.width) * 2 - 1), 1.5);
-    for (let y = 0; y < canvas.height; y++) {
-      const offset = (y * canvas.width + x) * 4;
-      const variation = random() > 0.72 ? (random() - 0.68) * 17 * (0.4 + edge * 0.6) : 0;
-      grain.data[offset] = base[0] + variation;
-      grain.data[offset + 1] = base[1] + variation;
-      grain.data[offset + 2] = base[2] + variation;
-      grain.data[offset + 3] = 255;
+  // The translucent grain can sit over every palette without being redrawn.
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (random() <= 0.72) continue;
+      const offset = (y * width + x) * 4;
+      const variation = (random() - 0.68) * 17 * strength[x];
+      if (variation > 0) {
+        data[offset] = 255;
+        data[offset + 1] = 255;
+        data[offset + 2] = 255;
+      }
+      data[offset + 3] = Math.abs(variation);
     }
   }
   context.putImageData(grain, 0, 0);
-  context.scale(ratio, ratio);
+}
 
-  // Soft fog/dust colors washed lightly over the paper.
-  for (const [property, x, y, radius, opacity] of [
-    ['--paper-fog', width * 0.08, height * 0.12, width * 0.7, 0.22],
-    ['--paper-dust', width * 0.95, height * 0.65, width * 0.55, 0.14],
-  ] as const) {
-    const wash = context.createRadialGradient(x, y, 0, x, y, radius);
-    wash.addColorStop(0, styles.getPropertyValue(property).trim());
-    wash.addColorStop(1, 'transparent');
-    context.globalAlpha = opacity;
-    context.fillStyle = wash;
-    context.fillRect(0, 0, width, height);
-  }
+function prepareFibers(canvas: HTMLCanvasElement, width: number, height: number, pixelWidth: number, pixelHeight: number) {
+  const context = canvas.getContext('2d');
+  if (!context) return;
+  canvas.width = pixelWidth;
+  canvas.height = pixelHeight;
+  context.scale(pixelWidth / width, pixelHeight / height);
+  context.lineCap = 'round';
+  const random = seededRandom();
 
   const strengthAt = (x: number) => 0.72 + Math.pow(Math.abs((x / width) * 2 - 1), 1.5) * 0.28;
   const mobile = width < 640;
 
-  // Uneven ink flecks sit below the longer paper fibers.
+  // Batch ink flecks by opacity so recoloring takes only a few fills.
+  const flecks = Array.from({ length: 18 }, () => new Path2D());
   for (let i = 0; i < (width * height) / 2400; i++) {
     const x = random() * width;
     const y = random() * height;
-    context.fillStyle = accent;
-    context.globalAlpha = (0.045 + random() * 0.13) * strengthAt(x);
-    context.beginPath();
-    context.ellipse(x, y, 0.25 + random() * 0.65, 0.2 + random() * 0.4, random() * Math.PI, 0, Math.PI * 2);
-    context.fill();
+    const opacity = (0.045 + random() * 0.13) * strengthAt(x);
+    const radiusX = 0.25 + random() * 0.65;
+    const radiusY = 0.2 + random() * 0.4;
+    const rotation = random() * Math.PI;
+    const path = flecks[Math.round(opacity * 100) - 1];
+    path.moveTo(x + radiusX * Math.cos(rotation), y + radiusX * Math.sin(rotation));
+    path.ellipse(x, y, radiusX, radiusY, rotation, 0, Math.PI * 2);
   }
 
   const fiberCount = Math.round((width * height) / (mobile ? 6200 : 5200));
@@ -152,11 +134,10 @@ function drawPaper(canvas: HTMLCanvasElement, fiberCanvas: HTMLCanvasElement) {
       x,
       y,
       rotation,
-      color: pale ? paleFiber : accent,
+      pale,
       opacity: pale ? (0.55 + random() * 0.4) * strength : (0.045 + random() * 0.055) * strength,
       lineWidth,
       dash,
-      delay: (i / fiberCount) * 0.35,
     };
     fibers.push(fiber);
 
@@ -174,103 +155,89 @@ function drawPaper(canvas: HTMLCanvasElement, fiberCanvas: HTMLCanvasElement) {
       });
     }
   }
-  context.globalAlpha = 1;
-
-  // Grain and color washes stay cached while only the light fiber layer animates.
-  return (progress: number) => {
-    fiberContext.clearRect(0, 0, width, height);
-    fiberContext.lineCap = 'round';
+  return () => {
+    const styles = getComputedStyle(document.documentElement);
+    const accent = styles.getPropertyValue('--paper-palette-accent').trim();
+    const paleFiber = styles.getPropertyValue('--paper-fiber').trim() || '#ffffff';
+    context.clearRect(0, 0, width, height);
+    context.fillStyle = accent;
+    for (const [index, path] of flecks.entries()) {
+      context.globalAlpha = (index + 1) / 100;
+      context.fill(path);
+    }
     for (const fiber of fibers) {
-      const t = Math.max(0, Math.min(1, (progress - fiber.delay) / (1 - fiber.delay)));
-      if (t === 0) continue;
-      fiberContext.save();
-      fiberContext.translate(fiber.x, fiber.y);
-      fiberContext.rotate(fiber.rotation);
-      fiberContext.setLineDash(fiber.dash);
-      fiberContext.strokeStyle = fiber.color;
-      fiberContext.globalAlpha = fiber.opacity;
-      fiberContext.lineWidth = fiber.lineWidth;
-      traceFiber(fiberContext, fiber.points, t);
-      fiberContext.restore();
+      context.save();
+      context.translate(fiber.x, fiber.y);
+      context.rotate(fiber.rotation);
+      context.setLineDash(fiber.dash);
+      context.strokeStyle = fiber.pale ? paleFiber : accent;
+      context.globalAlpha = fiber.opacity;
+      context.lineWidth = fiber.lineWidth;
+      strokeFiber(context, fiber.points);
+      context.restore();
     }
   };
 }
 
 export default function PaperBackground() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const grainRef = useRef<HTMLCanvasElement>(null);
   const fiberCanvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
+    const grain = grainRef.current;
     const fiberCanvas = fiberCanvasRef.current;
-    if (!canvas || !fiberCanvas) return;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let progress = isBackgroundEnabled() ? 1 : 0;
-    let render: ReturnType<typeof drawPaper>;
-    let animationFrame = 0;
+    if (!grain || !fiberCanvas) return;
+    let renderFibers: ReturnType<typeof prepareFibers>;
+    let hasGrain = false;
 
-    const redraw = () => {
-      render = undefined;
-      if (isBackgroundEnabled() || progress > 0) {
-        render = drawPaper(canvas, fiberCanvas);
-        render?.(progress);
+    const prepare = () => {
+      const width = Math.max(1, window.innerWidth);
+      const height = Math.max(1, window.innerHeight);
+      const ratio = Math.min(
+        window.devicePixelRatio || 1,
+        1.5,
+        Math.sqrt(maxCanvasPixels / (width * height)),
+        maxCanvasDimension / Math.max(width, height),
+      );
+      const pixelWidth = Math.max(1, Math.floor(width * ratio));
+      const pixelHeight = Math.max(1, Math.floor(height * ratio));
+
+      if (!hasGrain || grain.width !== pixelWidth || grain.height !== pixelHeight) {
+        drawGrain(grain, pixelWidth, pixelHeight);
+        hasGrain = true;
       }
+      renderFibers = prepareFibers(fiberCanvas, width, height, pixelWidth, pixelHeight);
+      renderFibers?.();
     };
-    const animate = () => {
-      cancelAnimationFrame(animationFrame);
-      const target = isBackgroundEnabled() ? 1 : 0;
-      if (!render && target === 1) redraw();
-      if (reducedMotion.matches) {
-        progress = target;
-        render?.(progress);
-        return;
-      }
-      const from = progress;
-      const started = performance.now();
-      const duration = (target === 1 ? 1600 : 750) * Math.abs(target - from);
-      if (duration === 0) return;
-      const tick = (now: number) => {
-        const elapsed = Math.min(1, (now - started) / duration);
-        progress = from + (target - from) * elapsed;
-        render?.(progress);
-        if (elapsed < 1) animationFrame = requestAnimationFrame(tick);
-      };
-      animationFrame = requestAnimationFrame(tick);
-    };
+    const recolor = () => renderFibers?.();
     let resizeTimer: ReturnType<typeof setTimeout>;
     const resize = () => {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(redraw, 120);
+      resizeTimer = setTimeout(prepare, 120);
     };
     let scheme = document.documentElement.dataset.colorScheme;
-    const redrawOnSchemeChange = () => {
+    const recolorOnSchemeChange = () => {
       const nextScheme = document.documentElement.dataset.colorScheme;
       if (nextScheme === scheme) return;
       scheme = nextScheme;
-      redraw();
+      recolor();
     };
 
-    // Initial loads stay still; only an explicit toggle draws or erases the fibers.
-    redraw();
+    prepare();
     window.addEventListener('resize', resize);
-    window.addEventListener(paletteChangeEvent, redraw);
-    window.addEventListener(colorModeChangeEvent, redrawOnSchemeChange);
-    window.addEventListener(backgroundChangeEvent, animate);
-    reducedMotion.addEventListener('change', animate);
+    window.addEventListener(paletteChangeEvent, recolor);
+    window.addEventListener(colorModeChangeEvent, recolorOnSchemeChange);
     return () => {
       clearTimeout(resizeTimer);
-      cancelAnimationFrame(animationFrame);
       window.removeEventListener('resize', resize);
-      window.removeEventListener(paletteChangeEvent, redraw);
-      window.removeEventListener(colorModeChangeEvent, redrawOnSchemeChange);
-      window.removeEventListener(backgroundChangeEvent, animate);
-      reducedMotion.removeEventListener('change', animate);
+      window.removeEventListener(paletteChangeEvent, recolor);
+      window.removeEventListener(colorModeChangeEvent, recolorOnSchemeChange);
     };
   }, []);
 
   return (
     <div className="paper-background" aria-hidden="true">
-      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
+      <canvas ref={grainRef} className="absolute inset-0 h-full w-full" />
       <canvas ref={fiberCanvasRef} className="absolute inset-0 h-full w-full" />
     </div>
   );

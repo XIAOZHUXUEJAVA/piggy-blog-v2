@@ -147,7 +147,7 @@ export default function ArchiveView({ posts, sidebar }: ArchiveViewProps) {
                   type="button"
                   onClick={() => setSelectedMonth(null)}
                   title={t('clearMonth')}
-                  className="inline-flex items-center gap-1 text-gray-700 underline decoration-gray-300 underline-offset-4 transition hover:text-gray-950"
+                  className="inline-flex cursor-pointer items-center gap-1 text-gray-700 underline decoration-gray-300 underline-offset-4 transition hover:text-gray-950"
                 >
                   {selectedMonth.replace('-', '.')}
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -159,7 +159,7 @@ export default function ArchiveView({ posts, sidebar }: ArchiveViewProps) {
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="inline-flex items-center gap-1 text-gray-700 underline decoration-gray-300 underline-offset-4 transition hover:text-gray-950"
+                  className="inline-flex cursor-pointer items-center gap-1 text-gray-700 underline decoration-gray-300 underline-offset-4 transition hover:text-gray-950"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                   {t('clearFilters')}
@@ -178,7 +178,7 @@ export default function ArchiveView({ posts, sidebar }: ArchiveViewProps) {
                   type="button"
                   aria-pressed={active}
                   onClick={() => toggleTag(tag)}
-                  className="paper-tag min-h-8"
+                  className="paper-tag min-h-8 cursor-pointer"
                 >
                   <span>{tag}</span>
                   <span className="text-xs opacity-70">{count}</span>
@@ -190,7 +190,7 @@ export default function ArchiveView({ posts, sidebar }: ArchiveViewProps) {
                 type="button"
                 aria-expanded={showAllTags}
                 onClick={() => setShowAllTags((current) => !current)}
-                className="inline-flex min-h-8 items-center gap-1 rounded-md px-2 text-sm font-medium text-paper-accent transition-colors hover:bg-paper-inset"
+                className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-md px-2 text-sm font-medium text-paper-accent transition-colors hover:bg-paper-inset"
               >
                 {showAllTags ? t('showFewerTags') : t('showMoreTags', { count: tagCounts.length - 8 })}
                 <ChevronDown
@@ -211,7 +211,7 @@ export default function ArchiveView({ posts, sidebar }: ArchiveViewProps) {
                   <button
                     type="button"
                     onClick={clearFilters}
-                    className="mt-3 text-sm font-medium text-paper-accent underline underline-offset-4 hover:text-paper-accent-hover"
+                    className="mt-3 cursor-pointer text-sm font-medium text-paper-accent underline underline-offset-4 hover:text-paper-accent-hover"
                   >
                     {t('clearFilters')}
                   </button>

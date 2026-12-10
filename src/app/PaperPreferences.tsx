@@ -11,12 +11,6 @@ import {
   subscribeToColorMode,
   systemDarkQuery,
 } from '@/utils/colorMode';
-import {
-  applyBackground,
-  backgroundInitScript,
-  backgroundStorageKey,
-  isBackgroundEnabled,
-} from '@/utils/paperBackground';
 import { paperColors } from '@/utils/paperColors';
 import { applyPalette, defaultPalette, isPalette, paletteInitScript, paletteStorageKey } from '@/utils/palettes';
 
@@ -38,7 +32,7 @@ export default function PaperPreferences() {
     return (
       <script
         id="paper-preferences"
-        dangerouslySetInnerHTML={{ __html: colorModeInitScript + '\n' + paletteInitScript + '\n' + backgroundInitScript }}
+        dangerouslySetInnerHTML={{ __html: colorModeInitScript + '\n' + paletteInitScript }}
       />
     );
   });
@@ -48,16 +42,11 @@ export default function PaperPreferences() {
       const palette = isPalette(value) ? value : defaultPalette;
       if (document.documentElement.dataset.palette !== palette) applyPalette(palette, false);
     };
-    const syncBackground = (value: string | null) => {
-      const enabled = value !== 'off';
-      if (isBackgroundEnabled() !== enabled) applyBackground(enabled, false);
-    };
 
     // Restore preferences if a root layout remount resets the document attributes.
-    const { palette, paperBackground } = document.documentElement.dataset;
+    const { palette } = document.documentElement.dataset;
     applyColorMode(readPreference(colorModeStorageKey, getColorMode()), false);
     syncPalette(readPreference(paletteStorageKey, palette ?? null));
-    syncBackground(readPreference(backgroundStorageKey, paperBackground ?? null));
 
     const system = window.matchMedia(systemDarkQuery);
     const syncSystem = () => {
@@ -67,7 +56,6 @@ export default function PaperPreferences() {
       if (event.storageArea !== window.localStorage) return;
       if (event.key === colorModeStorageKey || event.key === null) applyColorMode(event.newValue, false);
       if (event.key === paletteStorageKey || event.key === null) syncPalette(event.newValue);
-      if (event.key === backgroundStorageKey || event.key === null) syncBackground(event.newValue);
     };
 
     system.addEventListener('change', syncSystem);

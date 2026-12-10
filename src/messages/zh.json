@@ -28,11 +28,6 @@
     "zh": "中文",
     "en": "English"
   },
-  "Background": {
-    "title": "背景线条",
-    "hide": "关闭背景线条",
-    "show": "开启背景线条"
-  },
   "ColorMode": {
     "title": "外观模式",
     "choose": "切换外观模式，当前：{mode}",

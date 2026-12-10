@@ -28,11 +28,6 @@
     "zh": "中文",
     "en": "English"
   },
-  "Background": {
-    "title": "Background lines",
-    "hide": "Hide background lines",
-    "show": "Show background lines"
-  },
   "ColorMode": {
     "title": "Appearance",
     "choose": "Change appearance, current: {mode}",

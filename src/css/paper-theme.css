@@ -45,13 +45,10 @@ body {
   inset: 0;
   overflow: hidden;
   pointer-events: none;
-  background: var(--paper-base);
-  opacity: 1;
-  transition: opacity 750ms ease-in-out;
-}
-
-html[data-paper-background='off'] .paper-background {
-  opacity: 0;
+  background:
+    radial-gradient(circle 55vw at 95% 65%, color-mix(in srgb, var(--paper-dust) 14%, transparent), transparent),
+    radial-gradient(circle 70vw at 8% 12%, color-mix(in srgb, var(--paper-fog) 22%, transparent), transparent),
+    var(--paper-base);
 }
 
 [data-playback-icon] {
@@ -114,7 +111,6 @@ html[data-paper-background='off'] .paper-background {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .paper-background,
   .paper-icon-tooltip {
     transition: none;
   }
