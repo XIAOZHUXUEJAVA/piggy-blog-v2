@@ -225,6 +225,13 @@
   padding-inline: 0.4rem;
   color: var(--paper-accent-hover);
   font-size: 0.73rem;
+  line-height: 1;
+}
+.shuffleIcon {
+  display: block;
+  flex: none;
+  translate: 0 -1px;
+  transition: transform 500ms ease;
 }
 .pickResult {
   display: grid;
@@ -247,6 +254,9 @@
   to { opacity: 1; transform: translateY(0); }
 }
 @media (prefers-reduced-motion: reduce) {
+  .shuffleIcon {
+    transition: none;
+  }
   .pickResult[data-transition] {
     animation-duration: 0s;
   }

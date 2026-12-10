@@ -232,7 +232,7 @@
     "mostViewed": "浏览最多",
     "approxWords": "约 {count, number} 字",
     "random": "随机翻一篇",
-    "shuffle": "再抽"
+    "shuffle": "抽一抽"
   },
   "Post": {
     "tableOfContents": "文章目录",

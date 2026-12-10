@@ -2,7 +2,7 @@
 
 import { useState, type AnimationEvent } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
-import { Shuffle } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import Link from '@/components/ui/Link';
 import { TypingAnimation } from '@/components/ui/typing-animation';
 import styles from './WritingArchive.module.css';
@@ -17,6 +17,7 @@ export default function RandomArchivePost({ posts }: Props) {
   const [index, setIndex] = useState(0);
   const [outputReady, setOutputReady] = useState(false);
   const [transition, setTransition] = useState<'leaving' | 'entering' | null>(null);
+  const [rotation, setRotation] = useState(0);
   const post = posts[index] ?? posts[0];
   if (!post) return null;
 
@@ -32,6 +33,7 @@ export default function RandomArchivePost({ posts }: Props) {
 
   function draw() {
     if (transition) return;
+    setRotation((current) => current + 360);
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       pickAnotherPost();
@@ -65,7 +67,7 @@ export default function RandomArchivePost({ posts }: Props) {
         </h3>
         {posts.length > 1 && (
           <button type="button" onClick={draw} disabled={!outputReady} aria-disabled={transition !== null}>
-            <Shuffle size={13} aria-hidden="true" />
+            <RefreshCw className={styles.shuffleIcon} size={13} style={{ transform: `rotate(${rotation}deg)` }} aria-hidden="true" />
             {t('shuffle')}
           </button>
         )}
