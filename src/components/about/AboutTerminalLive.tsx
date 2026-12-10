@@ -1,6 +1,6 @@
 'use client';
 
-import { useContext, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Clock3 } from 'lucide-react';
 import { lifeClock } from '@/utils/lifeClock';
@@ -15,33 +15,45 @@ const clockFormat = new Intl.DateTimeFormat('en-GB', {
   hourCycle: 'h23',
 });
 
+const FastfetchReplayContext = createContext({ replayKey: 0, replay: () => {} });
+
+export function AsciiCover() {
+  const { replayKey } = useContext(FastfetchReplayContext);
+
+  return <span className={styles.asciiCover} key={replayKey} />;
+}
+
 export function FastfetchTerminal({ children }: { children: ReactNode }) {
   const [outputReady, setOutputReady] = useState(false);
+  const [replayKey, setReplayKey] = useState(0);
 
   return (
-    <div className={styles.terminal}>
-      <p className={styles.prompt} aria-hidden="true">
-        <span className={styles.user}>piggy</span>
-        <span className={styles.at}>@</span>
-        <span className={styles.host}>blog</span>
-        <span className={styles.path}>~/about</span>
-        <span className={styles.dollar}>$</span>
-        <span className={styles.command}>
-          <TypingAnimation duration={90} delay={250} onComplete={() => setOutputReady(true)}>
-            fastfetch
-          </TypingAnimation>
-        </span>
-      </p>
-      <div className={styles.fetchOutput} data-ready={outputReady} aria-hidden={!outputReady}>
-        {children}
+    <FastfetchReplayContext.Provider value={{ replayKey, replay: () => setReplayKey((key) => key + 1) }}>
+      <div className={styles.terminal}>
+        <p className={styles.prompt} aria-hidden="true">
+          <span className={styles.user}>piggy</span>
+          <span className={styles.at}>@</span>
+          <span className={styles.host}>blog</span>
+          <span className={styles.path}>~/about</span>
+          <span className={styles.dollar}>$</span>
+          <span className={styles.command}>
+            <TypingAnimation duration={90} delay={250} onComplete={() => setOutputReady(true)}>
+              fastfetch
+            </TypingAnimation>
+          </span>
+        </p>
+        <div className={styles.fetchOutput} data-ready={outputReady} aria-hidden={!outputReady}>
+          {children}
+        </div>
       </div>
-    </div>
+    </FastfetchReplayContext.Provider>
   );
 }
 
 export function TerminalCommand() {
   const t = useTranslations('AboutProfile');
   const explore = useContext(AboutExploreContext);
+  const { replay: replayAscii } = useContext(FastfetchReplayContext);
   const hintId = useId();
   const [command, setCommand] = useState('');
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -69,11 +81,7 @@ export function TerminalCommand() {
     } else if (value === 'echo') {
       setFeedback('');
       setCommand('');
-      const cover = document.querySelector(`.${styles.asciiCover}`);
-      if (cover && cover.parentNode) {
-        const clone = cover.cloneNode(true);
-        cover.parentNode.replaceChild(clone, cover);
-      }
+      replayAscii();
     } else {
       setFeedback(t('terminalUnknown', { command: value }));
     }

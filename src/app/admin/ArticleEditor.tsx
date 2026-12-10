@@ -1,22 +1,20 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Description, Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
-import { ArrowUpRight, Check, CircleAlert, Clock3, Eye, FilePlus, NotebookPen, Pencil, Send, Trash2, Upload } from 'lucide-react';
+import { FilePlus, Upload } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   articleSizeLimit, type ArticleChange, type ArticleDeletion, type ArticleDeploymentStatus, type ArticleDraft,
   type ArticleSave, type RepositoryArticle,
 } from '@/data/admin-article';
-import { getPathname } from '@/i18n/navigation';
 import type { SiteLocale } from '@/i18n/routing';
-import ArticlePreview from './ArticlePreview';
+import ArticleEditorFields from './ArticleEditorFields';
+import ArticleEditorConfirmation, { type Confirmation } from './ArticleEditorConfirmation';
+import ArticlePublicationStatus from './ArticlePublicationStatus';
 import { articleDraftStorage, hasDraftChanges, type StoredArticleDraft } from './article-draft-storage';
 import RepositoryFileTree from './RepositoryFileTree';
 import { watchArticleDeployment, type ArticleDeploymentOutcome } from './watch-article-deployment';
 import styles from './Admin.module.css';
-
-const deploysUrl = 'https://app.netlify.com/projects/xiaozhulzq/deploys';
 
 function emptyDraft(): ArticleDraft {
   const parts = new Intl.DateTimeFormat('en', {
@@ -39,12 +37,6 @@ async function adminRequest<T>(locale: string, query = '', payload?: object, sig
   if (!response.ok) throw new AdminRequestError(data.error);
   return data;
 }
-
-type Confirmation = {
-  label: string;
-  run: () => void;
-  deleteTitle?: string;
-};
 
 export default function ArticleEditor() {
   const locale = useLocale() as SiteLocale;
@@ -225,7 +217,6 @@ export default function ArticleEditor() {
       ? isDeployed ? 'draftDeployed' : 'draftDeploying'
       : isDeployed ? 'published' : 'publishing';
   const statusMessage = outcome === 'superseded' ? 'deploySuperseded' : outcome === 'timedOut' ? 'deployTimedOut' : changeMessage;
-  const StatusIcon = isDeployed ? Check : outcome ? CircleAlert : Clock3;
 
   return (
     <div className={styles.workspace}>
@@ -270,126 +261,37 @@ export default function ArticleEditor() {
             </span>
           </p>
         )}
-        <form onSubmit={save}>
-          <fieldset disabled={busy || !draftReady} className={styles.fields}>
-            <div className={styles.metadata}>
-              <label className={styles.field}>
-                {t('title')}
-                <input className={styles.control} required value={draft.title} maxLength={200}
-                  onChange={(event) => update('title', event.target.value)} />
-              </label>
-              <label className={styles.field}>
-                {t('date')}
-                <input className={styles.control} required value={draft.date} placeholder="YYYY-MM-DD"
-                  onChange={(event) => update('date', event.target.value)} />
-              </label>
-              <label className={styles.field}>
-                {t('slug')}
-                <input className={styles.control} required readOnly={draft.sha !== null} value={draft.slug}
-                  maxLength={200} placeholder="my-first-post"
-                  onChange={(event) => update('slug', event.target.value)} />
-              </label>
-              <label className={styles.field}>
-                {t('tags')}
-                <input className={styles.control} value={draft.tags} maxLength={1000}
-                  onChange={(event) => update('tags', event.target.value)} />
-              </label>
-            </div>
-            <label className={styles.field}>
-              {t('summary')}
-              <textarea className={styles.control} rows={2} value={draft.summary} maxLength={2000}
-                onChange={(event) => update('summary', event.target.value)} />
-            </label>
-            <div className={styles.writing}>
-              <div className={styles.writingHeader}>
-                <label htmlFor="article-body">{t('body')}</label>
-                <div className={styles.modeSwitch} role="group" aria-label={t('view')}>
-                  <button type="button" aria-pressed={!preview} onClick={() => setPreview(false)}>
-                    <Pencil size={14} aria-hidden="true" />
-                    {t('edit')}
-                  </button>
-                  <button type="button" aria-pressed={preview} onClick={() => setPreview(true)}>
-                    <Eye size={16} aria-hidden="true" />
-                    {t('preview')}
-                  </button>
-                </div>
-              </div>
-              <textarea id="article-body" className={`${styles.control} ${styles.body}`} hidden={preview}
-                value={draft.body} onChange={(event) => update('body', event.target.value)} />
-              {preview && <ArticlePreview source={draft.body} />}
-            </div>
-            {error && <p role="alert" className={styles.notice}>{error}</p>}
-            <div className={styles.publishRow}>
-              {draft.sha && (
-                <button type="button" disabled={!canCommit} className={`paper-button ${styles.deleteButton}`} onClick={confirmDelete}>
-                  <Trash2 size={16} aria-hidden="true" />
-                  {t('delete')}
-                </button>
-              )}
-              <div className={styles.saveActions}>
-                <button type="submit" value={isDraft ? 'draft' : 'publish'} disabled={!canCommit}
-                  className={`paper-button ${styles.primary}`}>
-                  {isDraft ? <NotebookPen size={16} aria-hidden="true" /> : <Send size={16} aria-hidden="true" />}
-                  {t(busy ? 'busy' : isDraft ? 'saveDraft' : 'publish')}
-                </button>
-                <button type="submit" value={isDraft ? 'publish' : 'draft'} disabled={!canCommit} className="paper-button">
-                  {t(isDraft ? 'publishDraft' : draft.sha ? 'markDraft' : 'saveAsDraft')}
-                </button>
-              </div>
-            </div>
-          </fieldset>
-        </form>
+        <ArticleEditorFields
+          draft={draft}
+          update={update}
+          preview={preview}
+          setPreview={setPreview}
+          error={error}
+          draftReady={draftReady}
+          canCommit={canCommit}
+          isDraft={isDraft}
+          busy={busy}
+          onDelete={confirmDelete}
+          onSubmit={save}
+        />
         {change && (
-          <div className={styles.publication}>
-            <p role="status">
-              <StatusIcon size={17} aria-hidden="true" />
-              {t(statusMessage)}
-            </p>
-            <div className={styles.publicationLinks}>
-              {isDeployed && change.kind === 'published' && (
-                <a href={getPathname({ href: change.articleUrl, locale })}>
-                  {t('viewArticle')} <ArrowUpRight size={14} aria-hidden="true" />
-                </a>
-              )}
-              {change.commit && (
-                <a href={change.commit}>{t('viewCommit')} <ArrowUpRight size={14} aria-hidden="true" /></a>
-              )}
-              <a href={deploysUrl}>{t('viewDeploys')} <ArrowUpRight size={14} aria-hidden="true" /></a>
-            </div>
-          </div>
+          <ArticlePublicationStatus
+            change={change}
+            statusMessage={statusMessage}
+            isDeployed={isDeployed}
+            hasOutcome={outcome !== null}
+            locale={locale}
+          />
         )}
       </section>
-      {confirmation && (
-        <Dialog open onClose={() => setConfirmation(null)} className={styles.draftDialog} role="alertdialog">
-          <DialogBackdrop className={styles.draftBackdrop} />
-          <div className={styles.draftDialogPosition}>
-            <DialogPanel className={`paper-reading post-article ${styles.draftPanel}`}>
-              <div className={styles.draftHeading}>
-                <span className={styles.draftIcon}>
-                  {confirmation.deleteTitle ? <Trash2 size={20} aria-hidden="true" /> : <NotebookPen size={20} aria-hidden="true" />}
-                </span>
-                <DialogTitle className={styles.draftTitle}>{t(confirmation.deleteTitle ? 'deleteTitle' : 'replaceTitle')}</DialogTitle>
-              </div>
-              <Description className={styles.description}>
-                {confirmation.deleteTitle
-                  ? t('deleteDescription', { title: confirmation.deleteTitle })
-                  : t('replaceDescription')}
-              </Description>
-              <div className={styles.draftActions}>
-                <button type="button" className="paper-button" data-autofocus onClick={() => setConfirmation(null)}>
-                  {t(confirmation.deleteTitle ? 'cancel' : 'keepDraft')}
-                </button>
-                <button type="button" className={`paper-button ${confirmation.deleteTitle ? styles.danger : styles.primary}`} onClick={() => {
-                  setConfirmation(null);
-                  confirmation.run();
-                }}>
-                  {confirmation.label}
-                </button>
-              </div>
-            </DialogPanel>
-          </div>
-        </Dialog>
-      )}
+      <ArticleEditorConfirmation
+        confirmation={confirmation}
+        onClose={() => setConfirmation(null)}
+        onConfirm={(run) => {
+          setConfirmation(null);
+          run();
+        }}
+      />
     </div>
   );
 }

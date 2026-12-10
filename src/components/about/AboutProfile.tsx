@@ -5,7 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import GitHubIcon from '@/components/ui/GitHubIcon';
 import type { AuthorSummary } from '@/data/published-content';
 import { Link } from '@/i18n/navigation';
-import { FastfetchTerminal, LocalTime, TerminalCommand } from './AboutTerminalLive';
+import { AsciiCover, FastfetchTerminal, LocalTime, TerminalCommand } from './AboutTerminalLive';
 import styles from './AboutPage.module.css';
 import AboutMotion from './AboutMotion';
 import AboutShowcase from './AboutShowcase';
@@ -143,7 +143,7 @@ export default async function AboutProfile({ author, postCount }: AboutProfilePr
 
                 <div className={styles.asciiWrap} aria-hidden="true">
                   <pre className={styles.asciiArt}>{ASCII_PIG}</pre>
-                  <span className={styles.asciiCover} />
+                  <AsciiCover />
                 </div>
               </div>
 
