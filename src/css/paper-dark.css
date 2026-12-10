@@ -1,0 +1,81 @@
+@media screen {
+  :root[data-color-scheme='dark'] {
+    color-scheme: dark;
+    background-color: var(--paper-base);
+    --paper-surface: rgb(var(--paper-solid-rgb) / 92%);
+    --paper-line: rgb(237 232 243 / 13%);
+    --paper-line-hover: rgb(237 232 243 / 24%);
+    --paper-shadow: 0 1px 2px rgb(0 0 0 / 24%), 0 4px 16px rgb(0 0 0 / 16%);
+    --paper-sheet: #212226;
+    --paper-sheet-back: #151619;
+    --paper-card: var(--paper-solid);
+    --paper-nav-texture: none;
+    --paper-article-texture: none;
+    --paper-fiber: #34353b;
+    --paper-success: #9fcb91;
+    --paper-teal: #87c1ba;
+    --paper-danger: #f0a49a;
+    --paper-danger-hover: #ffc0b6;
+    --paper-danger-inset: #372522;
+
+    --color-gray-50: var(--paper-solid);
+    --color-gray-100: #212226;
+    --color-gray-200: #33343a;
+    --color-gray-300: #4d4d55;
+    --color-gray-400: #a09da7;
+    --color-gray-500: var(--paper-muted);
+    --color-gray-600: #c4c1c9;
+    --color-gray-700: #d5d1d8;
+    --color-gray-800: #e1dde3;
+    --color-gray-900: var(--paper-ink);
+    --color-gray-950: #f5f1ee;
+  }
+
+  :root[data-color-scheme='dark'][data-palette] {
+    --accent: var(--paper-accent);
+    --accent-dark: color-mix(in srgb, var(--paper-accent) 72%, var(--paper-ink));
+    --paper-accent-soft: color-mix(in srgb, var(--paper-accent) 13%, var(--paper-solid));
+    --paper-fog: #292930;
+    --paper-dust: #252229;
+    --paper-rule: rgb(237 232 243 / 5%);
+  }
+
+  [data-color-scheme='dark'] .paper-header {
+    --paper-header-shadow: rgb(0 0 0 / 40%);
+  }
+
+  [data-color-scheme='dark'] .paper-reading .prose {
+    --tw-prose-counters: var(--paper-muted);
+    --tw-prose-bullets: var(--paper-muted);
+    --tw-prose-quotes: var(--paper-ink);
+    --tw-prose-captions: var(--paper-muted);
+    --tw-prose-kbd: var(--paper-ink);
+    --tw-prose-kbd-shadows: var(--paper-ink-rgb);
+  }
+
+  [data-color-scheme='dark'] .paper-reading .prose :where(a) {
+    text-decoration-color: currentColor;
+  }
+
+  [data-color-scheme='dark'] .prose blockquote {
+    background-color: var(--paper-inset);
+  }
+
+  [data-color-scheme='dark'] [data-rmiz-modal-overlay='visible'] {
+    background-color: var(--paper-base);
+  }
+
+  [data-color-scheme] .markdown-alert {
+    --color-border-default: light-dark(#d0d7de, #424148);
+    --color-accent-fg: light-dark(#0969da, #8ac6f2);
+    --color-accent-emphasis: light-dark(#0969da, #58a6ff);
+    --color-danger-fg: light-dark(#d1242f, #ff9e9e);
+    --color-danger-emphasis: light-dark(#cf222e, #f85149);
+    --color-attention-fg: light-dark(#9a6700, #f0bb79);
+    --color-attention-emphasis: light-dark(#9a6700, #d29922);
+    --color-done-fg: light-dark(#8250df, #cdb1fa);
+    --color-done-emphasis: light-dark(#8250df, #a371f7);
+    --color-success-fg: light-dark(#1a7f37, #a1cea2);
+    --color-success-emphasis: light-dark(#1f883d, #3fb950);
+  }
+}

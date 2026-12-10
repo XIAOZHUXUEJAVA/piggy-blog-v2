@@ -4,6 +4,7 @@ import Giscus from '@giscus/react';
 import { MessageSquare } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
+import { colorModeChangeEvent } from '@/utils/colorMode';
 import { defaultPalette, isPalette, paletteChangeEvent } from '@/utils/palettes';
 
 const repo = 'XIAOZHUXUEJAVA/piggy-blog-v2';
@@ -22,9 +23,10 @@ export default function ArticleComments({ slug }: { slug: string }) {
     if (!element) return;
 
     function updateTheme() {
-      const preference = document.documentElement.dataset.palette;
-      const palette = isPalette(preference) ? preference : defaultPalette;
-      const url = new URL(`/giscus/${palette}/theme.css`, window.location.origin);
+      const { palette, colorScheme } = document.documentElement.dataset;
+      const themePalette = isPalette(palette) ? palette : defaultPalette;
+      const suffix = colorScheme === 'dark' ? '-dark' : '';
+      const url = new URL(`/giscus/${themePalette}${suffix}/theme.css`, window.location.origin);
       setTheme(url.href);
     }
 
@@ -33,12 +35,14 @@ export default function ArticleComments({ slug }: { slug: string }) {
       observer.disconnect();
       updateTheme();
       window.addEventListener(paletteChangeEvent, updateTheme);
+      window.addEventListener(colorModeChangeEvent, updateTheme);
     }, { rootMargin: '240px' });
     observer.observe(element);
 
     return () => {
       observer.disconnect();
       window.removeEventListener(paletteChangeEvent, updateTheme);
+      window.removeEventListener(colorModeChangeEvent, updateTheme);
     };
   }, []);
 

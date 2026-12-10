@@ -16,7 +16,8 @@ import Logo from './PiggyLogo';
 
 import MobileNav from './MobileNav';
 import LanguageSwitcher from './LanguageSwitcher';
-import ThemeSwitcher from './ThemeSwitcher';
+import PaletteSwitcher from './PaletteSwitcher';
+import ColorModeSwitcher from './ColorModeSwitcher';
 import BackgroundToggle from './BackgroundToggle';
 import { isActivePath } from '@/utils/isActivePath';
 
@@ -114,7 +115,8 @@ const Header = memo(() => {
             className="hidden h-4 w-px shrink-0 bg-paper-line md:block"
           />
           <div className="flex items-center gap-1 sm:gap-2">
-            <ThemeSwitcher />
+            <PaletteSwitcher />
+            <ColorModeSwitcher />
             <BackgroundToggle />
             <LanguageSwitcher />
             <MobileNav />

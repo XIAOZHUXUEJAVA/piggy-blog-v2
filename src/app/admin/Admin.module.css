@@ -90,22 +90,22 @@
 
 .deleteButton,
 .deleteButton:hover {
-  color: #81443a;
+  color: var(--paper-danger, #81443a);
 }
 
 .deleteButton:hover:not(:disabled) {
-  background: #fbf1ee;
+  background: var(--paper-danger-inset, #fbf1ee);
 }
 
 .danger {
-  border-color: #81443a;
-  background: #81443a;
+  border-color: var(--paper-danger, #81443a);
+  background: var(--paper-danger, #81443a);
   color: var(--paper-solid);
 }
 
 .danger:hover {
-  border-color: #663229;
-  background: #663229;
+  border-color: var(--paper-danger-hover, #663229);
+  background: var(--paper-danger-hover, #663229);
   color: var(--paper-solid);
 }
 
@@ -516,11 +516,11 @@ textarea.control {
 }
 
 .notice {
-  border-inline-start: 2px solid #a36051;
+  border-inline-start: 2px solid var(--paper-danger, #a36051);
   border-radius: 0.25rem;
   padding: 0.75rem 1rem;
-  background: #fbf1ee;
-  color: #81443a;
+  background: var(--paper-danger-inset, #fbf1ee);
+  color: var(--paper-danger, #81443a);
   font-size: 0.875rem;
   line-height: 1.7;
   overflow-wrap: anywhere;
@@ -584,8 +584,14 @@ textarea.control {
   }
 }
 
-@media (max-width: 479px) {
+@media (max-width: 575px) {
   .brand span {
+    display: none;
+  }
+}
+
+@media (max-width: 431px) {
+  .backLink span {
     display: none;
   }
 }

@@ -33,6 +33,13 @@
     "hide": "关闭背景线条",
     "show": "开启背景线条"
   },
+  "ColorMode": {
+    "title": "外观模式",
+    "choose": "切换外观模式，当前：{mode}",
+    "light": "浅色",
+    "dark": "深色",
+    "system": "跟随系统"
+  },
   "Theme": {
     "title": "主题配色",
     "choose": "切换主题配色，当前：{palette}",
@@ -43,7 +50,8 @@
     "purple-soft": "鸢尾紫",
     "blue-soft": "灰霭蓝",
     "orange-soft": "赭石棕",
-    "brown-soft": "烟熏棕"
+    "brown-soft": "烟熏棕",
+    "gray-warm": "暖雾灰"
   },
   "Admin": {
     "title": "文章管理",

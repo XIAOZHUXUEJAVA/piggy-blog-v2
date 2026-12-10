@@ -148,32 +148,29 @@
 
 .token.comment,
 .token.prolog,
-.token.cdata {
-  color: #64748b;
-}
-
+.token.cdata,
 .token.punctuation {
-  color: #64748b;
+  color: var(--code-muted, #64748b);
 }
 
 .token.property,
 .token.tag,
 .token.keyword,
 .token.operator {
-  color: #0369a1;
+  color: var(--code-keyword, #0369a1);
 }
 
 .token.boolean,
 .token.number,
 .token.constant {
-  color: #b45309;
+  color: var(--code-number, #b45309);
 }
 
 .token.function,
 .token.builtin,
 .token.class-name,
 .token.atrule {
-  color: #6d28d9;
+  color: var(--code-function, #6d28d9);
 }
 
 .token.string,
@@ -181,18 +178,32 @@
 .token.attr-value,
 .token.selector,
 .token.inserted {
-  color: #047857;
+  color: var(--code-string, #047857);
 }
 
 .token.deleted {
-  color: #b91c1c;
+  color: var(--code-deleted, #b91c1c);
 }
 
 .token.attr-name,
 .token.regex,
 .token.url,
 .token.symbol {
-  color: #0e7490;
+  color: var(--code-attribute, #0e7490);
+}
+
+@media screen {
+  [data-color-scheme='dark'] .prose {
+    --code-text: #e1e2e7;
+    --code-muted: #abadbb;
+    --code-keyword: #8ac6f2;
+    --code-number: #f0bb79;
+    --code-function: #cdb1fa;
+    --code-string: #a1cea2;
+    --code-deleted: #ff9e9e;
+    --code-attribute: #92d2d9;
+    --code-highlight: color-mix(in srgb, var(--paper-accent) 8%, var(--code-bg));
+  }
 }
 
 .token.important,

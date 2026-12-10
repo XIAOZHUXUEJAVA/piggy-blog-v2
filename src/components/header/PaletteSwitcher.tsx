@@ -3,43 +3,15 @@
 import { Listbox, ListboxButton, ListboxOption, ListboxOptions } from '@headlessui/react';
 import { Check, Palette as PaletteIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
-import {
-  applyPalette,
-  defaultPalette,
-  isPalette,
-  paletteChangeEvent,
-  palettes,
-  paletteStorageKey,
-  type Palette,
-} from '@/utils/palettes';
+import { useSyncExternalStore } from 'react';
+import { applyPalette, defaultPalette, getPalette, palettes, subscribeToPalette } from '@/utils/palettes';
 
-export default function ThemeSwitcher() {
+export default function PaletteSwitcher() {
   const t = useTranslations('Theme');
-  const [selected, setSelected] = useState<Palette>(defaultPalette);
-
-  useEffect(() => {
-    const sync = () => {
-      const palette = document.documentElement.dataset.palette;
-      setSelected(isPalette(palette) ? palette : defaultPalette);
-    };
-    const syncStorage = (event: StorageEvent) => {
-      if (event.key === paletteStorageKey || event.key === null) {
-        applyPalette(isPalette(event.newValue) ? event.newValue : defaultPalette, false);
-      }
-    };
-
-    sync();
-    window.addEventListener(paletteChangeEvent, sync);
-    window.addEventListener('storage', syncStorage);
-    return () => {
-      window.removeEventListener(paletteChangeEvent, sync);
-      window.removeEventListener('storage', syncStorage);
-    };
-  }, []);
+  const selected = useSyncExternalStore(subscribeToPalette, getPalette, () => defaultPalette);
 
   return (
-    <Listbox as="div" className="relative" value={selected} onChange={(palette) => applyPalette(palette)}>
+    <Listbox as="div" className="relative" value={selected} onChange={applyPalette}>
       <ListboxButton
         className="relative flex h-9 w-9 items-center justify-center rounded-md bg-paper-inset text-paper-accent-hover transition-colors hover:ring-1 hover:ring-paper-accent"
         aria-label={t('choose', { palette: t(selected) })}

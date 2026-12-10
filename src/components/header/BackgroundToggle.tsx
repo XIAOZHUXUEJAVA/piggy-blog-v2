@@ -1,35 +1,13 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
-import {
-  applyBackground,
-  backgroundChangeEvent,
-  backgroundStorageKey,
-  isBackgroundEnabled,
-} from '@/utils/paperBackground';
+import { useSyncExternalStore } from 'react';
+import { applyBackground, isBackgroundEnabled, subscribeToBackground } from '@/utils/paperBackground';
 import styles from './BackgroundToggle.module.css';
 
 export default function BackgroundToggle() {
   const t = useTranslations('Background');
-  const [enabled, setEnabled] = useState(true);
-
-  useEffect(() => {
-    const sync = () => setEnabled(isBackgroundEnabled());
-    const syncStorage = (event: StorageEvent) => {
-      if (event.key === backgroundStorageKey || event.key === null) {
-        applyBackground(event.newValue !== 'off', false);
-      }
-    };
-
-    sync();
-    window.addEventListener(backgroundChangeEvent, sync);
-    window.addEventListener('storage', syncStorage);
-    return () => {
-      window.removeEventListener(backgroundChangeEvent, sync);
-      window.removeEventListener('storage', syncStorage);
-    };
-  }, []);
+  const enabled = useSyncExternalStore(subscribeToBackground, isBackgroundEnabled, () => true);
 
   return (
     <button

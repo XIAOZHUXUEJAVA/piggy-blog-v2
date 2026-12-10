@@ -7,7 +7,7 @@
   --terminal-text: var(--paper-ink);
   --terminal-muted: var(--paper-muted);
   --terminal-accent: var(--paper-accent);
-  --terminal-green: #507644;
+  --terminal-green: var(--paper-success, #507644);
   --terminal-border: var(--paper-line);
   --terminal-hover: var(--paper-inset);
   --panel: var(--paper-solid);
@@ -538,7 +538,7 @@
 }
 .showcaseCard {
   --terminal-muted: color-mix(in srgb, var(--paper-ink) 78%, var(--paper-muted));
-  --card-paper: #fcfaf5;
+  --card-paper: var(--paper-card, #fcfaf5);
   position: relative;
   isolation: isolate;
   display: flex;
@@ -559,7 +559,7 @@
 .cardPaper::before {
   position: absolute;
   inset: 0;
-  background: var(--card-paper) url('/static/images/nav-paper-texture.svg');
+  background: var(--card-paper) var(--paper-nav-texture);
   mask-image: url('/static/images/nav-paper-edge-top.svg'), url('/static/images/nav-paper-edge-bottom.svg'),
     url('/static/images/paper-edge-left.svg'), url('/static/images/paper-edge-right.svg'), linear-gradient(#fff, #fff);
   mask-size:

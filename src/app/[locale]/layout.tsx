@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from 'next';
+import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
@@ -29,8 +29,6 @@ export const metadata: Metadata = {
   manifest: '/static/favicons/site.webmanifest',
   alternates: { types: { 'application/rss+xml': '/feed.xml' } },
 };
-
-export const viewport: Viewport = { themeColor: '#fdfdf9' };
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));

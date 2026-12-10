@@ -5,8 +5,8 @@
   --muted: var(--paper-muted);
   --border: var(--paper-line);
   --accent: var(--paper-accent);
-  --green: #507644;
-  --teal: #497c76;
+  --green: var(--paper-success, #507644);
+  --teal: var(--paper-teal, #497c76);
   display: grid;
   gap: 2.5rem;
   width: 100%;

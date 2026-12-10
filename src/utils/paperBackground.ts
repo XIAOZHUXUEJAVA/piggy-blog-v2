@@ -5,6 +5,11 @@ export function isBackgroundEnabled() {
   return document.documentElement.dataset.paperBackground !== 'off';
 }
 
+export function subscribeToBackground(sync: () => void) {
+  window.addEventListener(backgroundChangeEvent, sync);
+  return () => window.removeEventListener(backgroundChangeEvent, sync);
+}
+
 export function applyBackground(enabled: boolean, persist = true) {
   const value = enabled ? 'on' : 'off';
   document.documentElement.dataset.paperBackground = value;

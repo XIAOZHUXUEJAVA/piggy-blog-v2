@@ -33,6 +33,13 @@
     "hide": "Hide background lines",
     "show": "Show background lines"
   },
+  "ColorMode": {
+    "title": "Appearance",
+    "choose": "Change appearance, current: {mode}",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
   "Theme": {
     "title": "Theme palette",
     "choose": "Change theme palette, current: {palette}",
@@ -43,7 +50,8 @@
     "purple-soft": "Iris",
     "blue-soft": "Haze Blue",
     "orange-soft": "Ochre",
-    "brown-soft": "Smoked Taupe"
+    "brown-soft": "Smoked Taupe",
+    "gray-warm": "Warm Mist Gray"
   },
   "Admin": {
     "title": "Article management",

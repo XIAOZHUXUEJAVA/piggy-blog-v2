@@ -9,9 +9,10 @@ import 'katex/dist/katex.css';
 import 'react-medium-image-zoom/dist/styles.css';
 import 'remark-github-blockquote-alert/alert.css';
 import BackgroundToggle from '@/components/header/BackgroundToggle';
+import ColorModeSwitcher from '@/components/header/ColorModeSwitcher';
 import LanguageSwitcher from '@/components/header/LanguageSwitcher';
 import PiggyLogo from '@/components/header/PiggyLogo';
-import ThemeSwitcher from '@/components/header/ThemeSwitcher';
+import PaletteSwitcher from '@/components/header/PaletteSwitcher';
 import { getPathname } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import PaperDocument from '../../PaperDocument';
@@ -37,13 +38,13 @@ export default async function AdminLayout({ children, params }: LayoutProps<'/ad
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const [t, { AboutStudio, Admin, Background, Languages, Navigation, Post, Theme }] = await Promise.all([
+  const [t, { AboutStudio, Admin, Background, ColorMode, Languages, Navigation, Post, Theme }] = await Promise.all([
     getTranslations({ locale, namespace: 'Admin' }),
     getMessages({ locale }),
   ]);
   return (
     <PaperDocument lang={locale === 'zh' ? 'zh-CN' : 'en'}>
-      <NextIntlClientProvider locale={locale} timeZone="Asia/Shanghai" messages={{ AboutStudio, Admin, Background, Languages, Navigation, Post, Theme }}>
+      <NextIntlClientProvider locale={locale} timeZone="Asia/Shanghai" messages={{ AboutStudio, Admin, Background, ColorMode, Languages, Navigation, Post, Theme }}>
         <header className="paper-header sticky top-0 z-40">
           <div className={`paper-header-shell site-container ${styles.siteHeader}`}>
             <div className={styles.brand}>
@@ -51,11 +52,12 @@ export default async function AdminLayout({ children, params }: LayoutProps<'/ad
               <span className="paper-header-brand">PiggyBlog</span>
             </div>
             <div className={styles.headerActions}>
-              <NextLink href={getPathname({ href: '/', locale })} className={`paper-nav-link ${styles.backLink}`}>
+              <NextLink href={getPathname({ href: '/', locale })} className={`paper-nav-link ${styles.backLink}`} aria-label={t('back')}>
                 <ArrowLeft size={16} aria-hidden="true" />
-                {t('back')}
+                <span>{t('back')}</span>
               </NextLink>
-              <ThemeSwitcher />
+              <PaletteSwitcher />
+              <ColorModeSwitcher />
               <BackgroundToggle />
               <LanguageSwitcher canonicalPath="/admin" />
             </div>

@@ -5,7 +5,6 @@
 :root[data-palette='green-soft'] {
   --accent: #6b7d70;
   --accent-dark: #3f5348;
-  --paper-accent: #667d6d;
   --paper-accent-soft: #edf3ed;
   --paper-fog: #dfe8e8;
   --paper-dust: #e9e2eb;
@@ -16,7 +15,6 @@
 :root[data-palette='green-vivid'] {
   --accent: #4e8a61;
   --accent-dark: #2f6844;
-  --paper-accent: #4f855f;
   --paper-accent-soft: #eaf4ec;
   --paper-fog: #dceade;
   --paper-dust: #e8eadb;
@@ -27,7 +25,6 @@
 :root[data-palette='rose-soft'] {
   --accent: #9b6b70;
   --accent-dark: #74494f;
-  --paper-accent: #95696d;
   --paper-accent-soft: #f5eded;
   --paper-fog: #eadfe0;
   --paper-dust: #ebe5dc;
@@ -38,7 +35,6 @@
 :root[data-palette='pink-soft'] {
   --accent: #a66d8a;
   --accent-dark: #7d4a66;
-  --paper-accent: #9c6a83;
   --paper-accent-soft: #f6edf2;
   --paper-fog: #eadfea;
   --paper-dust: #e7e4dc;
@@ -47,9 +43,8 @@
 }
 
 :root[data-palette='purple-soft'] {
-  --accent: #7b6fa8;
+  --accent: var(--paper-palette-accent);
   --accent-dark: #5a4d85;
-  --paper-accent: #7b6fa8;
   --paper-accent-soft: #f0edf7;
   --paper-fog: #e6e1f1;
   --paper-dust: #efe3eb;
@@ -58,9 +53,8 @@
 }
 
 :root[data-palette='blue-soft'] {
-  --accent: #637da3;
+  --accent: var(--paper-palette-accent);
   --accent-dark: #405b80;
-  --paper-accent: #637da3;
   --paper-accent-soft: #edf2f8;
   --paper-fog: #dde7f0;
   --paper-dust: #e5e5dc;
@@ -71,7 +65,6 @@
 :root[data-palette='orange-soft'] {
   --accent: #9a7650;
   --accent-dark: #73532f;
-  --paper-accent: #987451;
   --paper-accent-soft: #f5f0e8;
   --paper-fog: #eee3d4;
   --paper-dust: #e5e7dc;
@@ -82,10 +75,19 @@
 :root[data-palette='brown-soft'] {
   --accent: #836f5d;
   --accent-dark: #604f40;
-  --paper-accent: #81705f;
   --paper-accent-soft: #f1eee9;
   --paper-fog: #e8e2d9;
   --paper-dust: #e2e6dc;
   --paper-rule: rgba(93, 75, 56, 0.024);
   --paper-texture-ink: rgba(93, 75, 56, 0.012);
+}
+
+:root[data-palette='gray-warm'] {
+  --accent: var(--paper-palette-accent);
+  --accent-dark: #3b454a;
+  --paper-accent-soft: #eae9e6;
+  --paper-fog: #e1e3e3;
+  --paper-dust: #e8e3db;
+  --paper-rule: rgba(68, 65, 61, 0.026);
+  --paper-texture-ink: rgba(68, 65, 61, 0.012);
 }

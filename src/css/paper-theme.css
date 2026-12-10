@@ -1,20 +1,18 @@
 :root {
   color-scheme: light;
-  --paper-base-rgb: 253 253 249;
   --paper-base: rgb(var(--paper-base-rgb));
-  /* Shared light surfaces and ink; color families live in paper-palettes.css. */
-  --paper-solid: #fffffc;
-  --paper-surface: rgb(255 255 252 / 88%);
-  --paper-reading: #fffffc;
+  --paper-surface: rgb(var(--paper-solid-rgb) / 88%);
+  --paper-reading: var(--paper-solid);
   --paper-inset: var(--paper-accent-soft);
-  --paper-ink: #272d28;
-  --paper-muted: #667066;
+  --paper-accent: var(--paper-palette-accent);
   --paper-accent-hover: var(--accent-dark);
   --paper-line: rgb(31 35 40 / 7.5%);
   --paper-line-hover: rgb(31 35 40 / 12%);
   --paper-shadow: 0 1px 2px rgb(31 35 40 / 3%), 0 4px 12px rgb(31 35 40 / 2%);
   --paper-sheet: #f7f8f3;
   --paper-sheet-back: #f3f5ef;
+  --paper-nav-texture: url('/static/images/nav-paper-texture.svg');
+  --paper-article-texture: url('/static/images/article-paper-texture.svg');
   --font-site: var(--font-zh), var(--font-maple-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
@@ -34,6 +32,11 @@ body {
   background: var(--paper-base);
   color: var(--paper-ink);
   scrollbar-color: auto;
+}
+
+::view-transition-group(root) {
+  animation-duration: 200ms;
+  animation-timing-function: ease-out;
 }
 
 .paper-background {
@@ -143,7 +146,7 @@ html[data-paper-background='off'] .paper-background {
   z-index: -1;
   inset: 0;
   background-color: var(--paper-base);
-  background-image: url('/static/images/nav-paper-texture.svg');
+  background-image: var(--paper-nav-texture);
   pointer-events: none;
   content: '';
   transition: opacity 320ms ease;
@@ -163,7 +166,7 @@ html[data-paper-background='off'] .paper-background {
 .paper-header-sheet::before {
   position: absolute;
   inset: 0;
-  background: var(--paper-header-sheet) url('/static/images/nav-paper-texture.svg');
+  background: var(--paper-header-sheet) var(--paper-nav-texture);
   mask-image: url('/static/images/nav-paper-edge-top.svg'), linear-gradient(#fff, #fff),
     url('/static/images/nav-paper-edge-bottom.svg');
   mask-size:
@@ -397,7 +400,7 @@ html[data-paper-background='off'] .paper-background {
   z-index: -1;
   inset: 0;
   background-color: var(--paper-reading);
-  background-image: url('/static/images/article-paper-texture.svg'),
+  background-image: var(--paper-article-texture),
     linear-gradient(90deg, var(--paper-rule), transparent 8%, transparent 92%, var(--paper-rule));
   mask-image: linear-gradient(#fff, #fff), url('/static/images/nav-paper-edge-top.svg'),
     url('/static/images/nav-paper-edge-bottom.svg'), url('/static/images/paper-edge-left.svg'),
@@ -421,7 +424,7 @@ html[data-paper-background='off'] .paper-background {
   z-index: -2;
   inset: 7px -4px -5px 4px;
   border: 1px solid var(--paper-line);
-  background: var(--paper-sheet-back) url('/static/images/article-paper-texture.svg');
+  background: var(--paper-sheet-back) var(--paper-article-texture);
   box-shadow:
     0 2px 3px rgb(75 54 24 / 8%),
     0 12px 28px -18px rgb(75 54 24 / 28%);
@@ -483,7 +486,7 @@ html[data-paper-background='off'] .paper-background {
 .paper-reading .post-prose blockquote {
   border-left: 2px solid var(--paper-accent);
   border-radius: 0;
-  background: var(--paper-accent-soft) url('/static/images/article-paper-texture.svg');
+  background: var(--paper-accent-soft) var(--paper-article-texture);
   padding: 0.75em 1em;
   font-size: 0.9375em;
   font-style: normal;

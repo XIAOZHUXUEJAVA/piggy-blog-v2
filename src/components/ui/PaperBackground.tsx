@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { colorModeChangeEvent } from '@/utils/colorMode';
 import { paletteChangeEvent } from '@/utils/palettes';
 import { backgroundChangeEvent, isBackgroundEnabled } from '@/utils/paperBackground';
 
@@ -62,7 +63,8 @@ function drawPaper(canvas: HTMLCanvasElement, fiberCanvas: HTMLCanvasElement) {
   const random = seededRandom();
   const styles = getComputedStyle(document.documentElement);
   const base = styles.getPropertyValue('--paper-base-rgb').trim().split(/\s+/).map(Number);
-  const accent = styles.getPropertyValue('--paper-accent').trim();
+  const accent = styles.getPropertyValue('--paper-palette-accent').trim();
+  const paleFiber = styles.getPropertyValue('--paper-fiber').trim() || '#ffffff';
   const grain = context.createImageData(canvas.width, canvas.height);
 
   // Full-viewport grain avoids a visible repeating tile. Keep the reading column quieter.
@@ -150,7 +152,7 @@ function drawPaper(canvas: HTMLCanvasElement, fiberCanvas: HTMLCanvasElement) {
       x,
       y,
       rotation,
-      color: pale ? '#ffffff' : accent,
+      color: pale ? paleFiber : accent,
       opacity: pale ? (0.55 + random() * 0.4) * strength : (0.045 + random() * 0.055) * strength,
       lineWidth,
       dash,
@@ -240,11 +242,19 @@ export default function PaperBackground() {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(redraw, 120);
     };
+    let scheme = document.documentElement.dataset.colorScheme;
+    const redrawOnSchemeChange = () => {
+      const nextScheme = document.documentElement.dataset.colorScheme;
+      if (nextScheme === scheme) return;
+      scheme = nextScheme;
+      redraw();
+    };
 
     // Initial loads stay still; only an explicit toggle draws or erases the fibers.
     redraw();
     window.addEventListener('resize', resize);
     window.addEventListener(paletteChangeEvent, redraw);
+    window.addEventListener(colorModeChangeEvent, redrawOnSchemeChange);
     window.addEventListener(backgroundChangeEvent, animate);
     reducedMotion.addEventListener('change', animate);
     return () => {
@@ -252,6 +262,7 @@ export default function PaperBackground() {
       cancelAnimationFrame(animationFrame);
       window.removeEventListener('resize', resize);
       window.removeEventListener(paletteChangeEvent, redraw);
+      window.removeEventListener(colorModeChangeEvent, redrawOnSchemeChange);
       window.removeEventListener(backgroundChangeEvent, animate);
       reducedMotion.removeEventListener('change', animate);
     };

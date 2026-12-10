@@ -7,6 +7,7 @@ export const palettes = [
   { id: 'blue-soft', color: '#637da3' },
   { id: 'orange-soft', color: '#987451' },
   { id: 'brown-soft', color: '#81705f' },
+  { id: 'gray-warm', color: '#505a60' },
 ] as const;
 
 export type Palette = (typeof palettes)[number]['id'];
@@ -16,6 +17,16 @@ export const paletteChangeEvent = 'piggy:palette-change';
 
 export function isPalette(value: unknown): value is Palette {
   return palettes.some((palette) => palette.id === value);
+}
+
+export function getPalette(): Palette {
+  const palette = document.documentElement.dataset.palette;
+  return isPalette(palette) ? palette : defaultPalette;
+}
+
+export function subscribeToPalette(sync: () => void) {
+  window.addEventListener(paletteChangeEvent, sync);
+  return () => window.removeEventListener(paletteChangeEvent, sync);
 }
 
 export function applyPalette(palette: Palette, persist = true) {
