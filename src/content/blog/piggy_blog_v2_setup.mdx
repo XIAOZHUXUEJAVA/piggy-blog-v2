@@ -1,0 +1,290 @@
+---
+title: Piggy Blog v2 部署与配置教程
+date: '2026-12-10'
+tags:
+  - Piggy Blog
+  - Next.js
+  - 部署
+draft: false
+summary: 从本地运行到线上部署，逐步配置 Piggy Blog v2 的环境变量、GitHub 服务、Giscus 评论和阅读量统计。
+---
+
+这篇文章介绍如何运行和部署 Piggy Blog v2，并逐项说明项目支持的环境变量、用途和获取方式。评论、GitHub 动态、阅读量和在线文章编辑都是可选功能，未配置时不影响博客基础页面运行。
+
+## 1. 准备项目
+
+项目需要 Node.js 24 和 pnpm。克隆仓库后，在项目根目录安装依赖并启动开发服务器：
+
+```bash
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+浏览器打开 `http://localhost:3000`。`pnpm dev` 会先运行 `pnpm content`，把 `src/content` 中的文章和作者资料生成到项目使用的数据清单。
+
+本地开发的服务端配置放在项目根目录的 `.env.local`。可以从 `.env.example` 复制一份，再按需填写变量：
+
+```bash
+cp .env.example .env.local
+```
+
+Windows PowerShell 可以使用：
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+修改环境变量后，重启开发服务器，使配置重新载入。
+
+## 2. 环境变量一览
+
+| 变量 | 用途 | 何时需要 |
+| --- | --- | --- |
+| `BLOG_BIND_ADDRESS` | Docker Compose 发布到宿主机的监听地址 | 使用 Docker Compose 时可选 |
+| `BLOG_PORT` | Docker Compose 映射到宿主机的端口 | 使用 Docker Compose 时可选 |
+| `GITHUB_ACTIVITY_TOKEN` | 读取 GitHub 贡献日历和公开仓库数量 | 想展示 GitHub 动态时 |
+| `NEXT_PUBLIC_GISCUS_REPO_ID` | Giscus 评论仓库的数字 ID | 想启用评论时 |
+| `NEXT_PUBLIC_GISCUS_CATEGORY` | Giscus Discussion 分类名称 | 想启用评论时 |
+| `NEXT_PUBLIC_GISCUS_CATEGORY_ID` | Giscus Discussion 分类 ID | 想启用评论时 |
+| `UPSTASH_REDIS_REST_URL` | Upstash Redis 的 REST API 地址 | 想启用阅读量统计时 |
+| `UPSTASH_REDIS_REST_TOKEN` | Upstash Redis 的 REST API 访问令牌 | 想启用阅读量统计时 |
+| `AUTH_URL` | 博客对外访问的站点根地址 | 配置在线文章编辑时 |
+| `AUTH_SECRET` | NextAuth 会话加密密钥 | 配置在线文章编辑时 |
+| `AUTH_GITHUB_ID` | GitHub OAuth App 的 Client ID | 配置在线文章编辑时 |
+| `AUTH_GITHUB_SECRET` | GitHub OAuth App 的 Client Secret | 配置在线文章编辑时 |
+| `BLOG_GITHUB_TOKEN` | 在线编辑器读写文章仓库的 GitHub Token | 配置在线文章编辑时 |
+
+仓库根目录 `.env.example` 中已经列出这些变量。Giscus 的 `NEXT_PUBLIC_` 变量会在构建时写入前端产物，因此在 Netlify 或 Docker 上修改后都要重新构建和部署。
+
+## 3. 配置 GitHub 动态
+
+首页 GitHub 动态卡片读取 `src/data/siteMetadata.ts` 中的 GitHub 用户名，并通过 GitHub GraphQL API 获取该账号的贡献日历和公开仓库数量。项目从服务端环境变量读取 `GITHUB_ACTIVITY_TOKEN`。
+
+### 创建访问令牌
+
+1. 登录 GitHub，打开 **Settings → Developer settings → Personal access tokens → Fine-grained tokens**。
+2. 选择 **Generate new token**，填写令牌名称和过期时间。
+3. 选择账号作为 **Resource owner**。若 GitHub 要求选择仓库范围，选择公开仓库可访问的范围。
+4. 这个功能只查询公开的贡献日历和公开仓库数量，不需要授予仓库内容写入权限。创建令牌后立即复制，因为 GitHub 不会再次显示完整令牌。
+5. 将令牌填入 `.env.local`：
+
+```dotenv
+GITHUB_ACTIVITY_TOKEN=github_pat_...
+```
+
+令牌只在服务端使用，不要添加 `NEXT_PUBLIC_` 前缀，也不要提交 `.env.local`。如果贡献卡片仍显示不可用状态，检查令牌是否过期、GitHub 用户名是否正确，以及部署环境是否设置了这个变量。
+
+## 4. 配置 Giscus 评论
+
+Giscus 使用 GitHub Discussions 保存评论。项目目前将评论仓库名称固定为 `XIAOZHUXUEJAVA/piggy-blog-v2`，环境变量提供该仓库的 ID 和 Discussion 分类信息。
+
+### 准备 GitHub 仓库
+
+1. 打开目标 GitHub 仓库的 **Settings → General → Features**，启用 **Discussions**。
+2. 安装 [Giscus GitHub App](https://github.com/apps/giscus)，并授权它访问该仓库。
+3. 在仓库的 Discussions 中创建一个分类，例如 `Announcements`。分类需要允许创建 Discussion。
+4. 打开 [Giscus 配置页面](https://giscus.app/zh-CN)，输入仓库 `XIAOZHUXUEJAVA/piggy-blog-v2`，并选择刚创建的分类。
+5. 页面会检查仓库是否满足要求，并显示对应配置值。将以下三项复制到 `.env.local`：
+
+```dotenv
+NEXT_PUBLIC_GISCUS_REPO_ID=仓库的data-repo-id
+NEXT_PUBLIC_GISCUS_CATEGORY=Announcements
+NEXT_PUBLIC_GISCUS_CATEGORY_ID=分类的data-category-id
+```
+
+变量对应关系如下：
+
+| Giscus 配置页面的值 | 项目环境变量 |
+| --- | --- |
+| `data-repo-id` | `NEXT_PUBLIC_GISCUS_REPO_ID` |
+| `data-category` | `NEXT_PUBLIC_GISCUS_CATEGORY` |
+| `data-category-id` | `NEXT_PUBLIC_GISCUS_CATEGORY_ID` |
+
+评论按文章路径关联 Discussion。三个变量必须同时提供，缺少任意一项时文章页不会渲染评论区。
+
+如果你部署的是自己 fork 的仓库，除了重新从 Giscus 页面获取上述 ID 和分类名称，还要将 `src/components/blog/ArticleComments.tsx` 中的仓库名称改为自己的 `用户名/仓库名`。
+
+## 5. 配置 Upstash 阅读量统计
+
+文章和站点阅读量保存在 Upstash Redis 中。没有配置 Redis 时，博客仍然可以浏览，但阅读量接口不可用。
+
+1. 注册或登录 [Upstash](https://upstash.com/)。
+2. 在控制台创建 Redis 数据库，选择与你的应用部署位置相近的区域。
+3. 打开数据库详情页的 **REST API** 区域。
+4. 复制 **UPSTASH_REDIS_REST_URL** 和 **UPSTASH_REDIS_REST_TOKEN**，填入 `.env.local`：
+
+```dotenv
+UPSTASH_REDIS_REST_URL=https://你的数据库地址.upstash.io
+UPSTASH_REDIS_REST_TOKEN=你的REST访问令牌
+```
+
+URL 与 Token 必须来自同一个数据库。Token 是服务端凭证，不要公开或提交到 Git。项目在开发环境和生产环境使用不同的 Redis 键前缀，方便本地测试而不混淆线上统计。
+
+## 6. 配置在线文章编辑
+
+在线编辑页面位于 `/admin`。登录使用 GitHub OAuth，保存或发布文章时由服务端调用 GitHub API，将 MDX 文件提交到仓库。需要配置五个变量。
+
+### 6.1 创建 GitHub OAuth App
+
+1. 登录允许管理博客的 GitHub 账号，打开 **Settings → Developer settings → OAuth Apps**。
+2. 选择 **New OAuth App**，填写应用名称和博客主页地址。
+3. **Authorization callback URL** 填写：
+
+```text
+本地开发：http://localhost:3000/api/auth/callback/github
+线上站点：https://你的域名/api/auth/callback/github
+```
+
+4. 创建应用后，在应用详情页复制 **Client ID**。
+5. 选择 **Generate a new client secret**，复制生成的 **Client Secret**。把这两个值填入：
+
+```dotenv
+AUTH_GITHUB_ID=GitHub OAuth App的Client ID
+AUTH_GITHUB_SECRET=GitHub OAuth App的Client Secret
+```
+
+Client Secret 只显示在创建时，离开页面前保存到密码管理器或部署平台的环境变量设置中。
+
+### 6.2 设置认证地址和密钥
+
+`AUTH_URL` 是浏览器访问博客时使用的完整站点根地址，不要包含 `/admin` 或回调路径：
+
+```dotenv
+# 本地开发
+AUTH_URL=http://localhost:3000
+
+# 线上部署示例
+AUTH_URL=https://blog.example.com
+```
+
+为 `AUTH_SECRET` 生成一个随机密钥。在项目终端运行：
+
+```bash
+node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"
+```
+
+将输出的字符串填入：
+
+```dotenv
+AUTH_SECRET=上一步生成的随机字符串
+```
+
+不同环境可使用不同密钥。线上设置后不要频繁更换，否则已有登录会话会失效。
+
+### 6.3 创建文章仓库访问 Token
+
+当前 v2 服务端代码将在线文章仓库固定为 `XIAOZHUXUEJAVA/piggy-blog-v2`，将文章写入 `main` 分支的 `src/content/blog/` 目录。
+
+1. 打开 GitHub **Settings → Developer settings → Personal access tokens → Fine-grained tokens**，选择 **Generate new token**。
+2. 将 **Resource owner** 设为文章仓库所属账号，并将 **Repository access** 限定为 `piggy-blog-v2`。
+3. 在 **Repository permissions** 中将 **Contents** 设为 **Read and write**，以便列出、读取和提交 MDX 文件。其他权限不需要为文章管理额外开放。
+4. 创建令牌并复制，填入：
+
+```dotenv
+BLOG_GITHUB_TOKEN=github_pat_...
+```
+
+如果你的博客使用了自己的仓库，需要相应调整 `src/data/admin-article-server.ts` 中的仓库路径和分支。
+
+### 6.4 确认允许登录的 GitHub 账号
+
+项目在 `src/auth.ts` 中将允许登录的 GitHub 账号 ID 固定为 `81864199`。OAuth App 凭证配置正确仍不代表其他账号可以进入管理页面。若使用自己的账号部署，请把该文件中的 `githubOwner` 和账号 ID 改成你的 GitHub 用户名与数字 ID。数字 ID 可在 GitHub REST API 查询用户资料，或查看 GitHub 个人资料 API 返回的 `id` 字段。确认账号后再部署。
+
+配置好全部变量并重新启动或重新部署后，打开 `/admin`，使用被允许的 GitHub 账号登录。OAuth 应用、`AUTH_URL` 的域名以及 GitHub 中登记的 callback URL 必须彼此一致。
+
+## 7. Docker Compose 的地址和端口
+
+`BLOG_BIND_ADDRESS` 和 `BLOG_PORT` 只控制 Docker Compose 如何将容器的 3000 端口映射到宿主机，不是 Next.js 应用内部端口的配置。
+
+```dotenv
+BLOG_BIND_ADDRESS=127.0.0.1
+BLOG_PORT=3000
+```
+
+- `BLOG_BIND_ADDRESS=127.0.0.1` 只允许本机访问，适合前面有 Nginx 或其他反向代理的服务器。
+- `BLOG_BIND_ADDRESS=0.0.0.0` 会监听所有网络接口。使用时应确保服务器防火墙和网络入口已按实际部署配置。
+- `BLOG_PORT=3000` 表示宿主机通过 3000 端口访问容器。若该端口已占用，可以改成其他端口，例如 `BLOG_PORT=8080`。
+
+使用 Compose 时，将需要的配置写在项目根目录 `.env`，而不是只写入 `.env.local`。Compose 会从 `.env` 插值，并把应用运行时变量传入容器。完成后执行：
+
+```bash
+docker compose up --build -d --wait
+```
+
+访问 `http://localhost:3000`，若修改了 `BLOG_PORT`，则使用修改后的宿主机端口。更新 `NEXT_PUBLIC_GISCUS_*` 后需要重新构建镜像，因为这些值在构建阶段写入前端资源。
+
+## 8. Netlify 部署
+
+1. 将项目推送到 GitHub，并在 Netlify 中导入对应仓库。
+2. 使用项目的构建命令 `pnpm build`。仓库已经包含 Netlify Next.js 适配配置。
+3. 在站点的 **Project configuration → Environment variables** 中添加需要启用功能对应的变量。
+4. `NEXT_PUBLIC_GISCUS_REPO_ID`、`NEXT_PUBLIC_GISCUS_CATEGORY` 和 `NEXT_PUBLIC_GISCUS_CATEGORY_ID` 需要提供给构建环境。
+5. 服务端使用的 `GITHUB_ACTIVITY_TOKEN`、Upstash 两项变量和在线编辑的四项服务端凭证，也要添加到 Netlify 部署环境。
+6. 发布后检查 `/admin` 和站点域名对应的 OAuth callback URL。添加或更改变量后，触发一次新的部署以应用配置。
+
+在 Netlify 为多个部署上下文分别设置变量时，确保实际部署使用的 Production、Deploy Previews 或 Branch deploy 环境包含相应配置。`AUTH_URL` 应填写预期登录使用的规范站点地址。
+
+## 9. 变量清单模板
+
+下面是本地 `.env.local` 的可选配置模板。将不使用的功能留空即可：
+
+```dotenv
+# GitHub 动态
+GITHUB_ACTIVITY_TOKEN=
+
+# Giscus 评论，构建时读取
+NEXT_PUBLIC_GISCUS_REPO_ID=
+NEXT_PUBLIC_GISCUS_CATEGORY=
+NEXT_PUBLIC_GISCUS_CATEGORY_ID=
+
+# Upstash 阅读量
+UPSTASH_REDIS_REST_URL=
+UPSTASH_REDIS_REST_TOKEN=
+
+# /admin 在线文章管理
+AUTH_URL=http://localhost:3000
+AUTH_SECRET=
+AUTH_GITHUB_ID=
+AUTH_GITHUB_SECRET=
+BLOG_GITHUB_TOKEN=
+```
+
+Docker Compose 使用的 `.env` 可以额外加入：
+
+```dotenv
+BLOG_BIND_ADDRESS=127.0.0.1
+BLOG_PORT=3000
+```
+
+`.env.local` 和 `.env` 已列入忽略规则，不要把包含真实令牌或密钥的文件提交到仓库。部署平台中也应将机密标记为 Secret，并限制仅必要的构建或运行环境可见。
+
+## 10. 常见问题
+
+### 评论区没有出现
+
+确认三个 `NEXT_PUBLIC_GISCUS_*` 变量都已设置，并确认仓库启用了 Discussions、安装了 Giscus App。环境变量需要在构建时可用，修改后重新构建部署。
+
+### 阅读量没有更新
+
+确认 Upstash URL 和 Token 配对正确，并已添加到运行中的应用环境。部署平台的服务端变量修改后需要重新部署或重启。
+
+### GitHub 动态显示不可用
+
+检查 `GITHUB_ACTIVITY_TOKEN` 是否已设置且未过期，并确认 `src/data/siteMetadata.ts` 中的 GitHub 用户名指向有效账号。
+
+### `/admin` 登录失败或发布失败
+
+检查 OAuth App callback URL 是否与当前站点完全一致，`AUTH_URL` 是否为该站点根地址，并确认登录账号 ID 在 `src/auth.ts` 中获准。发布失败时再检查 `BLOG_GITHUB_TOKEN` 是否对正确仓库有 Contents 的读写权限，以及仓库和分支配置是否正确。
+
+## 11. 直接通过 Git 发布文章
+
+文章管理页面不是唯一的写作方式。将 MDX 文件直接放入 `src/content/blog/` 即可，文件名会成为文章 URL 的 slug。例如 `src/content/blog/my-first-post.mdx` 对应 `/blog/my-first-post`。
+
+文章至少需要 `title`、`date` 和 `tags` 元信息。提交文章前运行：
+
+```bash
+pnpm content
+pnpm build
+```
+
+`pnpm content` 会校验元信息并生成文章清单。将 MDX 文件和生成结果一起提交后，Netlify 或 Docker 的构建会包含新文章。
