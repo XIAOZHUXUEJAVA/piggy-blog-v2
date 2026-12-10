@@ -6,6 +6,7 @@ import { FileText, Folder } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from '@/components/ui/Link';
 import { TypingAnimation } from '@/components/ui/typing-animation';
+import { tagPath } from '@/utils/article-paths';
 import styles from './PaperSurface.module.css';
 
 const recentPostLimit = 5;
@@ -80,7 +81,7 @@ export default function RecentPosts({ posts, topics }: { posts: PostSummary[]; t
             <ul className={styles.topicLinks} role="list">
               {topics.map((tag) => (
                 <li key={tag}>
-                  <Link href={`/tags/${encodeURIComponent(tag)}`} className={styles.topicLink}>
+                  <Link href={tagPath(tag)} className={styles.topicLink}>
                     <Folder size={15} aria-hidden="true" />
                     <span>
                       {tag}

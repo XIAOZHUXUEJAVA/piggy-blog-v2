@@ -2,16 +2,18 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Description, Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
-import { ArrowUpRight, Check, Clock3, Eye, FilePlus, NotebookPen, Pencil, Send, Trash2, Upload } from 'lucide-react';
+import { ArrowUpRight, Check, CircleAlert, Clock3, Eye, FilePlus, NotebookPen, Pencil, Send, Trash2, Upload } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
-  articleSizeLimit, type ArticleChange, type ArticleDeletion, type ArticleDraft, type ArticleSave, type RepositoryArticle,
+  articleSizeLimit, type ArticleChange, type ArticleDeletion, type ArticleDeploymentStatus, type ArticleDraft,
+  type ArticleSave, type RepositoryArticle,
 } from '@/data/admin-article';
 import { getPathname } from '@/i18n/navigation';
 import type { SiteLocale } from '@/i18n/routing';
 import ArticlePreview from './ArticlePreview';
 import { articleDraftStorage, hasDraftChanges, type StoredArticleDraft } from './article-draft-storage';
 import RepositoryFileTree from './RepositoryFileTree';
+import { watchArticleDeployment, type ArticleDeploymentOutcome } from './watch-article-deployment';
 import styles from './Admin.module.css';
 
 const deploysUrl = 'https://app.netlify.com/projects/xiaozhulzq/deploys';
@@ -26,13 +28,13 @@ function emptyDraft(): ArticleDraft {
 
 class AdminRequestError extends Error {}
 
-async function adminRequest<T>(locale: string, query = '', payload?: object): Promise<T> {
+async function adminRequest<T>(locale: string, query = '', payload?: object, signal?: AbortSignal): Promise<T> {
   const headers = { 'Accept-Language': locale };
   const response = await fetch('/api/admin/articles' + query, payload ? {
     method: 'POST',
     headers: { ...headers, 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
-  } : { headers, cache: 'no-store' });
+  } : { headers, cache: 'no-store', signal });
   const data = await response.json();
   if (!response.ok) throw new AdminRequestError(data.error);
   return data;
@@ -63,7 +65,7 @@ export default function ArticleEditor() {
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const [preview, setPreview] = useState(false);
   const [change, setChange] = useState<ArticleChange | null>(null);
-  const [deployedChange, setDeployedChange] = useState<ArticleChange | null>(null);
+  const [deployment, setDeployment] = useState<{ change: ArticleChange; outcome: ArticleDeploymentOutcome } | null>(null);
   const editorRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -95,27 +97,12 @@ export default function ArticleEditor() {
 
   useEffect(() => {
     if (!change) return;
-    const pending = change;
-    const { slug, revision } = pending;
-    const query = '?' + new URLSearchParams({ slug, revision });
-    let active = true;
-    async function check() {
-      try {
-        const { deployed } = await adminRequest<{ deployed: boolean }>(locale, query);
-        if (deployed && active) {
-          setDeployedChange(pending);
-          window.clearInterval(timer);
-        }
-      } catch {
-        // Keep showing the GitHub commit and deploy links during deployment.
-      }
-    }
-    const timer = window.setInterval(check, 10000);
-    void check();
-    return () => {
-      active = false;
-      window.clearInterval(timer);
-    };
+    const params = new URLSearchParams({ slug: change.slug, revision: change.revision });
+    if (change.kind !== 'deleted') params.set('sha', change.sha);
+    return watchArticleDeployment(
+      (signal) => adminRequest<ArticleDeploymentStatus>(locale, '?' + params, undefined, signal),
+      (outcome) => setDeployment({ change, outcome }),
+    );
   }, [change, locale]);
 
   const currentArticle = draft.sha === null ? undefined : articles?.find(({ slug }) => slug === draft.slug);
@@ -230,12 +217,15 @@ export default function ArticleEditor() {
     });
   }
 
-  const isDeployed = change !== null && change === deployedChange;
+  const outcome = deployment?.change === change ? deployment.outcome : null;
+  const isDeployed = outcome === 'deployed';
   const changeMessage = change?.kind === 'deleted'
     ? isDeployed ? 'deleted' : 'deleting'
     : change?.kind === 'draft'
       ? isDeployed ? 'draftDeployed' : 'draftDeploying'
       : isDeployed ? 'published' : 'publishing';
+  const statusMessage = outcome === 'superseded' ? 'deploySuperseded' : outcome === 'timedOut' ? 'deployTimedOut' : changeMessage;
+  const StatusIcon = isDeployed ? Check : outcome ? CircleAlert : Clock3;
 
   return (
     <div className={styles.workspace}>
@@ -352,8 +342,8 @@ export default function ArticleEditor() {
         {change && (
           <div className={styles.publication}>
             <p role="status">
-              {isDeployed ? <Check size={17} aria-hidden="true" /> : <Clock3 size={17} aria-hidden="true" />}
-              {t(changeMessage)}
+              <StatusIcon size={17} aria-hidden="true" />
+              {t(statusMessage)}
             </p>
             <div className={styles.publicationLinks}>
               {isDeployed && change.kind === 'published' && (

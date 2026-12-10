@@ -2,6 +2,7 @@ import { ChevronRight, FileText, Folder, FolderOpen } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { PostSummary } from '@/data/published-content';
 import Link from '@/components/ui/Link';
+import { articlePath } from '@/utils/article-paths';
 import styles from './ArchiveFileTree.module.css';
 
 interface Props {
@@ -29,7 +30,7 @@ export default function ArchiveFileTree({ path, groups }: Props) {
               <ul className={styles.files}>
                 {posts.map((post) => (
                   <li key={post.slug} className={styles.file}>
-                    <Link href={`/blog/${post.slug}`} className={styles.link}>
+                    <Link href={articlePath(post.slug)} className={styles.link}>
                       <FileText size={15} className={styles.fileIcon} aria-hidden="true" />
                       <span className={styles.title}>{post.title}</span>
                       <time dateTime={post.date}>{new Date(post.date).toISOString().slice(0, 10)}</time>

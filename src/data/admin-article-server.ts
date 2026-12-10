@@ -6,7 +6,8 @@ import { compileEditorArticle } from '../../scripts/mdx/compile-editor-article.m
 import { UnsupportedArticleMdx } from '../../scripts/mdx/remark-article.mjs';
 import { githubOwner } from '@/auth';
 import {
-  articleSizeLimit, type ArticleDeletion, type ArticleDraft, type ArticleSave, type RepositoryArticle,
+  articleSizeLimit, type ArticleDeletion, type ArticleDeploymentStatus, type ArticleDraft, type ArticleSave,
+  type RepositoryArticle,
 } from './admin-article';
 import { articleIndex } from './generated/article-index';
 import { authors } from './generated/metadata';
@@ -139,11 +140,18 @@ export async function listRepositoryArticles() {
   return articles;
 }
 
-async function fetchArticle(slug: string) {
-  const response = await github(githubFilePath(slug) + '?ref=' + branch);
+async function fetchArticleFile(slug: string, signal?: AbortSignal) {
+  const response = await github(githubFilePath(slug) + '?ref=' + branch, { signal });
   if (response.status === 404) return null;
   if (!response.ok) throw new ArticleError('articleReadFailed', 502);
   const file: { content: string; sha: string; encoding: string; size: number } = await response.json();
+  if (!shaSchema.safeParse(file?.sha).success) throw new ArticleError('articleReadFailed', 502);
+  return file;
+}
+
+async function fetchArticle(slug: string) {
+  const file = await fetchArticleFile(slug);
+  if (!file) return null;
   if (file.size > articleSizeLimit || file.encoding !== 'base64') {
     throw new ArticleError('articleTooLarge');
   }
@@ -158,12 +166,22 @@ export async function loadArticle(slug: string) {
   return { ...editor, isDraft };
 }
 
-export function articleDeploymentStatus(slug: string, revision: string) {
+export async function articleDeploymentStatus(
+  slug: string, revision: string, sha: string | null,
+): Promise<ArticleDeploymentStatus> {
   const path = slugSchema.parse(slug);
-  const deployed = Object.hasOwn(articleIndex, path) ? articleIndex[path] : undefined;
+  const article = Object.hasOwn(articleIndex, path) ? articleIndex[path] : undefined;
   const hash = z.union([z.literal('deleted'), z.string().regex(/^[a-f0-9]{64}$/)]).parse(revision);
-  const matches = hash === 'deleted' ? !deployed : deployed?.revision === hash;
-  return { deployed: matches, published: matches && deployed?.isDraft === false };
+  const isDeletion = hash === 'deleted';
+  const expectedSha = isDeletion ? null : shaSchema.nullable().parse(sha);
+  const deployed = isDeletion ? !article : article?.revision === hash;
+  if (deployed) return { deployed: true, published: article?.isDraft === false };
+
+  // Older clients only send the revision for saves. They can still check for deployment.
+  if (!isDeletion && expectedSha === null) return { deployed: false, published: false };
+
+  const file = await fetchArticleFile(path, AbortSignal.timeout(5000));
+  return { deployed: false, published: false, superseded: (file?.sha ?? null) !== expectedSha };
 }
 
 async function validateMdx(source: string) {

@@ -3,7 +3,8 @@ const siteMetadata = {
   author: "Piggy",
   headerTitle: "Piggy's Blog",
   description: "I would be grateful for any feedback or insights you have on my writing.",
-  siteUrl: "https://piggy-blog.netlify.app/",
+  siteUrl: "https://xiaozhulzq.netlify.app/",
+  legacySiteUrl: "https://piggy-blog.netlify.app/",
   siteRepo: 'https://github.com/XIAOZHUXUEJAVA/piggy-blog-v2',
   github: "https://github.com/XIAOZHUXUEJAVA",
 };

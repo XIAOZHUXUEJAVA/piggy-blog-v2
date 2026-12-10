@@ -39,3 +39,9 @@ export type ArticleSave = ArticleCommit & {
 export type ArticleDeletion = ArticleCommit & { kind: 'deleted'; revision: 'deleted' };
 
 export type ArticleChange = ArticleSave | ArticleDeletion;
+
+export type ArticleDeploymentStatus = {
+  deployed: boolean;
+  published: boolean;
+  superseded?: boolean;
+};

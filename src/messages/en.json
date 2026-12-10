@@ -111,6 +111,8 @@
       "draftDeploying": "Draft saved to GitHub. Waiting for Netlify to deploy.",
       "published": "Live",
       "publishing": "Committed to GitHub. Waiting for Netlify to deploy.",
+      "deploySuperseded": "A later change on GitHub replaced this one. Check the latest deployment.",
+      "deployTimedOut": "Committed to GitHub. Deployment could not be confirmed within five minutes. Check Netlify for progress.",
       "viewArticle": "View article",
       "viewCommit": "View commit",
       "viewDeploys": "View Netlify deploys"
@@ -185,6 +187,10 @@
     }
   },
   "Blog": {
+    "tagTitle": "Tag: {tag}",
+    "tagDescription": "Browse articles tagged {tag}.",
+    "tagRss": "Subscribe to the {tag} RSS feed",
+    "backToArchive": "Back to archive",
     "title": "Archive",
     "description": "Discover insights, tutorials, and thoughts on technology and development.",
     "archiveLabel": "Archive",

@@ -4,27 +4,23 @@ import { type ReactNode, useMemo, useState } from 'react';
 import { ChevronDown, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { PostSummary } from '@/data/published-content';
-import { slug as slugify } from 'github-slugger';
+import { tagSlugs } from '@/utils/article-paths';
 
 import PageHeader from '@/components/ui/PageHeader';
 import { ArchiveFilterContext, type ArchiveFilterValue } from './ArchiveFilterContext';
 import ArchiveFileTree from './ArchiveFileTree';
+import { groupPostsByYear } from './group-posts-by-year';
 
 interface ArchiveViewProps {
   posts: PostSummary[];
   sidebar?: ReactNode;
 }
 
-interface YearGroup {
-  year: number;
-  posts: PostSummary[];
-}
-
 function getTagCounts(posts: PostSummary[]) {
   const counts = new Map<string, number>();
 
   posts.forEach((post) => {
-    const tags = new Set((post.tags ?? []).map((tag) => slugify(tag)));
+    const tags = tagSlugs(post.tags);
     tags.forEach((tag) => counts.set(tag, (counts.get(tag) ?? 0) + 1));
   });
 
@@ -61,27 +57,15 @@ export default function ArchiveView({ posts, sidebar }: ArchiveViewProps) {
     return posts.filter((post) => {
       const content = [post.title, post.summary ?? '', ...(post.tags ?? [])].join(' ').toLowerCase();
       const matchesSearch = !query || content.includes(query);
-      const matchesTags = selectedTags.every((tag) => post.tags?.some((postTag) => slugify(postTag) === tag));
+      const postTags = selectedTags.length ? tagSlugs(post.tags) : [];
+      const matchesTags = selectedTags.every((tag) => postTags.includes(tag));
       const matchesMonth = !selectedMonth || getMonthKey(post.date) === selectedMonth;
 
       return matchesSearch && matchesTags && matchesMonth;
     });
   }, [posts, searchValue, selectedTags, selectedMonth]);
 
-  const yearGroups = useMemo(() => {
-    const groups = new Map<number, PostSummary[]>();
-
-    filteredPosts.forEach((post) => {
-      const year = new Date(post.date).getUTCFullYear();
-      const group = groups.get(year) ?? [];
-      group.push(post);
-      groups.set(year, group);
-    });
-
-    return [...groups.entries()]
-      .sort(([first], [second]) => second - first)
-      .map(([year, groupedPosts]) => ({ year, posts: groupedPosts }) satisfies YearGroup);
-  }, [filteredPosts]);
+  const yearGroups = useMemo(() => groupPostsByYear(filteredPosts), [filteredPosts]);
 
   const toggleTag = (tag: string) => {
     setSelectedTags((current) => (current.includes(tag) ? current.filter((item) => item !== tag) : [...current, tag]));

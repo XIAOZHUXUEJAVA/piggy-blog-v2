@@ -36,7 +36,7 @@ export async function GET(request: NextRequest) {
   const slug = request.nextUrl.searchParams.get('slug');
   const revision = request.nextUrl.searchParams.get('revision');
   try {
-    if (slug && revision) return json(articleDeploymentStatus(slug, revision));
+    if (slug && revision) return json(await articleDeploymentStatus(slug, revision, request.nextUrl.searchParams.get('sha')));
     if (slug) return json(await loadArticle(slug));
     return json(await listRepositoryArticles());
   } catch (error) {

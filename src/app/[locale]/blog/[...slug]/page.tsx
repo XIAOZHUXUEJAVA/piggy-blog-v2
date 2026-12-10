@@ -7,6 +7,7 @@ import { bodyModules } from '@/data/generated/body-modules';
 import { articles, authors } from '@/data/published-content';
 import siteMetadata from '@/data/siteMetadata';
 import { routing } from '@/i18n/routing';
+import { articlePath } from '@/utils/article-paths';
 import PostLayout from '@/layouts/PostLayout';
 import PostBanner from '@/layouts/PostBanner';
 import '@/css/prism.css';
@@ -18,10 +19,6 @@ type Props = { params: Promise<{ locale: string; slug: string[] }> };
 
 // Article navigation can wait for slug validation before rendering.
 export const instant = false;
-
-function articlePath(slug: string) {
-  return '/blog/' + slug.split('/').map(encodeURIComponent).join('/');
-}
 
 async function resolveArticle(params: Props['params']) {
   const { locale, slug } = await params;

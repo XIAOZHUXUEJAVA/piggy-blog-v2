@@ -12,6 +12,7 @@ import ArticleToc, { type ArticleHeading } from '@/components/blog/ArticleToc';
 import { ArticleReadingProvider } from '@/components/blog/ArticleReadingProvider';
 import ArticleViewCount from '@/components/blog/ArticleViewCount';
 import ArticleComments from '@/components/blog/ArticleComments';
+import { tagPath } from '@/utils/article-paths';
 import styles from './PostLayout.module.css';
 
 export interface ArticleLayoutProps {
@@ -27,6 +28,7 @@ export default function PostLayout({ content, authorDetails, headings, next, pre
   const locale = useLocale();
   const t = useTranslations('Post');
   const { slug, date, title, summary, tags, readingMinutes, lastmod } = content;
+  const tagLinks = [...new Map(tags.map((tag) => [slugify(tag), tag]))].filter(([tag]) => tag);
   const updated = (lastmod || date).slice(0, 10);
   const sourcePath = slug.split('/').map(encodeURIComponent).join('/');
 
@@ -47,11 +49,11 @@ export default function PostLayout({ content, authorDetails, headings, next, pre
       <div className={styles.grid + (headings.length ? '' : ' ' + styles.withoutToc)}>
         <article className={'paper-reading post-article ' + styles.article} id="article-top">
           <header className="border-b border-paper-line pb-7 sm:pb-8">
-            {tags.length > 0 && (
+            {tagLinks.length > 0 && (
               <div className="mb-4 flex flex-wrap gap-2" aria-label={t('tags')}>
-                {tags.map((tag) => (
-                  <Link key={tag} href={'/tags/' + slugify(tag)} className="paper-tag">
-                    {tag.split(' ').join('-')}
+                {tagLinks.map(([tag, label]) => (
+                  <Link key={tag} href={tagPath(tag)} className="paper-tag">
+                    {label.split(' ').join('-')}
                   </Link>
                 ))}
               </div>
@@ -172,13 +174,13 @@ export default function PostLayout({ content, authorDetails, headings, next, pre
             <div className={styles.sticky}>
               <ArticleToc headings={headings} />
               <dl className={styles.meta}>
-                {tags.length > 0 && (
+                {tagLinks.length > 0 && (
                   <div className={styles.metaRow}>
                     <dt>{t('tags')}</dt>
                     <dd>
-                      {tags.map((tag) => (
-                        <Link href={'/tags/' + slugify(tag)} key={tag}>
-                          #{tag}
+                      {tagLinks.map(([tag, label]) => (
+                        <Link href={tagPath(tag)} key={tag}>
+                          #{label}
                         </Link>
                       ))}
                     </dd>

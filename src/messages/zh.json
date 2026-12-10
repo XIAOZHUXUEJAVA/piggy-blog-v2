@@ -111,6 +111,8 @@
       "draftDeploying": "草稿已保存到 GitHub，等待 Netlify 部署。",
       "published": "已上线",
       "publishing": "已提交到 GitHub，等待 Netlify 部署。",
+      "deploySuperseded": "这次操作已被 GitHub 上的后续更改替代。请查看最新部署。",
+      "deployTimedOut": "已提交到 GitHub，5 分钟内未能确认部署。请在 Netlify 查看进度。",
       "viewArticle": "查看文章",
       "viewCommit": "查看提交",
       "viewDeploys": "查看 Netlify 部署"
@@ -185,6 +187,10 @@
     }
   },
   "Blog": {
+    "tagTitle": "标签：{tag}",
+    "tagDescription": "浏览带有 {tag} 标签的文章。",
+    "tagRss": "订阅 {tag} 的 RSS",
+    "backToArchive": "返回归档",
     "title": "归档",
     "description": "分享技术与开发领域的见解、教程与思考。",
     "archiveLabel": "归档",
