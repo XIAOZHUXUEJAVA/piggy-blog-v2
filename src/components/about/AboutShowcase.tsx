@@ -1,20 +1,15 @@
-import { useId, type CSSProperties, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import {
   Check,
-  ChevronRight,
   Code2,
   Command,
-  Headphones,
   Lightbulb,
-  Music2,
-  Pause,
-  Play,
   PencilRuler,
   Rocket,
-  Repeat2,
 } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import CareerTechIcon from '@/components/career/CareerTechIcon';
+import SpotifyNowPlaying from './SpotifyNowPlaying';
 import { LifeClock } from './AboutTerminalLive';
 import CruiserMotorcycle from './CruiserMotorcycle';
 import SceneryImage from './SceneryImage';
@@ -157,7 +152,7 @@ function ProjectsScene({ copy }: { copy: SceneCopy }) {
   );
 }
 
-function LifeScene() {
+function LifeScene({ copy }: { copy: SceneCopy }) {
   return (
     <div className={`${styles.scene} ${styles.lifeScene}`} aria-hidden="true">
       <div className={styles.motorcycleCard}>
@@ -165,46 +160,14 @@ function LifeScene() {
         <CruiserMotorcycle />
       </div>
       <div className={styles.musicPlayer}>
-        <div className={styles.playerTop}>
-          <span>
-            <Headphones size={12} /> ON REPEAT
-          </span>
-          <span className={styles.equalizer}>
-            {Array.from({ length: 5 }, (_, i) => (
-              <i key={i} style={{ '--i': i } as CSSProperties} />
-            ))}
-          </span>
-        </div>
-        <div className={styles.playerTrack}>
-          <span className={styles.record}>
-            <span>
-              <Music2 size={15} />
-            </span>
-          </span>
-          <div>
-            <span className={styles.trackAlbum}>LA LA LAND</span>
-            <strong>City of Stars</strong>
-          </div>
-        </div>
-        <div className={styles.trackProgress}>
-          <i />
-        </div>
-        <div className={styles.trackTimes}>
-          <span>01:28</span>
-          <span>04:12</span>
-        </div>
-        <div className={styles.playerBottom}>
-          <Music2 size={13} />
-          <div>
-            <ChevronRight size={14} className={styles.previousTrack} />
-            <span>
-              <Pause size={13} fill="currentColor" className={styles.pauseIcon} />
-              <Play size={13} fill="currentColor" className={styles.playIcon} />
-            </span>
-            <ChevronRight size={14} />
-          </div>
-          <Repeat2 size={13} />
-        </div>
+        <SpotifyNowPlaying
+          checking={copy.checkingSpotify}
+          notConfigured={copy.spotifyNotConfigured}
+          notPlaying={copy.notPlaying}
+          nowPlaying={copy.nowPlaying}
+          paused={copy.paused}
+          unavailable={copy.spotifyUnavailable}
+        />
       </div>
       <LifeClock />
     </div>
@@ -267,7 +230,7 @@ export default async function AboutShowcase() {
       title: t('lifeTitle'),
       description: t('lifeDescription'),
       summary: t('lifeSummary'),
-      Scene: <LifeScene />,
+      Scene: <LifeScene copy={copy} />,
       tone: styles.toneClay,
       animated: true,
     },

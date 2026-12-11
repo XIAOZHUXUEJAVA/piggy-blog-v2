@@ -42,6 +42,7 @@ pnpm dev
 | Giscus 评论  | `NEXT_PUBLIC_GISCUS_REPO_ID`、`NEXT_PUBLIC_GISCUS_CATEGORY`、`NEXT_PUBLIC_GISCUS_CATEGORY_ID` |
 | 阅读量统计   | `UPSTASH_REDIS_REST_URL`、`UPSTASH_REDIS_REST_TOKEN`                                          |
 | GitHub 动态  | `GITHUB_ACTIVITY_TOKEN`                                                                       |
+| Spotify 正在播放 | `SPOTIFY_CLIENT_ID`、`SPOTIFY_CLIENT_SECRET`、`SPOTIFY_REFRESH_TOKEN`                         |
 | 在线文章管理 | `AUTH_URL`、`AUTH_GITHUB_ID`、`AUTH_GITHUB_SECRET`、`AUTH_SECRET`、`BLOG_GITHUB_TOKEN`        |
 
 ### 1. Giscus 评论
@@ -87,7 +88,24 @@ UPSTASH_REDIS_REST_TOKEN=
 GITHUB_ACTIVITY_TOKEN=
 ```
 
-### 4. 在线文章管理
+### 4. Spotify 正在播放
+
+关于页的音乐卡片通过 Spotify Web API 显示当前歌曲、专辑封面和播放进度。播放器每 30 秒更新一次。
+
+1. 在 [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) 创建应用。
+2. 在应用设置中复制 **Client ID** 和 **Client Secret**。
+3. 使用 OAuth Authorization Code 流程授权 Spotify 账号，申请 `user-read-currently-playing` scope，并用返回的 authorization code 换取 refresh token。
+4. 将三个值作为服务端环境变量设置：
+
+```dotenv
+SPOTIFY_CLIENT_ID=
+SPOTIFY_CLIENT_SECRET=
+SPOTIFY_REFRESH_TOKEN=
+```
+
+Client Secret 和 Refresh Token 是机密，只能放在 `.env.local`、Docker Compose 的 `.env` 或部署平台的服务端环境变量中。不要使用 `NEXT_PUBLIC_` 前缀。Spotify 没有播放歌曲时，卡片显示空闲状态。Docker Compose 部署会把这三个变量传入应用容器。
+
+### 5. 在线文章管理
 
 通过 GitHub OAuth 实现身份认证，并使用 GitHub API 管理文章。
 
