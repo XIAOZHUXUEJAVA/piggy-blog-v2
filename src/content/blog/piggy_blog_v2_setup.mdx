@@ -41,7 +41,6 @@ Copy-Item .env.example .env.local
 | `BLOG_BIND_ADDRESS` | Docker Compose 发布到宿主机的监听地址 | 使用 Docker Compose 时可选 |
 | `BLOG_PORT` | Docker Compose 映射到宿主机的端口 | 使用 Docker Compose 时可选 |
 | `GITHUB_ACTIVITY_TOKEN` | 读取 GitHub 贡献日历和公开仓库数量 | 想展示 GitHub 动态时 |
-| `SPOTIFY_CLIENT_ID`、`SPOTIFY_CLIENT_SECRET`、`SPOTIFY_REFRESH_TOKEN` | 获取 Spotify 当前播放歌曲和进度 | 想展示正在播放卡片时 |
 | `NEXT_PUBLIC_GISCUS_REPO_ID` | Giscus 评论仓库的数字 ID | 想启用评论时 |
 | `NEXT_PUBLIC_GISCUS_CATEGORY` | Giscus Discussion 分类名称 | 想启用评论时 |
 | `NEXT_PUBLIC_GISCUS_CATEGORY_ID` | Giscus Discussion 分类 ID | 想启用评论时 |
@@ -73,25 +72,7 @@ GITHUB_ACTIVITY_TOKEN=github_pat_...
 
 令牌只在服务端使用，不要添加 `NEXT_PUBLIC_` 前缀，也不要提交 `.env.local`。如果贡献卡片仍显示不可用状态，检查令牌是否过期、GitHub 用户名是否正确，以及部署环境是否设置了这个变量。
 
-## 4. 配置 Spotify 正在播放
-
-关于页「屏幕之外」卡片通过 Spotify Web API 显示当前歌曲、歌手、专辑封面和播放进度，每 30 秒更新一次。当前没有播放歌曲时会显示空闲状态。
-
-1. 登录 [Spotify Developer Dashboard](https://developer.spotify.com/dashboard)，创建一个应用。
-2. 打开应用设置，复制 **Client ID** 和 **Client Secret**。
-3. 使用 Spotify OAuth Authorization Code 流程授权你的 Spotify 账号，并申请 `user-read-currently-playing` scope。
-4. 使用授权回调返回的 authorization code 调用 Spotify Token API，换取 `refresh_token`。
-5. 将三项凭据放入 `.env.local`：
-
-```dotenv
-SPOTIFY_CLIENT_ID=应用的ClientID
-SPOTIFY_CLIENT_SECRET=应用的ClientSecret
-SPOTIFY_REFRESH_TOKEN=OAuth返回的RefreshToken
-```
-
-Client Secret 和 Refresh Token 只能用于服务端，不能添加 `NEXT_PUBLIC_` 前缀或提交到 Git。Docker Compose 部署时把这三项放进项目根目录 `.env`，Compose 会将它们传入容器。Netlify 部署时将它们添加为服务端环境变量，然后重新部署。
-
-## 5. 配置 Giscus 评论
+## 4. 配置 Giscus 评论
 
 Giscus 使用 GitHub Discussions 保存评论。项目目前将评论仓库名称固定为 `XIAOZHUXUEJAVA/piggy-blog-v2`，环境变量提供该仓库的 ID 和 Discussion 分类信息。
 
@@ -121,7 +102,7 @@ NEXT_PUBLIC_GISCUS_CATEGORY_ID=分类的data-category-id
 
 如果你部署的是自己 fork 的仓库，除了重新从 Giscus 页面获取上述 ID 和分类名称，还要将 `src/components/blog/ArticleComments.tsx` 中的仓库名称改为自己的 `用户名/仓库名`。
 
-## 6. 配置 Upstash 阅读量统计
+## 5. 配置 Upstash 阅读量统计
 
 文章和站点阅读量保存在 Upstash Redis 中。没有配置 Redis 时，博客仍然可以浏览，但阅读量接口不可用。
 
@@ -137,7 +118,7 @@ UPSTASH_REDIS_REST_TOKEN=你的REST访问令牌
 
 URL 与 Token 必须来自同一个数据库。Token 是服务端凭证，不要公开或提交到 Git。项目在开发环境和生产环境使用不同的 Redis 键前缀，方便本地测试而不混淆线上统计。
 
-## 7. 配置在线文章编辑
+## 6. 配置在线文章编辑
 
 在线编辑页面位于 `/admin`。登录使用 GitHub OAuth，保存或发布文章时由服务端调用 GitHub API，将 MDX 文件提交到仓库。需要配置五个变量。
 
@@ -209,7 +190,7 @@ BLOG_GITHUB_TOKEN=github_pat_...
 
 配置好全部变量并重新启动或重新部署后，打开 `/admin`，使用被允许的 GitHub 账号登录。OAuth 应用、`AUTH_URL` 的域名以及 GitHub 中登记的 callback URL 必须彼此一致。
 
-## 8. Docker Compose 的地址和端口
+## 7. Docker Compose 的地址和端口
 
 `BLOG_BIND_ADDRESS` 和 `BLOG_PORT` 只控制 Docker Compose 如何将容器的 3000 端口映射到宿主机，不是 Next.js 应用内部端口的配置。
 
@@ -230,29 +211,24 @@ docker compose up --build -d --wait
 
 访问 `http://localhost:3000`，若修改了 `BLOG_PORT`，则使用修改后的宿主机端口。更新 `NEXT_PUBLIC_GISCUS_*` 后需要重新构建镜像，因为这些值在构建阶段写入前端资源。
 
-## 9. Netlify 部署
+## 8. Netlify 部署
 
 1. 将项目推送到 GitHub，并在 Netlify 中导入对应仓库。
 2. 使用项目的构建命令 `pnpm build`。仓库已经包含 Netlify Next.js 适配配置。
 3. 在站点的 **Project configuration → Environment variables** 中添加需要启用功能对应的变量。
 4. `NEXT_PUBLIC_GISCUS_REPO_ID`、`NEXT_PUBLIC_GISCUS_CATEGORY` 和 `NEXT_PUBLIC_GISCUS_CATEGORY_ID` 需要提供给构建环境。
-5. 服务端使用的 `GITHUB_ACTIVITY_TOKEN`、Spotify 三项变量、Upstash 两项变量和在线编辑的服务端凭证，也要添加到 Netlify 部署环境。
+5. 服务端使用的 `GITHUB_ACTIVITY_TOKEN`、Upstash 两项变量和在线编辑的服务端凭证，也要添加到 Netlify 部署环境。
 6. 发布后检查 `/admin` 和站点域名对应的 OAuth callback URL。添加或更改变量后，触发一次新的部署以应用配置。
 
 在 Netlify 为多个部署上下文分别设置变量时，确保实际部署使用的 Production、Deploy Previews 或 Branch deploy 环境包含相应配置。`AUTH_URL` 应填写预期登录使用的规范站点地址。
 
-## 10. 变量清单模板
+## 9. 变量清单模板
 
 下面是本地 `.env.local` 的可选配置模板。将不使用的功能留空即可：
 
 ```dotenv
 # GitHub 动态
 GITHUB_ACTIVITY_TOKEN=
-
-# Spotify 正在播放
-SPOTIFY_CLIENT_ID=
-SPOTIFY_CLIENT_SECRET=
-SPOTIFY_REFRESH_TOKEN=
 
 # Giscus 评论，构建时读取
 NEXT_PUBLIC_GISCUS_REPO_ID=
@@ -280,7 +256,7 @@ BLOG_PORT=3000
 
 `.env.local` 和 `.env` 已列入忽略规则，不要把包含真实令牌或密钥的文件提交到仓库。部署平台中也应将机密标记为 Secret，并限制仅必要的构建或运行环境可见。
 
-## 11. 常见问题
+## 10. 常见问题
 
 ### 评论区没有出现
 
@@ -298,7 +274,7 @@ BLOG_PORT=3000
 
 检查 OAuth App callback URL 是否与当前站点完全一致，`AUTH_URL` 是否为该站点根地址，并确认登录账号 ID 在 `src/auth.ts` 中获准。发布失败时再检查 `BLOG_GITHUB_TOKEN` 是否对正确仓库有 Contents 的读写权限，以及仓库和分支配置是否正确。
 
-## 12. 直接通过 Git 发布文章
+## 11. 直接通过 Git 发布文章
 
 文章管理页面不是唯一的写作方式。将 MDX 文件直接放入 `src/content/blog/` 即可，文件名会成为文章 URL 的 slug。例如 `src/content/blog/my-first-post.mdx` 对应 `/blog/my-first-post`。
 

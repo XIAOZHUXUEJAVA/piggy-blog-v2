@@ -9,9 +9,9 @@ import {
 } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import CareerTechIcon from '@/components/career/CareerTechIcon';
-import SpotifyNowPlaying from './SpotifyNowPlaying';
 import { LifeClock } from './AboutTerminalLive';
 import CruiserMotorcycle from './CruiserMotorcycle';
+import MusicPlayer from './MusicPlayer';
 import SceneryImage from './SceneryImage';
 import styles from './AboutPage.module.css';
 
@@ -152,23 +152,14 @@ function ProjectsScene({ copy }: { copy: SceneCopy }) {
   );
 }
 
-function LifeScene({ copy }: { copy: SceneCopy }) {
+function LifeScene({ shuffleLabel }: { shuffleLabel: string }) {
   return (
-    <div className={`${styles.scene} ${styles.lifeScene}`} aria-hidden="true">
-      <div className={styles.motorcycleCard}>
+    <div className={`${styles.scene} ${styles.lifeScene}`}>
+      <div className={styles.motorcycleCard} aria-hidden="true">
         <span className={styles.motorcycleLabel}>OUT FOR A RIDE</span>
         <CruiserMotorcycle />
       </div>
-      <div className={styles.musicPlayer}>
-        <SpotifyNowPlaying
-          checking={copy.checkingSpotify}
-          notConfigured={copy.spotifyNotConfigured}
-          notPlaying={copy.notPlaying}
-          nowPlaying={copy.nowPlaying}
-          paused={copy.paused}
-          unavailable={copy.spotifyUnavailable}
-        />
-      </div>
+      <MusicPlayer shuffleLabel={shuffleLabel} />
       <LifeClock />
     </div>
   );
@@ -230,7 +221,7 @@ export default async function AboutShowcase() {
       title: t('lifeTitle'),
       description: t('lifeDescription'),
       summary: t('lifeSummary'),
-      Scene: <LifeScene copy={copy} />,
+      Scene: <LifeScene shuffleLabel={t('shuffleTrack')} />,
       tone: styles.toneClay,
       animated: true,
     },

@@ -45,7 +45,7 @@ export default function AboutMotion({
 
     if (exploreRequest) {
       stage.hidden = false;
-      exploreAnimation.current = stage.animate(
+      const animation = stage.animate(
         [
           { opacity: 0, transform: 'translateY(28px)' },
           { opacity: 1, transform: 'translateY(0)' },
@@ -56,8 +56,10 @@ export default function AboutMotion({
           fill: 'both',
         }
       );
+      exploreAnimation.current = animation;
+      animation.onfinish = () => animation.cancel();
     } else {
-      exploreAnimation.current = stage.animate(
+      const animation = stage.animate(
         [
           { opacity: 1, transform: 'translateY(0)' },
           { opacity: 0, transform: 'translateY(-20px)' },
@@ -68,11 +70,13 @@ export default function AboutMotion({
           fill: 'both',
         }
       );
-      exploreAnimation.current.onfinish = () => {
+      exploreAnimation.current = animation;
+      animation.onfinish = () => {
         stage.hidden = true;
         stage.querySelectorAll('[data-about-revealed]').forEach((element) => {
           element.removeAttribute('data-about-revealed');
         });
+        animation.cancel();
       };
     }
 
