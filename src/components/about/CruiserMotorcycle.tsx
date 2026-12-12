@@ -18,6 +18,23 @@ function CruiserWheel({ x, radius }: { x: number; radius: number }) {
       ))}
       <circle r={radius - 11} fill="#22282c" stroke="url(#cruiser-chrome)" strokeWidth="2.5" />
       <circle r={radius - 15} stroke="#565e61" strokeWidth="1.2" />
+      <circle r={radius - 20} fill="none" stroke="#d0d2c4" strokeWidth="1.1" opacity="0.76" />
+      <circle r={radius - 24} fill="none" stroke="#67736c" strokeWidth="0.8" opacity="0.8" />
+      {Array.from({ length: 12 }, (_, index) => {
+        const angle = (index * Math.PI) / 6;
+        const perforationRadius = radius - 28;
+        return (
+          <circle
+            key={`rotor-${index}`}
+            cx={perforationRadius * Math.cos(angle)}
+            cy={perforationRadius * Math.sin(angle)}
+            r="1.15"
+            fill="#d0d2c4"
+            fillOpacity="0.82"
+            stroke="none"
+          />
+        );
+      })}
       <g className={styles.cruiserSpokes}>
         {Array.from({ length: 8 }, (_, index) => (
           <g key={index} transform={`rotate(${index * 45})`}>
@@ -55,7 +72,7 @@ export default function CruiserMotorcycle() {
   const trousers = 'M177 94c-11 3-15 13-4 19 14 6 36 7 63 11l11 3c5 8 9 25 14 41l15-2-9-47c-1-6-6-11-15-13l-50-10Z';
 
   return (
-    <svg className={styles.cruiserIllustration} viewBox="0 -18 420 273" fill="none" aria-hidden="true">
+    <svg className={styles.cruiserIllustration} viewBox="36 -12 360 260" fill="none" aria-hidden="true">
       <defs>
         <linearGradient id="cruiser-tank" x1="236" y1="69" x2="247" y2="117" gradientUnits="userSpaceOnUse">
           <stop stopColor="#7b827b" />
@@ -158,11 +175,16 @@ export default function CruiserMotorcycle() {
           <path d="m-0.6 0.6 1.8-1.8M0 1.8 1.8 0m-0.6 2.4L3 0.6" stroke="#ccd5c5" strokeWidth="0.25" opacity="0.1" />
         </pattern>
       </defs>
+
       <ellipse cx="212" cy="242" rx="176" ry="5" fill="currentColor" opacity="0.07" />
-      <g stroke="#263136" strokeLinecap="round" strokeLinejoin="round">
+      <g transform="translate(12.9 0) scale(0.94 1)" stroke="#263136" strokeLinecap="round" strokeLinejoin="round">
         <path d="M31 241h359" stroke="currentColor" opacity="0.12" />
-        <CruiserWheel x={100} radius={54} />
-        <CruiserWheel x={331} radius={55} />
+        <g transform="translate(100 0) scale(1.06383 1) translate(-100 0)">
+          <CruiserWheel x={100} radius={54} />
+        </g>
+        <g transform="translate(331 0) scale(1.06383 1) translate(-331 0)">
+          <CruiserWheel x={331} radius={55} />
+        </g>
         {/* Primary drive housing joins the rear frame bay to the crankcase, behind the frame tubes. */}
         <path
           d="M148 171c6-10 18-14 31-11l25 7 16 11-6 13-21 6-43-5c-10-2-12-12-2-21Z"
@@ -360,6 +382,9 @@ export default function CruiserMotorcycle() {
         <path d="M207 96c17-14 34-22 54-22 7 0 12 1 15 5" stroke="#adb4a2" strokeWidth="1.3" />
         <path d="M211 100c13-11 28-17 44-19" stroke="#83978a" strokeWidth="4" opacity="0.16" />
         <path d="M210 108c13 3 31 4 46 1" stroke="#61726b" strokeWidth="1.2" />
+        <path d="M211 105c13 2 29 3 44 0" stroke="#c2a36b" strokeWidth="0.8" opacity="0.82" />
+        <path d="m258 90 4-2 4 2v4c-1 2-2.5 3.5-4 4-1.5-.5-3-2-4-4Z" fill="#a98b58" fillOpacity="0.62" stroke="#ddc996" strokeWidth="0.65" />
+        <path d="m259.5 91 2.5-1.2 2.5 1.2v2.4c-.7 1.2-1.5 2.1-2.5 2.5-1-.4-1.8-1.3-2.5-2.5Z" fill="none" stroke="#e4d4ad" strokeWidth="0.55" />
         <ellipse
           cx="247"
           cy="72"
@@ -521,7 +546,8 @@ export default function CruiserMotorcycle() {
         <path d="m201 34 12 8-4 4-10-7Z" fill="#806a4d" fillOpacity="0.45" stroke="none" />
         <path d="m194 41 6-4 10 9 4-1 1 7-10-3-9-5Z" fill="#3d573c" stroke="#344a32" strokeWidth="1" />
         <path d="m197 40 9 6 6 1" stroke="#a0af86" strokeWidth="0.8" />
-        {/* Rounded enamel shell, smoked visor, rubber edging and a ventilated chin bar. */}
+        {/* A slightly smaller helmet brings the rider back in proportion with the wheels. */}
+        <g transform="translate(21 1.8) scale(0.9)">
         <path
           d="M188 17c-1-15 9-25 23-25 15-1 26 10 26 23l-2 9c-3 7-8 12-16 14l-18-3c-8-3-12-9-13-18Z"
           fill="url(#cruiser-helmet)"
@@ -558,6 +584,7 @@ export default function CruiserMotorcycle() {
         <path d="m196 23 3 2m-2-6 3 1" stroke="#9b9f7e" strokeWidth="0.8" />
         <path d="m203 35 5 8 7 1 5-6" stroke="#374b3b" strokeWidth="1.8" />
         <path d="m209 41 5 1-1 3-4-1Z" fill="url(#cruiser-chrome)" stroke="#4e604b" strokeWidth="0.6" />
+        </g>
       </g>
     </svg>
   );
