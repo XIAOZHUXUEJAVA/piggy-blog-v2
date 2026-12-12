@@ -3,7 +3,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { articleMdxComponents } from '@/components/blog/articleMdxComponents';
-import styles from './Admin.module.css';
+import admin from './Admin.module.css';
+import styles from './ArticleEditor.module.css';
 
 type PreviewResult = { content: ReactNode } | { error: unknown };
 
@@ -28,10 +29,10 @@ export default function ArticlePreview({ source }: { source: string }) {
 
   return (
     <div className={`paper-reading ${styles.preview}`}>
-      {!source.trim() ? <p className={styles.description}>{t('emptyPreview')}</p>
-        : !result ? <p role="status" className={styles.description}>{t('loadingPreview')}</p>
+      {!source.trim() ? <p className={admin.description}>{t('emptyPreview')}</p>
+        : !result ? <p role="status" className={admin.description}>{t('loadingPreview')}</p>
         : 'error' in result ? (
-          <p role="alert" className={styles.notice}>
+          <p role="alert" className={admin.notice}>
             {result.error instanceof Error && result.error.name === 'UnsupportedArticleMdx'
               ? errors('unsupportedMdx')
               : errors('compileFailed', { details: result.error instanceof Error ? result.error.message : '' })}

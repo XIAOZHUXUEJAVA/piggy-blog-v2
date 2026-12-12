@@ -3,7 +3,8 @@
 import { Description, Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
 import { NotebookPen, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import styles from './Admin.module.css';
+import admin from './Admin.module.css';
+import styles from './ArticleEditorConfirmation.module.css';
 
 export type Confirmation = {
   label: string;
@@ -33,7 +34,7 @@ export default function ArticleEditorConfirmation({ confirmation, onClose, onCon
                 </span>
                 <DialogTitle className={styles.draftTitle}>{t(confirmation.deleteTitle ? 'deleteTitle' : 'replaceTitle')}</DialogTitle>
               </div>
-              <Description className={styles.description}>
+              <Description className={`${admin.description} ${styles.draftDescription}`}>
                 {confirmation.deleteTitle
                   ? t('deleteDescription', { title: confirmation.deleteTitle })
                   : t('replaceDescription')}
@@ -42,7 +43,7 @@ export default function ArticleEditorConfirmation({ confirmation, onClose, onCon
                 <button type="button" className="paper-button" data-autofocus onClick={onClose}>
                   {t(confirmation.deleteTitle ? 'cancel' : 'keepDraft')}
                 </button>
-                <button type="button" className={`paper-button ${confirmation.deleteTitle ? styles.danger : styles.primary}`}
+                <button type="button" className={`paper-button ${confirmation.deleteTitle ? styles.danger : admin.primary}`}
                   onClick={() => onConfirm(confirmation.run)}>
                   {confirmation.label}
                 </button>

@@ -93,7 +93,7 @@ export default function AboutMotion({
 
   return (
     <AboutExploreContext value={{ reveal: revealExplore, hide: hideExplore }}>
-      <div ref={root} className={className}>
+      <div ref={root} className={className} data-about-collapsed={exploreRequest ? undefined : ''}>
         {children}
         <div ref={explore}>
           <div ref={exploreStage} hidden={!exploreRequest}>

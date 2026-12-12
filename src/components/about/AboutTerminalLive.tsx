@@ -6,7 +6,9 @@ import { Clock3 } from 'lucide-react';
 import { lifeClock } from '@/utils/lifeClock';
 import { TypingAnimation } from '@/components/ui/typing-animation';
 import { AboutExploreContext } from './AboutMotion';
-import styles from './AboutPage.module.css';
+import showcase from './AboutShowcase.module.css';
+import styles from './AboutTerminal.module.css';
+import clockStyles from './LifeClock.module.css';
 
 const clockFormat = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Asia/Shanghai',
@@ -188,24 +190,24 @@ export function LifeClock() {
   const time = clock?.time ?? '--:--:--';
 
   return (
-    <div ref={root} className={styles.focusWidget}>
-      <div className={styles.clockHeading}>
+    <div ref={root} className={`${showcase.scenePanel} ${clockStyles.focusWidget}`}>
+      <div className={clockStyles.clockHeading}>
         <span>
           <Clock3 size={12} /> {t('focus')}
         </span>
-        <span className={styles.clockTimezone}>UTC+8</span>
+        <span className={clockStyles.clockTimezone}>UTC+8</span>
       </div>
-      <strong className={styles.liveClock}>
+      <strong className={clockStyles.liveClock}>
         <time dateTime={now?.toISOString()}>
           {time.slice(0, 5)}
-          <span className={styles.clockSeconds}>:{time.slice(6)}</span>
+          <span className={clockStyles.clockSeconds}>:{time.slice(6)}</span>
         </time>
       </strong>
-      <div className={styles.clockFooter}>
+      <div className={clockStyles.clockFooter}>
         <small>
           <i /> {clock ? t(clock.isWeekend ? 'resting' : 'working') : '…'}
         </small>
-        <span className={styles.clockTicks} aria-hidden="true">
+        <span className={clockStyles.clockTicks} aria-hidden="true">
           <i />
           <i />
           <i />

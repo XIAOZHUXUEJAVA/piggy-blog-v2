@@ -1,0 +1,79 @@
+.terminalHeading {
+  padding: 0.95rem var(--homepage-gutter) 0.85rem;
+}
+
+.terminalTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+
+.terminalTitle h2 {
+  min-width: 0;
+}
+
+.command {
+  display: block;
+  color: var(--paper-muted);
+  font: 400 0.8rem/1.55 var(--font-site);
+  overflow-wrap: anywhere;
+}
+
+.command > span:first-child {
+  color: var(--paper-accent-hover);
+  font-weight: 600;
+}
+
+.archiveLink {
+  composes: handwrittenUnderline from './PaperSurface.module.css';
+  color: var(--paper-muted);
+  font-size: 0.75rem;
+}
+
+.terminalOutput {
+  padding: 0.35rem var(--homepage-gutter) 0.75rem;
+}
+
+.archiveLink,
+.terminalOutput {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition:
+    opacity 600ms ease,
+    transform 600ms ease,
+    visibility 0s;
+}
+
+.archiveLink[data-ready='true'],
+.terminalOutput[data-ready='true'] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.outputPath {
+  margin-block-end: 0.45rem;
+  color: var(--paper-accent-hover);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.archiveLink:focus-visible {
+  outline: 2px solid var(--paper-accent);
+  outline-offset: 4px;
+}
+
+.archiveLink:hover {
+  color: var(--paper-accent-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .archiveLink,
+  .terminalOutput {
+    transform: none;
+    transition: none;
+  }
+}

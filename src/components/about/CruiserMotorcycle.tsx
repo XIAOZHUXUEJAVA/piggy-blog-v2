@@ -1,4 +1,4 @@
-import styles from './AboutPage.module.css';
+import styles from './CruiserMotorcycle.module.css';
 
 function CruiserWheel({ x, radius }: { x: number; radius: number }) {
   return (

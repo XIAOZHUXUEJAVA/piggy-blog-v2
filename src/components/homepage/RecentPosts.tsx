@@ -7,7 +7,8 @@ import { useTranslations } from 'next-intl';
 import Link from '@/components/ui/Link';
 import { TypingAnimation } from '@/components/ui/typing-animation';
 import { tagPath } from '@/utils/article-paths';
-import styles from './PaperSurface.module.css';
+import terminal from './HomeTerminal.module.css';
+import styles from './RecentPosts.module.css';
 
 const recentPostLimit = 5;
 
@@ -20,24 +21,24 @@ export default function RecentPosts({ posts, topics }: { posts: PostSummary[]; t
   return (
     <div className={styles.recentSection}>
       <section className={styles.terminalPane} aria-labelledby="recent-posts-title">
-        <header className={styles.terminalHeading}>
-          <div className={styles.terminalTitle}>
+        <header className={terminal.terminalHeading}>
+          <div className={terminal.terminalTitle}>
             <h2 id="recent-posts-title">
               <span className="sr-only">{t('recentPosts')}</span>
-              <code className={styles.command} aria-hidden="true">
+              <code className={terminal.command} aria-hidden="true">
                 <span>$ </span>
                 <TypingAnimation duration={40} delay={200} onComplete={() => setPostsReady(true)}>
                   {`ls -1t ~/blog | head -n ${recentPostLimit}`}
                 </TypingAnimation>
               </code>
             </h2>
-            <Link href="/archive" className={styles.archiveLink} data-ready={postsReady} aria-hidden={!postsReady}>
+            <Link href="/archive" className={terminal.archiveLink} data-ready={postsReady} aria-hidden={!postsReady}>
               {t('discoverAllPosts')} <span aria-hidden="true">→</span>
             </Link>
           </div>
         </header>
-        <div className={styles.terminalOutput} data-ready={postsReady} aria-hidden={!postsReady}>
-          <p className={styles.outputPath}>~/blog</p>
+        <div className={terminal.terminalOutput} data-ready={postsReady} aria-hidden={!postsReady}>
+          <p className={terminal.outputPath}>~/blog</p>
           {recentPosts.length > 0 ? (
             <ol className={styles.recentList} role="list">
               {recentPosts.map((post) => (
@@ -59,24 +60,24 @@ export default function RecentPosts({ posts, topics }: { posts: PostSummary[]; t
       </section>
 
       <nav className={styles.terminalPane} aria-labelledby="home-topics-title">
-        <header className={styles.terminalHeading}>
-          <div className={styles.terminalTitle}>
+        <header className={terminal.terminalHeading}>
+          <div className={terminal.terminalTitle}>
             <h2 id="home-topics-title">
               <span className="sr-only">{t('browseTopics')}</span>
-              <code className={styles.command} aria-hidden="true">
+              <code className={terminal.command} aria-hidden="true">
                 <span>$ </span>
                 <TypingAnimation duration={60} delay={350} onComplete={() => setTopicsReady(true)}>
                   {'ls -F ~/tags'}
                 </TypingAnimation>
               </code>
             </h2>
-            <Link href="/archive" className={styles.archiveLink} data-ready={topicsReady} aria-hidden={!topicsReady}>
+            <Link href="/archive" className={terminal.archiveLink} data-ready={topicsReady} aria-hidden={!topicsReady}>
               {t('discoverAllTags')} <span aria-hidden="true">→</span>
             </Link>
           </div>
         </header>
-        <div className={styles.terminalOutput} data-ready={topicsReady} aria-hidden={!topicsReady}>
-          <p className={styles.outputPath}>~/tags</p>
+        <div className={terminal.terminalOutput} data-ready={topicsReady} aria-hidden={!topicsReady}>
+          <p className={terminal.outputPath}>~/tags</p>
           {topics.length > 0 ? (
             <ul className={styles.topicLinks} role="list">
               {topics.map((tag) => (

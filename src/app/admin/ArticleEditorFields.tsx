@@ -5,7 +5,8 @@ import { Eye, NotebookPen, Pencil, Send, Trash2 } from 'lucide-react';
 import type { FormEvent } from 'react';
 import type { ArticleDraft } from '@/data/admin-article';
 import ArticlePreview from './ArticlePreview';
-import styles from './Admin.module.css';
+import admin from './Admin.module.css';
+import styles from './ArticleEditor.module.css';
 
 type EditableField = keyof Omit<ArticleDraft, 'sha' | 'frontmatter'>;
 
@@ -87,7 +88,7 @@ export default function ArticleEditorFields({
             value={draft.body} onChange={(event) => update('body', event.target.value)} />
           {preview && <ArticlePreview source={draft.body} />}
         </div>
-        {error && <p role="alert" className={styles.notice}>{error}</p>}
+        {error && <p role="alert" className={admin.notice}>{error}</p>}
         <div className={styles.publishRow}>
           {draft.sha && (
             <button type="button" disabled={!canCommit} className={`paper-button ${styles.deleteButton}`} onClick={onDelete}>
@@ -97,7 +98,7 @@ export default function ArticleEditorFields({
           )}
           <div className={styles.saveActions}>
             <button type="submit" value={isDraft ? 'draft' : 'publish'} disabled={!canCommit}
-              className={`paper-button ${styles.primary}`}>
+              className={`paper-button ${admin.primary}`}>
               {isDraft ? <NotebookPen size={16} aria-hidden="true" /> : <Send size={16} aria-hidden="true" />}
               {t(busy ? 'busy' : isDraft ? 'saveDraft' : 'publish')}
             </button>

@@ -14,7 +14,7 @@ import ArticlePublicationStatus from './ArticlePublicationStatus';
 import { articleDraftStorage, hasDraftChanges, type StoredArticleDraft } from './article-draft-storage';
 import RepositoryFileTree from './RepositoryFileTree';
 import { watchArticleDeployment, type ArticleDeploymentOutcome } from './watch-article-deployment';
-import styles from './Admin.module.css';
+import styles from './ArticleEditor.module.css';
 
 function emptyDraft(): ArticleDraft {
   const parts = new Intl.DateTimeFormat('en', {

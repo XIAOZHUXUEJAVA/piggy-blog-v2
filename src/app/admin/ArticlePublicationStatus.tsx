@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { getPathname } from '@/i18n/navigation';
 import type { SiteLocale } from '@/i18n/routing';
 import type { ArticleChange } from '@/data/admin-article';
-import styles from './Admin.module.css';
+import styles from './ArticlePublicationStatus.module.css';
 
 const deploysUrl = 'https://app.netlify.com/projects/xiaozhulzq/deploys';
 

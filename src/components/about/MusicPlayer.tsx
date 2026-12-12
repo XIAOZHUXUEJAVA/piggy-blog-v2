@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { ChevronRight, Headphones, Music2, Pause, Play, Shuffle } from 'lucide-react';
+import { Headphones, Pause, Play, Shuffle, SkipBack, SkipForward } from 'lucide-react';
 import Turntable from './Turntable';
 import { trackLyrics } from './trackLyrics';
-import styles from './AboutPage.module.css';
+import showcase from './AboutShowcase.module.css';
+import styles from './MusicPlayer.module.css';
 
 const tracks = [
   { title: 'City of Stars', artist: 'Ryan Gosling & Emma Stone', artwork: 'turntable-artwork.png', duration: 150, lyrics: trackLyrics.cityOfStars },
@@ -121,17 +122,25 @@ function TrackPlayback({ track }: { track: Track }) {
         </div>
       </div>
       <div className={styles.trackProgress} aria-hidden="true">
-        <i style={{ width: `${(elapsed / duration) * 100}%` }} />
-      </div>
-      <div className={styles.trackTimes} aria-hidden="true">
         <span>{formatTime(elapsed)}</span>
+        <span className={styles.progressRail}>
+          <i style={{ width: `${(elapsed / duration) * 100}%` }} />
+        </span>
         <span>{formatTime(duration)}</span>
       </div>
     </div>
   );
 }
 
-export default function MusicPlayer({ shuffleLabel }: { shuffleLabel: string }) {
+export default function MusicPlayer({
+  shuffleLabel,
+  pauseLabel,
+  resumeLabel,
+}: {
+  shuffleLabel: string;
+  pauseLabel: string;
+  resumeLabel: string;
+}) {
   const [trackIndex, setTrackIndex] = useState(0);
   const track = tracks[trackIndex];
 
@@ -141,7 +150,7 @@ export default function MusicPlayer({ shuffleLabel }: { shuffleLabel: string }) 
   }
 
   return (
-    <div className={styles.musicPlayer}>
+    <div className={`${showcase.scenePanel} ${styles.musicPlayer}`}>
       <div className={styles.playerTop} aria-hidden="true">
         <span>
           <Headphones size={12} /> ON REPEAT
@@ -153,25 +162,36 @@ export default function MusicPlayer({ shuffleLabel }: { shuffleLabel: string }) 
         </span>
       </div>
       <span className="sr-only" aria-live="polite" aria-atomic="true">{track.title} · {track.artist}</span>
-      <TrackPlayback key={track.artwork} track={track} />
+      <TrackPlayback key={track.title} track={track} />
       <div className={styles.playerBottom}>
-        <Music2 size={13} aria-hidden="true" />
-        <div aria-hidden="true">
-          <ChevronRight size={14} className={styles.previousTrack} />
-          <span>
-            <Pause size={13} fill="currentColor" className={styles.pauseIcon} />
-            <Play size={13} fill="currentColor" className={styles.playIcon} />
-          </span>
-          <ChevronRight size={14} />
+        <div className={styles.playerControls}>
+          <SkipBack size={16} aria-hidden="true" />
+          <button
+            type="button"
+            className={styles.playbackToggle}
+            data-scene-toggle
+            aria-label={pauseLabel}
+            aria-pressed="false"
+          >
+            <Pause size={13} fill="currentColor" className={showcase.pauseIcon} />
+            <Play size={13} fill="currentColor" className={showcase.playIcon} />
+            <span className="paper-icon-tooltip" aria-hidden="true">
+              <span className={showcase.pauseAction}>{pauseLabel}</span>
+              <span className={showcase.resumeAction}>{resumeLabel}</span>
+            </span>
+          </button>
+          <SkipForward size={16} aria-hidden="true" />
         </div>
         <button
           type="button"
           className={styles.shuffleTrack}
           aria-label={shuffleLabel}
-          title={shuffleLabel}
           onClick={shuffleTrack}
         >
           <Shuffle size={15} aria-hidden="true" />
+          <span className="paper-icon-tooltip paper-icon-tooltip--end" aria-hidden="true">
+            {shuffleLabel}
+          </span>
         </button>
       </div>
     </div>

@@ -18,8 +18,9 @@ export function attachSceneMotion(root) {
           !document.hidden &&
           !preference.matches
       );
-      const button = scene.querySelector('[data-scene-toggle]');
-      button?.setAttribute('aria-pressed', String(paused));
+      scene.querySelectorAll('[data-scene-toggle]').forEach((button) => {
+        button.setAttribute('aria-pressed', String(paused));
+      });
     }
   };
   const reveal = (element) => {

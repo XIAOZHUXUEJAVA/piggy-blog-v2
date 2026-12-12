@@ -1,0 +1,225 @@
+.ideaScene {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--terminal-muted) 20%, transparent) 0.65px,
+    transparent 0.8px
+  );
+  background-size: 18px 18px;
+  border-radius: 0.75rem;
+}
+
+.ideaBoardLabel {
+  position: absolute;
+  top: 22px;
+  right: 4%;
+  left: 4%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--terminal-muted);
+  font-size: 0.5625rem;
+  letter-spacing: 0.12em;
+}
+
+.ideaThread {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: color-mix(in srgb, var(--scene-tone) 50%, var(--line));
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 4 6;
+}
+
+.ideaThreadReveal {
+  stroke: white;
+  stroke-width: 6;
+  stroke-dasharray: 1;
+  animation: idea-thread-draw 9s linear infinite;
+}
+
+.ideaThreadArrow {
+  stroke-dasharray: none;
+  animation: idea-thread-arrow 9s linear infinite;
+}
+
+.ideaNote {
+  position: absolute;
+  width: 43%;
+  border: 1px solid color-mix(in srgb, var(--note-color) 30%, var(--line));
+  border-radius: 2px 3px 14px 3px;
+  background: color-mix(in srgb, var(--note-color) 17%, var(--panel));
+  box-shadow: 2px 7px 13px -8px var(--shadow);
+  padding: 1rem clamp(0.625rem, 1.6vw, 1.125rem);
+  transform: rotate(var(--note-tilt));
+  animation: idea-note-float 9s ease-in-out infinite;
+}
+.ideaSeed {
+  --note-color: #d8b65d;
+  --note-tilt: -5deg;
+  top: 62px;
+  left: 4%;
+  min-height: 132px;
+}
+.ideaTrial {
+  --note-color: #aa94bc;
+  --note-tilt: 5deg;
+  top: 103px;
+  right: 3%;
+  min-height: 145px;
+  animation-delay: -3s;
+}
+.ideaDone {
+  --note-color: #89a778;
+  --note-tilt: -3deg;
+  top: 218px;
+  left: 11%;
+  width: 45%;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+  animation-delay: -6s;
+}
+
+.noteTape {
+  position: absolute;
+  top: -8px;
+  left: 32%;
+  width: 37%;
+  height: 17px;
+  border-right: 1px dashed color-mix(in srgb, var(--note-color) 25%, transparent);
+  border-left: 1px dashed color-mix(in srgb, var(--note-color) 25%, transparent);
+  background: color-mix(in srgb, var(--note-color) 23%, transparent);
+  transform: rotate(3deg);
+}
+
+.noteLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: color-mix(in srgb, var(--note-color) 55%, var(--terminal-text));
+  font-size: clamp(0.4375rem, 0.7vw, 0.5625rem);
+  letter-spacing: 0.06em;
+}
+
+.noteLabel > svg {
+  flex-shrink: 0;
+}
+
+.ideaNote > strong {
+  display: block;
+  margin-top: 0.5rem;
+  font-family: var(--font-site);
+  font-size: clamp(0.8125rem, 1.25vw, 1rem);
+  font-weight: 550;
+  line-height: 1.4;
+}
+
+.ideaNote > p {
+  margin: 0.375rem 0 0;
+  color: var(--terminal-muted);
+  font-family: var(--font-site);
+  font-size: 0.6875rem;
+  line-height: 1.5;
+}
+
+.noteScribble {
+  display: block;
+  width: 56%;
+  height: 6px;
+  margin-top: 0.5rem;
+  border-top: 2px solid color-mix(in srgb, var(--note-color) 70%, transparent);
+  border-radius: 50%;
+  transform: rotate(-3deg);
+}
+
+.noteSketch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  height: 32px;
+  margin-top: 0.625rem;
+  border: 1px solid color-mix(in srgb, var(--note-color) 45%, transparent);
+  border-radius: 3px;
+  padding: 5px;
+}
+
+.noteSketch > i {
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--note-color) 22%, transparent);
+}
+
+.noteSketch > i:first-child {
+  grid-column: 1 / -1;
+}
+
+.noteSketch > span {
+  position: absolute;
+  right: 12%;
+  bottom: -5px;
+  width: 9px;
+  height: 12px;
+  border: 1px solid color-mix(in srgb, var(--note-color) 65%, var(--terminal-text));
+  background: var(--panel);
+  clip-path: polygon(0 0, 100% 65%, 48% 65%, 28% 100%);
+  transform: rotate(-12deg);
+}
+
+.ideaDone > strong {
+  margin-top: 0.25rem;
+}
+.ideaDone > p {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--terminal-green);
+}
+.ideaDone > p > svg {
+  flex-shrink: 0;
+}
+
+@keyframes idea-thread-draw {
+  0%,
+  8% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  64%,
+  88% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  98%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes idea-thread-arrow {
+  0%,
+  63% {
+    opacity: 0;
+  }
+  67%,
+  88% {
+    opacity: 1;
+  }
+  98%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes idea-note-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--note-tilt));
+  }
+  50% {
+    transform: translateY(-5px) rotate(var(--note-tilt));
+  }
+}

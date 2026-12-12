@@ -10,7 +10,8 @@ import {
   monthIndex,
   stackChanges,
 } from '@/utils/career';
-import styles from './CareerPage.module.css';
+import chapterStyles from './CareerChapter.module.css';
+import styles from './CareerHistory.module.css';
 import CareerTechIcon from './CareerTechIcon';
 
 interface Props {
@@ -96,26 +97,26 @@ export default async function CareerHistory({ entries, now, locale }: Props) {
                   </p>
                 ) : (
                   <article
-                    className={styles.chapter}
+                    className={chapterStyles.chapter}
                     aria-labelledby={`${entry.id}-title`}
                     data-career-reveal
                     data-career-delay="100"
                   >
-                    <span className={styles.chapterPaper} aria-hidden="true" />
-                    <header className={styles.chapterHeader}>
-                      <div className={styles.roleHeading}>
-                        <span className={styles.kind}>{t(`kind.${entry.kind}`)}</span>
+                    <span className={chapterStyles.chapterPaper} aria-hidden="true" />
+                    <header className={chapterStyles.chapterHeader}>
+                      <div className={chapterStyles.roleHeading}>
+                        <span className={chapterStyles.kind}>{t(`kind.${entry.kind}`)}</span>
                         <h2 id={`${entry.id}-title`}>{entry.organization[locale]}</h2>
                         <p>{entry.role[locale]}</p>
                       </div>
-                      <div className={styles.tenure}>
+                      <div className={chapterStyles.tenure}>
                         <span>{range}</span>
                         <span aria-hidden="true">·</span>
                         <span>{formatDuration(elapsedMonths(entry, now), locale)}</span>
                       </div>
                     </header>
 
-                    <ul className={styles.highlights}>
+                    <ul className={chapterStyles.highlights}>
                       {entry.highlights.map((highlight) => (
                         <li key={highlight.title.en}>
                           <h3>{highlight.title[locale]}</h3>
@@ -124,19 +125,19 @@ export default async function CareerHistory({ entries, now, locale }: Props) {
                       ))}
                     </ul>
 
-                    <div className={styles.stack}>
-                      <div className={styles.stackHeading}>
+                    <div className={chapterStyles.stack}>
+                      <div className={chapterStyles.stackHeading}>
                         <p>stack diff</p>
                       </div>
-                      <ul className={styles.tools}>
+                      <ul className={chapterStyles.tools}>
                         {(diffs.get(entry.id) || []).map((tool) => (
                           <li
-                            className={tool.added ? styles.toolAdded : styles.toolKept}
+                            className={tool.added ? chapterStyles.toolAdded : chapterStyles.toolKept}
                             key={tool.name}
                             title={t(tool.added ? 'newTool' : 'keptTool')}
                           >
                             <span aria-hidden="true">{tool.added ? '+' : '·'}</span>
-                            <CareerTechIcon name={tool.name} className={styles.techIcon} />
+                            <CareerTechIcon name={tool.name} className={chapterStyles.techIcon} />
                             {tool.name}
                             <span className="sr-only"> ({t(tool.added ? 'newTool' : 'keptTool')})</span>
                           </li>

@@ -10,7 +10,8 @@ import Link from '@/components/ui/Link';
 import GitHubIcon from '@/components/ui/GitHubIcon';
 import { TypingAnimation } from '@/components/ui/typing-animation';
 import siteMetadata from '@/data/siteMetadata';
-import styles from './PaperSurface.module.css';
+import styles from './HomeIntro.module.css';
+import paperStyles from './PaperSurface.module.css';
 
 export default function HomeIntro({
   author,
@@ -67,9 +68,9 @@ export default function HomeIntro({
       <div className={styles.introFooter}>
         <p className={styles.introMotto}>{t('introMotto')}</p>
         <div className={styles.introStats}>
-          <Link href="/archive" className={styles.handwrittenUnderline}>{t('articlesCount', { count: postCount })}</Link>
+          <Link href="/archive" className={paperStyles.handwrittenUnderline}>{t('articlesCount', { count: postCount })}</Link>
           <span aria-hidden="true">·</span>
-          <Link href="/archive" className={styles.handwrittenUnderline}>{t('topicsCount', { count: topicCount })}</Link>
+          <Link href="/archive" className={paperStyles.handwrittenUnderline}>{t('topicsCount', { count: topicCount })}</Link>
         </div>
 
         <nav className={styles.introSocials} aria-label={t('introSocials')}>

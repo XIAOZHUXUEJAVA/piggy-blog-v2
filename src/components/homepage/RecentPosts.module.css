@@ -1,0 +1,155 @@
+.recentSection {
+  --branch: color-mix(in srgb, var(--paper-muted) 36%, transparent);
+  display: grid;
+  font-family: var(--font-site);
+}
+
+.terminalPane {
+  min-width: 0;
+}
+
+.terminalPane + .terminalPane {
+  border-block-start: 1px solid var(--paper-line-hover);
+}
+
+.recentList > li {
+  position: relative;
+  padding-inline-start: 1.2rem;
+}
+
+.recentList > li::before,
+.recentList > li::after {
+  position: absolute;
+  inset-inline-start: 0.4rem;
+  content: '';
+  pointer-events: none;
+}
+
+.recentList > li::before {
+  inset-block: 0;
+  border-inline-start: 1px solid var(--branch);
+}
+
+.recentList > li:last-child::before {
+  height: 1.25rem;
+}
+
+.recentList > li::after {
+  inset-block-start: 1.25rem;
+  width: 0.65rem;
+  border-block-start: 1px solid var(--branch);
+}
+
+.recentList,
+.topicLinks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recentRow,
+.topicLink {
+  min-block-size: 2.5rem;
+  border-radius: 4px;
+}
+
+.recentRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 0.65rem;
+  padding: 0.55rem 0.4rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.recentRow svg {
+  align-self: start;
+  margin-block-start: 0.18em;
+  color: var(--paper-muted);
+}
+
+.rowTitle {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rowDate {
+  color: var(--paper-muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.topicLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.75rem;
+}
+
+.topicLinks > li {
+  flex: none;
+  max-width: 100%;
+}
+
+.topicLink {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.4rem;
+  color: var(--paper-ink);
+  font-size: 0.86rem;
+  white-space: nowrap;
+}
+
+.topicLink > span {
+  white-space: nowrap;
+}
+
+.topicLink svg {
+  flex: none;
+  color: var(--paper-accent-hover);
+}
+
+.topicLink > span > span {
+  color: var(--paper-muted);
+}
+
+.recentRow:hover,
+.topicLink:hover {
+  background: var(--paper-inset);
+  color: var(--paper-accent-hover);
+}
+
+.emptyState {
+  color: var(--paper-muted);
+  padding-block: 2rem;
+}
+
+.recentRow:focus-visible,
+.topicLink:focus-visible {
+  outline: 2px solid var(--paper-accent);
+  outline-offset: 4px;
+}
+
+@media (min-width: 64rem) {
+  .recentSection {
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 34%);
+  }
+
+  .terminalPane + .terminalPane {
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--paper-line-hover);
+  }
+}
+
+@media (max-width: 36rem) {
+  .recentRow {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 0.15rem;
+  }
+
+  .rowDate {
+    grid-column: 2;
+  }
+}

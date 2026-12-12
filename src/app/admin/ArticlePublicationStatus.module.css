@@ -1,0 +1,37 @@
+.publication {
+  margin-top: 1.25rem;
+  border: 1px dashed var(--paper-line-hover);
+  border-radius: 0.5rem;
+  padding: 0.875rem 1rem;
+  background: var(--paper-inset);
+  color: var(--paper-accent-hover);
+  font-size: 0.875rem;
+}
+
+.publication p,
+.publication a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.publication p > svg {
+  flex-shrink: 0;
+}
+
+.publicationLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin-top: 0.375rem;
+}
+
+.publication a {
+  text-decoration: underline;
+  text-decoration-color: var(--control-border);
+  text-underline-offset: 0.25em;
+}
+
+.publication a:hover {
+  text-decoration-color: currentColor;
+}

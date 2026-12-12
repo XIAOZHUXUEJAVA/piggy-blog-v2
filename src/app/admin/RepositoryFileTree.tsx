@@ -5,7 +5,9 @@ import { ChevronRight, FileText, Folder, FolderOpen, Search } from 'lucide-react
 import { useTranslations } from 'next-intl';
 import treeStyles from '@/components/archive/ArchiveFileTree.module.css';
 import type { RepositoryArticle } from '@/data/admin-article';
-import styles from './Admin.module.css';
+import admin from './Admin.module.css';
+import editorStyles from './ArticleEditor.module.css';
+import styles from './RepositoryFileTree.module.css';
 
 type Directory = {
   folders: Map<string, Directory>;
@@ -128,7 +130,7 @@ export default function RepositoryFileTree({ articles, error, ...actions }: Prop
           <span className="sr-only">{t('search')}</span>
           <Search size={15} aria-hidden="true" />
           <input
-            className={styles.control}
+            className={editorStyles.control}
             type="search"
             placeholder={t('placeholder')}
             value={search}
@@ -136,7 +138,7 @@ export default function RepositoryFileTree({ articles, error, ...actions }: Prop
           />
         </label>
       )}
-      {error && <p role="alert" className={styles.notice}>{error}</p>}
+      {error && <p role="alert" className={admin.notice}>{error}</p>}
       {hasArticles ? (
         <div className={`${treeStyles.tree} ${styles.repositoryList}`}>
           <p className={treeStyles.root}>~/blog</p>

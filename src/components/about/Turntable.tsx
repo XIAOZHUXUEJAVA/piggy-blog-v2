@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { useState, type CSSProperties, type SyntheticEvent } from 'react';
-import styles from './AboutPage.module.css';
+import styles from './Turntable.module.css';
 
 function artworkColor(image: HTMLImageElement) {
   const canvas = document.createElement('canvas');
@@ -39,7 +39,7 @@ function artworkColor(image: HTMLImageElement) {
   return `rgb(${Math.round(red / weightTotal)} ${Math.round(green / weightTotal)} ${Math.round(blue / weightTotal)})`;
 }
 
-export default function Turntable({ artworkSrc = '/static/images/about/turntable-artwork.png' }: { artworkSrc?: string }) {
+export default function Turntable({ artworkSrc }: { artworkSrc: string }) {
   const [artwork, setArtwork] = useState<{ src: string; color: string }>();
   const glow = artwork?.src === artworkSrc ? artwork.color : 'rgb(32 137 166)';
   const style = { '--artwork-glow': glow } as CSSProperties;
@@ -50,39 +50,50 @@ export default function Turntable({ artworkSrc = '/static/images/about/turntable
   };
 
   return (
-    <span className={styles.turntable} style={style}>
+    <span className={styles.turntable} style={style} aria-hidden="true">
       <Image
         className={styles.turntableBase}
-        src="/static/images/about/turntable-deck-hd.png"
+        src="/static/images/about/turntable-deck-v2.webp"
         alt=""
-        width={1047}
-        height={1026}
+        width={700}
+        height={686}
         unoptimized
         draggable={false}
       />
-      <Image
-        className={styles.tonearm}
-        src="/static/images/about/turntable-tonearm-hd.png"
-        alt=""
-        width={1047}
-        height={1026}
-        unoptimized
-        draggable={false}
-      />
-      <span className={styles.centerArtworkFrame}>
+      <span className={styles.platter}>
+        <span className={styles.platterGrooves} />
+        <span className={styles.platterInner}>
+          <span className={styles.platterGrooves} />
+        </span>
+        <span className={styles.platterSheen} />
+      </span>
+      <span className={styles.tonearmLift}>
         <Image
-          key={artworkSrc}
-          className={styles.centerArtwork}
-          src={artworkSrc}
+          className={styles.tonearm}
+          src="/static/images/about/turntable-tonearm-hd.png"
           alt=""
-          width={108}
-          height={108}
+          width={1047}
+          height={1026}
           unoptimized
           draggable={false}
-          onLoad={updateArtworkColor}
         />
       </span>
-      <span className={styles.turntableBadge} aria-hidden="true">
+      <span className={styles.centerLabel}>
+        <span className={styles.centerArtworkFrame}>
+          <Image
+            key={artworkSrc}
+            className={styles.centerArtwork}
+            src={artworkSrc}
+            alt=""
+            width={108}
+            height={108}
+            unoptimized
+            draggable={false}
+            onLoad={updateArtworkColor}
+          />
+        </span>
+      </span>
+      <span className={styles.turntableBadge}>
         <Image
           src="/static/images/about/turntable-badge.png"
           alt=""

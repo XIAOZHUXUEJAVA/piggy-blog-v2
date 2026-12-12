@@ -1,0 +1,124 @@
+.intro {
+  --intro-accent: var(--paper-accent);
+  --intro-tint: var(--paper-accent-soft);
+  --intro-border: var(--paper-line-hover);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 1rem 0 clamp(2.5rem, 5vw, 4rem);
+  text-align: center;
+}
+
+.introAvatarLink {
+  display: block;
+  border: 1px solid var(--intro-border);
+  border-radius: 50%;
+  padding: 4px;
+  background: var(--intro-tint);
+}
+
+.introAvatar {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.introGreeting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 0.35em;
+  margin-top: 1.75rem;
+  color: var(--paper-muted);
+  font-size: clamp(1.75rem, 1.35rem + 1vw, 2.25rem);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.035em;
+}
+
+.introName {
+  position: relative;
+  color: var(--paper-accent-hover);
+  font-weight: 600;
+}
+
+.introWave {
+  display: inline-block;
+  margin-left: 0.1em;
+  font-size: 0.85em;
+}
+
+.introStatement {
+  max-width: 38em;
+  margin-top: 0.875rem;
+  color: var(--paper-muted);
+  font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
+  font-weight: 400;
+  line-height: 1.65;
+  text-wrap: balance;
+}
+
+.introFooter {
+  margin-top: 1.5rem;
+}
+
+.introMotto {
+  color: var(--paper-muted);
+  font-family: var(--font-site);
+  font-size: 0.75rem;
+  line-height: 1.9;
+  text-wrap: balance;
+}
+
+.introStats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.375rem;
+  color: var(--paper-muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.8;
+}
+
+.introStats a:hover {
+  color: var(--intro-accent);
+}
+
+.introSocials {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  margin-top: 1.375rem;
+}
+
+.introSocials a {
+  position: relative;
+  display: inline-flex;
+  width: 2.75rem;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--paper-muted);
+  transition:
+    color 180ms,
+    background-color 180ms;
+}
+
+.introSocials a:hover {
+  background: var(--intro-tint);
+  color: var(--intro-accent);
+}
+
+.intro a:focus-visible {
+  outline: 2px solid var(--paper-accent);
+  outline-offset: 4px;
+}

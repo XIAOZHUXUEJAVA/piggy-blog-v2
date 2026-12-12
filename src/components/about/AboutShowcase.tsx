@@ -13,13 +13,17 @@ import { LifeClock } from './AboutTerminalLive';
 import CruiserMotorcycle from './CruiserMotorcycle';
 import MusicPlayer from './MusicPlayer';
 import SceneryImage from './SceneryImage';
-import styles from './AboutPage.module.css';
+import styles from './AboutShowcase.module.css';
+import motorcycle from './CruiserMotorcycle.module.css';
+import projects from './ProjectsScene.module.css';
+import scenery from './SceneryScene.module.css';
+import toolkit from './ToolkitScene.module.css';
 
 type SceneCopy = Record<string, string>;
 
 function Dots() {
   return (
-    <span className={styles.miniDots}>
+    <span className={toolkit.miniDots}>
       <i />
       <i />
       <i />
@@ -29,26 +33,26 @@ function Dots() {
 
 function ToolkitScene({ copy }: { copy: SceneCopy }) {
   const tools = [
-    { name: 'Java', caption: 'BACKEND', className: styles.stackJava },
-    { name: 'Spring Boot', caption: 'SERVICES', className: styles.stackSpring },
-    { name: 'TypeScript', caption: 'TYPE SAFE', className: styles.stackTypeScript },
-    { name: 'React', caption: 'INTERFACES', className: styles.stackReact },
-    { name: 'Next.js', caption: 'WEB APPS', className: styles.stackTypeScript },
-    { name: 'MySQL', caption: 'DATABASES', className: styles.stackJava },
-    { name: 'Docker', caption: 'DELIVERY', className: styles.stackReact },
-    { name: 'Git', caption: 'VERSION CONTROL', className: styles.stackSpring },
+    { name: 'Java', caption: 'BACKEND', className: toolkit.stackJava },
+    { name: 'Spring Boot', caption: 'SERVICES', className: toolkit.stackSpring },
+    { name: 'TypeScript', caption: 'TYPE SAFE', className: toolkit.stackTypeScript },
+    { name: 'React', caption: 'INTERFACES', className: toolkit.stackReact },
+    { name: 'Next.js', caption: 'WEB APPS', className: toolkit.stackTypeScript },
+    { name: 'MySQL', caption: 'DATABASES', className: toolkit.stackJava },
+    { name: 'Docker', caption: 'DELIVERY', className: toolkit.stackReact },
+    { name: 'Git', caption: 'VERSION CONTROL', className: toolkit.stackSpring },
   ];
   return (
     <div className={styles.scene} aria-hidden="true">
-      <div className={styles.toolkitList}>
-        <div className={styles.sceneLabel}>
+      <div className={toolkit.toolkitList}>
+        <div className={toolkit.sceneLabel}>
           <Command size={12} /> MY TOOLKIT <span>08</span>
         </div>
-        <div className={styles.toolkitViewport}>
-          <div className={styles.toolkitTrack}>
+        <div className={toolkit.toolkitViewport}>
+          <div className={toolkit.toolkitTrack}>
             {tools.map((tool) => (
-              <div className={`${styles.toolRow} ${tool.className}`} key={tool.name}>
-                <span className={styles.toolLogo}>
+              <div className={`${toolkit.toolRow} ${tool.className}`} key={tool.name}>
+                <span className={toolkit.toolLogo}>
                   <CareerTechIcon name={tool.name} />
                 </span>
                 <span>
@@ -61,13 +65,13 @@ function ToolkitScene({ copy }: { copy: SceneCopy }) {
           </div>
         </div>
       </div>
-      <div className={styles.floatingEditor}>
-        <div className={styles.miniToolbar}>
+      <div className={`${styles.scenePanel} ${toolkit.floatingEditor}`}>
+        <div className={toolkit.miniToolbar}>
           <Dots />
           <span>hello.ts</span>
           <Code2 size={12} />
         </div>
-        <div className={styles.codeBlock}>
+        <div className={toolkit.codeBlock}>
           <p>
             <em>01</em>
             <b>const</b> developer = {'{'}
@@ -84,10 +88,10 @@ function ToolkitScene({ copy }: { copy: SceneCopy }) {
           <p>
             <em>05</em>
             {'}'}
-            <i className={styles.codeCaret} />
+            <i className={toolkit.codeCaret} />
           </p>
         </div>
-        <div className={styles.editorStatus}>
+        <div className={toolkit.editorStatus}>
           <span>
             <Check size={11} /> {copy.typecheck}
           </span>
@@ -103,44 +107,44 @@ function ProjectsScene({ copy }: { copy: SceneCopy }) {
   const threadPath = 'M210 99 C325 36 455 62 457 111 C460 157 287 138 270 214 C263 247 336 279 422 254';
 
   return (
-    <div className={`${styles.scene} ${styles.ideaScene}`} aria-hidden="true">
-      <div className={styles.ideaBoardLabel}>
+    <div className={`${styles.scene} ${projects.ideaScene}`} aria-hidden="true">
+      <div className={projects.ideaBoardLabel}>
         <span>THE LITTLE IDEA BOARD</span>
       </div>
-      <svg className={styles.ideaThread} viewBox="0 0 600 316" preserveAspectRatio="none" fill="none">
+      <svg className={projects.ideaThread} viewBox="0 0 600 316" preserveAspectRatio="none" fill="none">
         <defs>
           <mask id={threadMaskId} maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="316">
-            <path className={styles.ideaThreadReveal} d={threadPath} pathLength="1" />
+            <path className={projects.ideaThreadReveal} d={threadPath} pathLength="1" />
           </mask>
         </defs>
         <path d={threadPath} mask={`url(#${threadMaskId})`} />
-        <path className={styles.ideaThreadArrow} d="m412 247 12 7-9 10" />
+        <path className={projects.ideaThreadArrow} d="m412 247 12 7-9 10" />
       </svg>
-      <div className={`${styles.ideaNote} ${styles.ideaSeed}`}>
-        <span className={styles.noteTape} />
-        <span className={styles.noteLabel}>
+      <div className={`${projects.ideaNote} ${projects.ideaSeed}`}>
+        <span className={projects.noteTape} />
+        <span className={projects.noteLabel}>
           <Lightbulb size={15} /> WHAT IF...
         </span>
         <strong>{copy.noteIdea}</strong>
         <p>{copy.noteIdeaDetail}</p>
-        <span className={styles.noteScribble} />
+        <span className={projects.noteScribble} />
       </div>
-      <div className={`${styles.ideaNote} ${styles.ideaTrial}`}>
-        <span className={styles.noteTape} />
-        <span className={styles.noteLabel}>
+      <div className={`${projects.ideaNote} ${projects.ideaTrial}`}>
+        <span className={projects.noteTape} />
+        <span className={projects.noteLabel}>
           <PencilRuler size={15} /> TRY IT OUT
         </span>
         <strong>{copy.noteTry}</strong>
         <p>{copy.noteTryDetail}</p>
-        <div className={styles.noteSketch}>
+        <div className={projects.noteSketch}>
           <i />
           <i />
           <i />
           <span />
         </div>
       </div>
-      <div className={`${styles.ideaNote} ${styles.ideaDone}`}>
-        <span className={styles.noteLabel}>
+      <div className={`${projects.ideaNote} ${projects.ideaDone}`}>
+        <span className={projects.noteLabel}>
           <Rocket size={15} /> MADE IT REAL
         </span>
         <strong>{copy.noteDone}</strong>
@@ -152,14 +156,22 @@ function ProjectsScene({ copy }: { copy: SceneCopy }) {
   );
 }
 
-function LifeScene({ shuffleLabel }: { shuffleLabel: string }) {
+function LifeScene({
+  shuffleLabel,
+  pauseLabel,
+  resumeLabel,
+}: {
+  shuffleLabel: string;
+  pauseLabel: string;
+  resumeLabel: string;
+}) {
   return (
     <div className={`${styles.scene} ${styles.lifeScene}`}>
-      <div className={styles.motorcycleCard} aria-hidden="true">
-        <span className={styles.motorcycleLabel}>OUT FOR A RIDE</span>
+      <div className={`${styles.scenePanel} ${motorcycle.motorcycleCard}`} aria-hidden="true">
+        <span className={motorcycle.motorcycleLabel}>OUT FOR A RIDE</span>
         <CruiserMotorcycle />
       </div>
-      <MusicPlayer shuffleLabel={shuffleLabel} />
+      <MusicPlayer shuffleLabel={shuffleLabel} pauseLabel={pauseLabel} resumeLabel={resumeLabel} />
       <LifeClock />
     </div>
   );
@@ -168,13 +180,13 @@ function LifeScene({ shuffleLabel }: { shuffleLabel: string }) {
 function SceneryScene({ copy }: { copy: SceneCopy }) {
   return (
     <div className={`${styles.scene} ${styles.sceneryScene}`}>
-      <figure className={`${styles.sceneryPhoto} ${styles.sceneryClouds}`}>
-        <span className={styles.photoTape} aria-hidden="true" />
+      <figure className={`${scenery.sceneryPhoto} ${scenery.sceneryClouds}`}>
+        <span className={scenery.photoTape} aria-hidden="true" />
         <SceneryImage src="/about-clouds.png" alt={copy.cloudsAlt} />
         <figcaption>01 / GOLDEN HOUR</figcaption>
       </figure>
-      <figure className={`${styles.sceneryPhoto} ${styles.sceneryStreet}`}>
-        <span className={styles.photoTape} aria-hidden="true" />
+      <figure className={`${scenery.sceneryPhoto} ${scenery.sceneryStreet}`}>
+        <span className={scenery.photoTape} aria-hidden="true" />
         <SceneryImage src="/about-street.png" alt={copy.streetAlt} />
         <figcaption>02 / A LITTLE POETRY</figcaption>
       </figure>
@@ -221,7 +233,13 @@ export default async function AboutShowcase() {
       title: t('lifeTitle'),
       description: t('lifeDescription'),
       summary: t('lifeSummary'),
-      Scene: <LifeScene shuffleLabel={t('shuffleTrack')} />,
+      Scene: (
+        <LifeScene
+          shuffleLabel={t('shuffleTrack')}
+          pauseLabel={t('pauseAnimation')}
+          resumeLabel={t('resumeAnimation')}
+        />
+      ),
       tone: styles.toneClay,
       animated: true,
     },

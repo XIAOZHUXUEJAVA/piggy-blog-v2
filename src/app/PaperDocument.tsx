@@ -4,6 +4,8 @@ import { preload } from 'react-dom';
 import '@/css/tailwind.css';
 import '@/css/chinese-fonts.css';
 import '@/css/paper-theme.css';
+import '@/css/paper-header.css';
+import '@/css/paper-reading.css';
 import '@/css/paper-palettes.css';
 import '@/css/paper-dark.css';
 import PaperBackground from '@/components/ui/PaperBackground';

@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import Zoom from 'react-medium-image-zoom';
 import 'react-medium-image-zoom/dist/styles.css';
-import styles from './AboutPage.module.css';
+import styles from './SceneryScene.module.css';
 
 export default function SceneryImage({ src, alt }: { src: string; alt: string }) {
   const t = useTranslations('AboutStudio');

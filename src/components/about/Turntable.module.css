@@ -1,0 +1,218 @@
+.turntable {
+  --platter-x: 47.85%;
+  --platter-y: 52.05%;
+  --platter-size: 68.8%;
+  --pivot-x: 85.5%;
+  --pivot-y: 17%;
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: min(174px, 52%);
+  aspect-ratio: 190 / 186;
+  vertical-align: middle;
+  filter: drop-shadow(0 12px 14px rgb(48 53 48 / 14%)) drop-shadow(0 2px 3px rgb(48 53 48 / 10%));
+}
+.turntable::after {
+  position: absolute;
+  z-index: 1;
+  top: var(--platter-y);
+  left: var(--platter-x);
+  width: var(--platter-size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    transparent 0 44%,
+    color-mix(in srgb, var(--artwork-glow) 28%, transparent) 52%,
+    color-mix(in srgb, var(--artwork-glow) 13%, transparent) 64%,
+    transparent 70.7%
+  );
+  content: '';
+  mix-blend-mode: color;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.turntableBase {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.platter {
+  position: absolute;
+  top: var(--platter-y);
+  left: var(--platter-x);
+  width: var(--platter-size);
+  aspect-ratio: 1;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 50%;
+  background: #c3c8d0;
+  box-shadow:
+    0 1px 1px rgb(36 40 48 / 12%),
+    0 8px 16px -6px rgb(36 40 48 / 38%),
+    inset 0 0 0 1px rgb(255 255 255 / 60%);
+  transform: translate(-50%, -50%);
+}
+
+.platterGrooves {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(circle, rgb(255 255 255 / 16%) 0 1px, rgb(24 28 36 / 8%) 1px 2px, transparent 2px 3px),
+    repeating-conic-gradient(
+      from 0deg,
+      rgb(255 255 255 / 8%) 0deg 0.6deg,
+      transparent 0.6deg 1.8deg,
+      rgb(20 24 32 / 7%) 1.8deg 2.4deg,
+      transparent 2.4deg 3.6deg
+    );
+  animation: record-spin 18s linear infinite;
+}
+
+.platterInner {
+  position: absolute;
+  inset: 7%;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #d2d6dc;
+  box-shadow:
+    0 2px 5px rgb(30 34 44 / 24%),
+    inset 0 1px 1px rgb(255 255 255 / 80%),
+    inset 0 0 0 1px rgb(255 255 255 / 45%),
+    inset 0 -3px 6px rgb(40 44 52 / 10%);
+}
+
+.platterSheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    #c4c9d1 0deg,
+    #8d96a6 110deg,
+    #b0b6c0 170deg,
+    #f1f2f5 250deg,
+    #f6f7f9 310deg,
+    #c4c9d1 360deg
+  );
+  mix-blend-mode: overlay;
+}
+
+.turntable::before {
+  position: absolute;
+  z-index: 4;
+  top: var(--pivot-y);
+  left: var(--pivot-x);
+  width: 10.315%;
+  aspect-ratio: 1;
+  background: url('/static/images/about/turntable-bearing.png') center / contain no-repeat;
+  content: '';
+  filter: drop-shadow(0.7px 1.05px 0.76px rgb(36 43 40 / 33%));
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.tonearmLift {
+  --tonearm-rest-angle: 13deg;
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  transform: rotate(0deg);
+  transform-origin: var(--pivot-x) var(--pivot-y);
+  transition: transform 900ms cubic-bezier(0.45, 0.05, 0.25, 1);
+  pointer-events: none;
+}
+[data-paused] .tonearmLift {
+  transform: rotate(calc(var(--tonearm-rest-angle) * -1));
+}
+.tonearm {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0.35px 0.7px 0.38px rgb(25 33 36 / 42%));
+  transform: rotate(var(--tonearm-rest-angle));
+  transform-origin: var(--pivot-x) var(--pivot-y);
+  animation: tonearm-track 8s ease-in-out infinite alternate;
+}
+
+.centerLabel {
+  position: absolute;
+  z-index: 2;
+  top: var(--platter-y);
+  left: var(--platter-x);
+  display: grid;
+  width: 47%;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--artwork-glow) 24%, #3a2c26);
+  box-shadow:
+    0 2px 4px rgb(24 20 18 / 28%),
+    inset 0 0 0 1px rgb(255 255 255 / 18%);
+  padding: 6.5%;
+  transform: translate(-50%, -50%);
+}
+.centerArtworkFrame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 22%);
+}
+.centerArtwork {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  transform-origin: center;
+  animation: record-spin 18s linear infinite;
+}
+
+.turntableBadge {
+  position: absolute;
+  z-index: 1;
+  top: 87.85%;
+  left: 85.67%;
+  display: grid;
+  width: 8%;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #d5d7d6 2%, #f7f8f7 46%, #fff 72%);
+  box-shadow: 0 0 0 0.5px rgb(255 255 255 / 75%), 0 0.35px 0.7px rgb(57 66 62 / 11%);
+  transform: translate(-50%, -50%);
+}
+
+.turntableBadge img {
+  display: block;
+  width: 46%;
+  height: auto;
+}
+
+@container life (max-width: 460px) {
+  .turntable {
+    width: min(108px, 56%);
+  }
+}
+
+@keyframes record-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes tonearm-track {
+  from {
+    transform: rotate(var(--tonearm-rest-angle));
+  }
+  to {
+    transform: rotate(16deg);
+  }
+}

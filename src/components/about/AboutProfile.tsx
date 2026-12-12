@@ -6,7 +6,9 @@ import GitHubIcon from '@/components/ui/GitHubIcon';
 import type { AuthorSummary } from '@/data/published-content';
 import { Link } from '@/i18n/navigation';
 import { AsciiCover, FastfetchTerminal, LocalTime, TerminalCommand } from './AboutTerminalLive';
-import styles from './AboutPage.module.css';
+import pageStyles from './AboutPage.module.css';
+import styles from './AboutProfile.module.css';
+import terminal from './AboutTerminal.module.css';
 import AboutMotion from './AboutMotion';
 import AboutShowcase from './AboutShowcase';
 
@@ -39,7 +41,7 @@ export default async function AboutProfile({ author, postCount }: AboutProfilePr
     {
       label: t('postsLabel'),
       value: (
-        <Link href="/archive" className={styles.inlineLink}>
+        <Link href="/archive" className={terminal.inlineLink}>
           {t('postsCount', { count: postCount })}
         </Link>
       ),
@@ -47,7 +49,7 @@ export default async function AboutProfile({ author, postCount }: AboutProfilePr
   ];
 
   return (
-    <AboutMotion className={styles.about} showcase={<AboutShowcase />}>
+    <AboutMotion className={pageStyles.about} showcase={<AboutShowcase />}>
       <div className={styles.terminalStage} data-terminal-stage>
         <div className={styles.window} data-terminal-surface aria-labelledby="profile-name">
           <div className={styles.titleBar} aria-hidden="true">
@@ -93,9 +95,10 @@ export default async function AboutProfile({ author, postCount }: AboutProfilePr
                   <a
                     href={`mailto:${author.email}`}
                     className={styles.socialLink}
+                    aria-label={t('emailLabel')}
                   >
                     <Mail size={18} strokeWidth={1.6} aria-hidden="true" />
-                    <span className="paper-icon-tooltip">{t('emailLabel')}</span>
+                    <span className="paper-icon-tooltip" aria-hidden="true">{t('emailLabel')}</span>
                   </a>
                 )}
               </div>
@@ -107,20 +110,20 @@ export default async function AboutProfile({ author, postCount }: AboutProfilePr
             </aside>
 
             <FastfetchTerminal>
-              <div className={styles.fetchRow}>
-                <div className={styles.fetchMain}>
-                  <div className={styles.identity}>
-                    <h2 id="profile-name" className={styles.name}>
+              <div className={terminal.fetchRow}>
+                <div className={terminal.fetchMain}>
+                  <div className={terminal.identity}>
+                    <h2 id="profile-name" className={terminal.name}>
                       {author.name}
-                      <span className={styles.nameDot}>.</span>
+                      <span className={terminal.nameDot}>.</span>
                     </h2>
-                    <p className={styles.tagline}>{t('tagline')}</p>
+                    <p className={terminal.tagline}>{t('tagline')}</p>
                   </div>
 
-                  <dl className={styles.details}>
+                  <dl className={terminal.details}>
                     {details.map(({ label, value }, index) => (
                       <div
-                        className={styles.detail}
+                        className={terminal.detail}
                         key={label}
                         style={{ '--fetch-delay': `${170 + index * 70}ms` } as CSSProperties}
                       >
@@ -131,7 +134,7 @@ export default async function AboutProfile({ author, postCount }: AboutProfilePr
                   </dl>
 
                   <div
-                    className={styles.palette}
+                    className={terminal.palette}
                     style={{ '--fetch-delay': `${170 + details.length * 70}ms` } as CSSProperties}
                     aria-hidden="true"
                   >
@@ -141,14 +144,14 @@ export default async function AboutProfile({ author, postCount }: AboutProfilePr
                   </div>
                 </div>
 
-                <div className={styles.asciiWrap} aria-hidden="true">
-                  <pre className={styles.asciiArt}>{ASCII_PIG}</pre>
+                <div className={terminal.asciiWrap} aria-hidden="true">
+                  <pre className={terminal.asciiArt}>{ASCII_PIG}</pre>
                   <AsciiCover />
                 </div>
               </div>
 
               <div
-                className={styles.fetchPrompt}
+                className={terminal.fetchPrompt}
                 style={{ '--fetch-delay': `${170 + details.length * 70 + 450}ms` } as CSSProperties}
               >
                 <TerminalCommand />

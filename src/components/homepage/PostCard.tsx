@@ -2,7 +2,7 @@ import Image from 'next/image';
 import { FileText } from 'lucide-react';
 import type { PostSummary } from '@/data/published-content';
 import Link from '@/components/ui/Link';
-import styles from './PaperSurface.module.css';
+import styles from './PostCard.module.css';
 
 const covers: Record<string, string> = {
   gemini: 'nebula',
