@@ -183,6 +183,7 @@
   aspect-ratio: 1;
   overflow: hidden;
   border-radius: 50%;
+  background: radial-gradient(circle, var(--panel) 0 8%, transparent 9% 52%, var(--panel) 53% 55%, transparent 56%);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--paper-solid) 52%, var(--paper-accent));
 }
 .centerArtwork {

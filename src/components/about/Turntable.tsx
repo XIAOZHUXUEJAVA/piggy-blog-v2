@@ -39,14 +39,14 @@ function artworkColor(image: HTMLImageElement) {
   return `rgb(${Math.round(red / weightTotal)} ${Math.round(green / weightTotal)} ${Math.round(blue / weightTotal)})`;
 }
 
-export default function Turntable({ artworkSrc }: { artworkSrc: string }) {
+export default function Turntable({ artworkSrc }: { artworkSrc?: string }) {
   const [artwork, setArtwork] = useState<{ src: string; color: string }>();
-  const glow = artwork?.src === artworkSrc ? artwork.color : 'rgb(32 137 166)';
+  const glow = artwork && artwork.src === artworkSrc ? artwork.color : 'rgb(32 137 166)';
   const style = { '--artwork-glow': glow } as CSSProperties;
 
   const updateArtworkColor = (event: SyntheticEvent<HTMLImageElement>) => {
     const color = artworkColor(event.currentTarget);
-    if (color) setArtwork({ src: artworkSrc, color });
+    if (color && artworkSrc) setArtwork({ src: artworkSrc, color });
   };
 
   return (
@@ -72,17 +72,19 @@ export default function Turntable({ artworkSrc }: { artworkSrc: string }) {
       </span>
       <span className={styles.centerLabel}>
         <span className={styles.centerArtworkFrame}>
-          <Image
-            key={artworkSrc}
-            className={styles.centerArtwork}
-            src={artworkSrc}
-            alt=""
-            width={108}
-            height={108}
-            unoptimized
-            draggable={false}
-            onLoad={updateArtworkColor}
-          />
+          {artworkSrc && (
+            <Image
+              key={artworkSrc}
+              className={styles.centerArtwork}
+              src={artworkSrc}
+              alt=""
+              width={108}
+              height={108}
+              unoptimized
+              draggable={false}
+              onLoad={updateArtworkColor}
+            />
+          )}
         </span>
       </span>
       <span className={styles.turntableBadge}>

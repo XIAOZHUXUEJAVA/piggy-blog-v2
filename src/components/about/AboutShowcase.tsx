@@ -13,6 +13,7 @@ import CareerTechIcon from '@/components/career/CareerTechIcon';
 import { LifeClock } from './AboutTerminalLive';
 import CruiserMotorcycle from './CruiserMotorcycle';
 import MusicPlayer from './MusicPlayer';
+import { getAboutTracks } from './musicTracks';
 import SceneryImage from './SceneryImage';
 import styles from './AboutShowcase.module.css';
 import motorcycle from './CruiserMotorcycle.module.css';
@@ -163,22 +164,14 @@ function ProjectsScene({ copy }: { copy: SceneCopy }) {
   );
 }
 
-function LifeScene({
-  shuffleLabel,
-  pauseLabel,
-  resumeLabel,
-}: {
-  shuffleLabel: string;
-  pauseLabel: string;
-  resumeLabel: string;
-}) {
+function LifeScene() {
   return (
     <div className={`${styles.scene} ${styles.lifeScene}`}>
       <div className={`${styles.scenePanel} ${motorcycle.motorcycleCard}`} aria-hidden="true">
         <span className={motorcycle.motorcycleLabel}>OUT FOR A RIDE</span>
         <CruiserMotorcycle />
       </div>
-      <MusicPlayer shuffleLabel={shuffleLabel} pauseLabel={pauseLabel} resumeLabel={resumeLabel} />
+      <MusicPlayer tracks={getAboutTracks()} />
       <LifeClock />
     </div>
   );
@@ -240,13 +233,7 @@ export default async function AboutShowcase() {
       title: t('lifeTitle'),
       description: t('lifeDescription'),
       summary: t('lifeSummary'),
-      Scene: (
-        <LifeScene
-          shuffleLabel={t('shuffleTrack')}
-          pauseLabel={t('pauseMusic')}
-          resumeLabel={t('resumeMusic')}
-        />
-      ),
+      Scene: <LifeScene />,
       tone: styles.toneClay,
       animated: true,
     },

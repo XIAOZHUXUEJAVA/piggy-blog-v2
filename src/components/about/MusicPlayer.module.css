@@ -76,11 +76,22 @@
   overflow-wrap: anywhere;
 }
 
-.lyricsViewport {
+.lyricsViewport,
+.lyricsUnavailable {
   position: relative;
   height: 8rem;
   overflow: clip;
   margin-top: 0.375rem;
+}
+.lyricsUnavailable {
+  display: grid;
+  place-items: center;
+  margin-inline: 0;
+  margin-bottom: 0;
+  color: var(--terminal-muted);
+  font-size: 0.8125rem;
+}
+.lyricsViewport {
   mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
 }
 .lyricsList {
@@ -111,28 +122,42 @@
   font-variant-numeric: tabular-nums;
 }
 .progressRail {
-  position: relative;
+  --progress-track: linear-gradient(to right, var(--scene-tone) var(--progress), var(--line) var(--progress));
+  appearance: none;
   flex: 1;
+  min-width: 0;
+  height: 1rem;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.progressRail::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 3px;
-  background: var(--line);
+  background: var(--progress-track);
 }
-.progressRail > i {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--scene-tone);
+.progressRail::-moz-range-track {
+  height: 4px;
+  border-radius: 3px;
+  background: var(--progress-track);
 }
-.progressRail > i::after {
-  position: absolute;
-  top: 50%;
-  right: -4px;
+.progressRail::-webkit-slider-thumb {
+  appearance: none;
   width: 8px;
   height: 8px;
+  margin-top: -2px;
   border-radius: 50%;
   background: var(--scene-tone);
-  content: '';
-  transform: translateY(-50%);
+}
+.progressRail::-moz-range-thumb {
+  width: 8px;
+  height: 8px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--scene-tone);
+}
+.progressRail:disabled {
+  cursor: default;
 }
 
 .playerBottom {
@@ -147,6 +172,23 @@
   display: flex;
   align-items: center;
   gap: 0.875rem;
+}
+
+.skipTrack {
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.playbackError {
+  margin: 0.5rem 0 0;
+  color: var(--terminal-muted);
+  text-align: center;
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
 }
 
 .playbackToggle {
@@ -198,12 +240,16 @@
 }
 
 .shuffleTrack:hover,
-.shuffleTrack:focus-visible {
+.shuffleTrack:focus-visible,
+.skipTrack:hover,
+.skipTrack:focus-visible {
   background: color-mix(in srgb, var(--scene-tone) 10%, var(--panel));
   color: var(--scene-tone);
 }
 
-.shuffleTrack:focus-visible {
+.shuffleTrack:focus-visible,
+.skipTrack:focus-visible,
+.progressRail:focus-visible {
   outline: 2px solid var(--scene-tone);
   outline-offset: 2px;
 }

@@ -26,7 +26,6 @@ export function AsciiCover() {
 }
 
 export function FastfetchTerminal({ children }: { children: ReactNode }) {
-  const [outputReady, setOutputReady] = useState(false);
   const [replayKey, setReplayKey] = useState(0);
 
   return (
@@ -39,14 +38,12 @@ export function FastfetchTerminal({ children }: { children: ReactNode }) {
           <span className={styles.path}>~/about</span>
           <span className={styles.dollar}>$</span>
           <span className={styles.command}>
-            <TypingAnimation duration={90} delay={250} onComplete={() => setOutputReady(true)}>
+            <TypingAnimation duration={90} delay={250}>
               fastfetch
             </TypingAnimation>
           </span>
         </p>
-        <div className={styles.fetchOutput} data-ready={outputReady} aria-hidden={!outputReady}>
-          {children}
-        </div>
+        {children}
       </div>
     </FastfetchReplayContext.Provider>
   );
