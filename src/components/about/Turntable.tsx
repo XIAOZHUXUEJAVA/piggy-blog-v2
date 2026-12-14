@@ -51,15 +51,7 @@ export default function Turntable({ artworkSrc }: { artworkSrc: string }) {
 
   return (
     <span className={styles.turntable} style={style} aria-hidden="true">
-      <Image
-        className={styles.turntableBase}
-        src="/static/images/about/turntable-deck-v2.webp"
-        alt=""
-        width={700}
-        height={686}
-        unoptimized
-        draggable={false}
-      />
+      <span className={styles.turntableBase} />
       <span className={styles.platter}>
         <span className={styles.platterGrooves} />
         <span className={styles.platterInner}>

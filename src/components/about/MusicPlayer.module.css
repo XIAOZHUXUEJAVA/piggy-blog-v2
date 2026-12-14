@@ -1,8 +1,16 @@
 .musicPlayer {
+  --scene-tone: var(--paper-accent);
+  --terminal-muted: var(--paper-muted);
+  --terminal-text: var(--paper-ink);
+  --panel: var(--paper-solid);
+  --panel-subtle: var(--paper-inset);
+  --line: var(--paper-line);
+  --shadow: color-mix(in srgb, var(--paper-ink) 12%, transparent);
   grid-area: player;
   margin-top: 2.25rem;
   border-radius: 1.125rem;
-  background: linear-gradient(150deg, color-mix(in srgb, var(--scene-tone) 5%, var(--panel)), var(--panel) 65%);
+  background: linear-gradient(150deg, color-mix(in srgb, var(--paper-accent) 5%, var(--paper-solid)), var(--paper-solid) 65%);
+  color: var(--paper-ink);
   padding: 1.0625rem 1.125rem 0.875rem;
 }
 

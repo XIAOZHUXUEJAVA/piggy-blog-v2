@@ -10,7 +10,8 @@
   width: min(174px, 52%);
   aspect-ratio: 190 / 186;
   vertical-align: middle;
-  filter: drop-shadow(0 12px 14px rgb(48 53 48 / 14%)) drop-shadow(0 2px 3px rgb(48 53 48 / 10%));
+  filter: drop-shadow(0 12px 14px color-mix(in srgb, var(--paper-ink) 16%, transparent))
+    drop-shadow(0 2px 3px color-mix(in srgb, var(--paper-ink) 10%, transparent));
 }
 .turntable::after {
   position: absolute;
@@ -23,8 +24,8 @@
   background: radial-gradient(
     circle,
     transparent 0 44%,
-    color-mix(in srgb, var(--artwork-glow) 28%, transparent) 52%,
-    color-mix(in srgb, var(--artwork-glow) 13%, transparent) 64%,
+    color-mix(in srgb, var(--paper-accent) 58%, var(--artwork-glow)) 52%,
+    color-mix(in srgb, var(--paper-accent) 42%, transparent) 64%,
     transparent 70.7%
   );
   content: '';
@@ -34,10 +35,20 @@
 }
 
 .turntableBase {
+  position: absolute;
+  z-index: 0;
+  inset: 8% 2.9% 3% 1.1%;
   display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+  border: 1px solid color-mix(in srgb, var(--paper-accent) 16%, var(--paper-line));
+  border-radius: 14%;
+  background:
+    radial-gradient(ellipse at 27% 13%, color-mix(in srgb, var(--paper-solid) 72%, var(--paper-accent)) 0%, transparent 49%),
+    linear-gradient(145deg, color-mix(in srgb, var(--paper-solid) 96%, var(--paper-accent)) 0%, var(--paper-solid) 54%, color-mix(in srgb, var(--paper-accent-soft) 52%, var(--paper-solid)) 100%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--paper-solid) 64%, var(--paper-accent)),
+    inset 0 0 0 1px color-mix(in srgb, var(--paper-line) 70%, transparent),
+    0 8px 15px -10px color-mix(in srgb, var(--paper-ink) 45%, transparent),
+    0 2px 4px color-mix(in srgb, var(--paper-ink) 12%, transparent);
 }
 
 .platter {
@@ -49,11 +60,11 @@
   overflow: hidden;
   isolation: isolate;
   border-radius: 50%;
-  background: #c3c8d0;
+  background: color-mix(in srgb, var(--paper-accent) 32%, var(--paper-solid));
   box-shadow:
-    0 1px 1px rgb(36 40 48 / 12%),
-    0 8px 16px -6px rgb(36 40 48 / 38%),
-    inset 0 0 0 1px rgb(255 255 255 / 60%);
+    0 1px 1px color-mix(in srgb, var(--paper-ink) 14%, transparent),
+    0 8px 16px -6px color-mix(in srgb, var(--paper-ink) 32%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--paper-solid) 65%, var(--paper-accent));
   transform: translate(-50%, -50%);
 }
 
@@ -62,12 +73,17 @@
   inset: 0;
   border-radius: 50%;
   background:
-    repeating-radial-gradient(circle, rgb(255 255 255 / 16%) 0 1px, rgb(24 28 36 / 8%) 1px 2px, transparent 2px 3px),
+    repeating-radial-gradient(
+      circle,
+      color-mix(in srgb, var(--paper-solid) 17%, transparent) 0 1px,
+      color-mix(in srgb, var(--paper-ink) 8%, transparent) 1px 2px,
+      transparent 2px 3px
+    ),
     repeating-conic-gradient(
       from 0deg,
-      rgb(255 255 255 / 8%) 0deg 0.6deg,
+      color-mix(in srgb, var(--paper-solid) 10%, transparent) 0deg 0.6deg,
       transparent 0.6deg 1.8deg,
-      rgb(20 24 32 / 7%) 1.8deg 2.4deg,
+      color-mix(in srgb, var(--paper-ink) 7%, transparent) 1.8deg 2.4deg,
       transparent 2.4deg 3.6deg
     );
   animation: record-spin 18s linear infinite;
@@ -78,12 +94,12 @@
   inset: 7%;
   overflow: hidden;
   border-radius: 50%;
-  background: #d2d6dc;
+  background: color-mix(in srgb, var(--paper-accent-soft) 45%, var(--paper-solid));
   box-shadow:
-    0 2px 5px rgb(30 34 44 / 24%),
-    inset 0 1px 1px rgb(255 255 255 / 80%),
-    inset 0 0 0 1px rgb(255 255 255 / 45%),
-    inset 0 -3px 6px rgb(40 44 52 / 10%);
+    0 2px 5px color-mix(in srgb, var(--paper-ink) 20%, transparent),
+    inset 0 1px 1px color-mix(in srgb, var(--paper-solid) 78%, var(--paper-accent)),
+    inset 0 0 0 1px color-mix(in srgb, var(--paper-accent) 16%, transparent),
+    inset 0 -3px 6px color-mix(in srgb, var(--paper-ink) 12%, transparent);
 }
 
 .platterSheen {
@@ -92,14 +108,15 @@
   border-radius: 50%;
   background: conic-gradient(
     from 0deg,
-    #c4c9d1 0deg,
-    #8d96a6 110deg,
-    #b0b6c0 170deg,
-    #f1f2f5 250deg,
-    #f6f7f9 310deg,
-    #c4c9d1 360deg
+    color-mix(in srgb, var(--paper-solid) 68%, var(--paper-accent)) 0deg,
+    color-mix(in srgb, var(--paper-accent) 68%, var(--paper-ink)) 110deg,
+    color-mix(in srgb, var(--paper-solid) 52%, var(--paper-accent)) 170deg,
+    color-mix(in srgb, var(--paper-accent-soft) 58%, var(--paper-solid)) 250deg,
+    color-mix(in srgb, var(--paper-solid) 82%, var(--paper-accent)) 310deg,
+    color-mix(in srgb, var(--paper-solid) 68%, var(--paper-accent)) 360deg
   );
   mix-blend-mode: overlay;
+  opacity: 0.56;
 }
 
 .turntable::before {
@@ -150,10 +167,10 @@
   aspect-ratio: 1;
   place-items: center;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--artwork-glow) 24%, #3a2c26);
+  background: color-mix(in srgb, var(--paper-accent) 54%, color-mix(in srgb, var(--artwork-glow) 22%, var(--paper-solid)));
   box-shadow:
-    0 2px 4px rgb(24 20 18 / 28%),
-    inset 0 0 0 1px rgb(255 255 255 / 18%);
+    0 2px 4px color-mix(in srgb, var(--paper-ink) 24%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--paper-solid) 28%, transparent);
   padding: 6.5%;
   transform: translate(-50%, -50%);
 }
@@ -163,7 +180,7 @@
   aspect-ratio: 1;
   overflow: hidden;
   border-radius: 50%;
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 22%);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--paper-solid) 52%, var(--paper-accent));
 }
 .centerArtwork {
   display: block;
@@ -184,9 +201,12 @@
   width: 8%;
   aspect-ratio: 1;
   place-items: center;
+  border: 1px solid color-mix(in srgb, var(--paper-accent) 20%, var(--paper-line));
   border-radius: 50%;
-  background: linear-gradient(145deg, #d5d7d6 2%, #f7f8f7 46%, #fff 72%);
-  box-shadow: 0 0 0 0.5px rgb(255 255 255 / 75%), 0 0.35px 0.7px rgb(57 66 62 / 11%);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--paper-solid) 78%, var(--paper-accent)) 2%, var(--paper-accent-soft) 46%, color-mix(in srgb, var(--paper-solid) 84%, var(--paper-accent)) 72%);
+  box-shadow:
+    0 0 0 0.5px color-mix(in srgb, var(--paper-accent) 18%, var(--paper-line)),
+    0 0.35px 0.7px color-mix(in srgb, var(--paper-ink) 16%, transparent);
   transform: translate(-50%, -50%);
 }
 
