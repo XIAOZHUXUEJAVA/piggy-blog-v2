@@ -166,13 +166,20 @@
   background: color-mix(in srgb, var(--scene-tone) 86%, var(--terminal-text));
 }
 
+.musicPlayer[data-music-paused] .playerTrack *,
+.musicPlayer[data-music-paused] .playerTrack *::before,
+.musicPlayer[data-music-paused] .playerTrack *::after,
+.musicPlayer[data-music-paused] .equalizer > i {
+  animation-play-state: paused !important;
+}
+
 .playbackToggle:focus-visible {
   outline: 2px solid var(--scene-tone);
   outline-offset: 2px;
 }
 
-.playbackToggle > .paper-icon-tooltip,
-.shuffleTrack > .paper-icon-tooltip {
+.playbackToggle > :global(.paper-icon-tooltip),
+.shuffleTrack > :global(.paper-icon-tooltip) {
   inset-block-start: auto;
   inset-block-end: calc(100% + 6px);
 }

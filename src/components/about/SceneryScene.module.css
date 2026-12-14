@@ -14,8 +14,23 @@
   height: auto;
 }
 
+.photoZoom {
+  --photo-overlay: rgb(30 27 23 / 92%);
+}
+:global([data-color-scheme='dark']) .photoZoom {
+  --photo-overlay: var(--paper-base);
+}
+
+/* Fade opacity (composited) instead of rmiz's background-color transition (full-screen repaint each frame). */
+.photoZoom [data-rmiz-modal-overlay] {
+  background-color: var(--photo-overlay);
+  transition: opacity 0.3s;
+}
+.photoZoom [data-rmiz-modal-overlay='hidden'] {
+  opacity: 0;
+}
 .photoZoom [data-rmiz-modal-overlay='visible'] {
-  background-color: rgb(30 27 23 / 92%);
+  opacity: 1;
 }
 .sceneryPhoto [data-rmiz-btn-zoom]:focus-visible {
   outline: 2px solid var(--scene-tone);

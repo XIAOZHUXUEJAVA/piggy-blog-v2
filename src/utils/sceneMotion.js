@@ -15,6 +15,7 @@ export function attachSceneMotion(root) {
           !paused &&
           !scene.hasAttribute('data-about-revealing') &&
           !root.hasAttribute('data-about-scrolling') &&
+          !root.hasAttribute('data-about-zoomed') &&
           !document.hidden &&
           !preference.matches
       );
@@ -100,7 +101,7 @@ export function attachSceneMotion(root) {
   }
   configure();
   const scrollObserver = new MutationObserver(sync);
-  scrollObserver.observe(root, { attributes: true, attributeFilter: ['data-about-scrolling'] });
+  scrollObserver.observe(root, { attributes: true, attributeFilter: ['data-about-scrolling', 'data-about-zoomed'] });
   root.addEventListener('click', toggle);
   document.addEventListener('visibilitychange', sync);
   preference.addEventListener('change', configure);

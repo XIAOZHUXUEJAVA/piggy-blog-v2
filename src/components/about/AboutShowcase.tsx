@@ -7,6 +7,7 @@ import {
   PencilRuler,
   Rocket,
 } from 'lucide-react';
+import { getImageProps } from 'next/image';
 import { getTranslations } from 'next-intl/server';
 import CareerTechIcon from '@/components/career/CareerTechIcon';
 import { LifeClock } from './AboutTerminalLive';
@@ -20,6 +21,12 @@ import scenery from './SceneryScene.module.css';
 import toolkit from './ToolkitScene.module.css';
 
 type SceneCopy = Record<string, string>;
+type ZoomSource = { src: string; srcSet?: string };
+
+function zoomSource(src: string, alt: string): ZoomSource {
+  const { props } = getImageProps({ src, alt, width: 1086, height: 1448, quality: 100 });
+  return { src: props.src, srcSet: props.srcSet };
+}
 
 function Dots() {
   return (
@@ -177,17 +184,17 @@ function LifeScene({
   );
 }
 
-function SceneryScene({ copy }: { copy: SceneCopy }) {
+function SceneryScene({ copy, clouds, street }: { copy: SceneCopy; clouds: ZoomSource; street: ZoomSource }) {
   return (
     <div className={`${styles.scene} ${styles.sceneryScene}`}>
       <figure className={`${scenery.sceneryPhoto} ${scenery.sceneryClouds}`}>
         <span className={scenery.photoTape} aria-hidden="true" />
-        <SceneryImage src="/about-clouds.png" alt={copy.cloudsAlt} />
+        <SceneryImage src="/about-clouds.png" alt={copy.cloudsAlt} zoomImage={clouds} />
         <figcaption>01 / GOLDEN HOUR</figcaption>
       </figure>
       <figure className={`${scenery.sceneryPhoto} ${scenery.sceneryStreet}`}>
         <span className={scenery.photoTape} aria-hidden="true" />
-        <SceneryImage src="/about-street.png" alt={copy.streetAlt} />
+        <SceneryImage src="/about-street.png" alt={copy.streetAlt} zoomImage={street} />
         <figcaption>02 / A LITTLE POETRY</figcaption>
       </figure>
     </div>
@@ -236,8 +243,8 @@ export default async function AboutShowcase() {
       Scene: (
         <LifeScene
           shuffleLabel={t('shuffleTrack')}
-          pauseLabel={t('pauseAnimation')}
-          resumeLabel={t('resumeAnimation')}
+          pauseLabel={t('pauseMusic')}
+          resumeLabel={t('resumeMusic')}
         />
       ),
       tone: styles.toneClay,
@@ -249,7 +256,13 @@ export default async function AboutShowcase() {
       title: t('sceneryTitle'),
       description: t('sceneryDescription'),
       summary: t('scenerySummary'),
-      Scene: <SceneryScene copy={copy} />,
+      Scene: (
+        <SceneryScene
+          copy={copy}
+          clouds={zoomSource('/about-clouds.png', copy.cloudsAlt)}
+          street={zoomSource('/about-street.png', copy.streetAlt)}
+        />
+      ),
       tone: styles.toneClay,
     },
   ];

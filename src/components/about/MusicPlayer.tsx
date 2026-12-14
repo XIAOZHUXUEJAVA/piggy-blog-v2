@@ -72,44 +72,38 @@ function Lyrics({ lines, elapsed }: { lines: Track['lyrics']; elapsed: number })
   );
 }
 
-function TrackPlayback({ track }: { track: Track }) {
+function TrackPlayback({ track, playing }: { track: Track; playing: boolean }) {
   const root = useRef<HTMLDivElement>(null);
+  const [sceneRunning, setSceneRunning] = useState(false);
   const [elapsed, setElapsed] = useState(0);
+  const accumulated = useRef(0);
   const { duration } = track;
+  const running = sceneRunning && playing;
 
   useEffect(() => {
     const scene = root.current?.closest('[data-about-scene]');
     if (!scene) return;
 
-    let accumulated = 0;
-    let startedAt: number | undefined;
-    let interval: number | undefined;
-
-    const update = () => {
-      const runningTime = startedAt === undefined ? 0 : performance.now() - startedAt;
-      setElapsed(Math.floor((accumulated + runningTime) / 1000) % duration);
-    };
-    const sync = () => {
-      if (scene.hasAttribute('data-scene-running')) {
-        if (startedAt !== undefined) return;
-        startedAt = performance.now();
-        interval = window.setInterval(update, 250);
-      } else if (startedAt !== undefined) {
-        accumulated += performance.now() - startedAt;
-        startedAt = undefined;
-        window.clearInterval(interval);
-        update();
-      }
-    };
-
+    const sync = () => setSceneRunning(scene.hasAttribute('data-scene-running'));
     const observer = new MutationObserver(sync);
     observer.observe(scene, { attributes: true, attributeFilter: ['data-scene-running'] });
     sync();
+    return () => observer.disconnect();
+  }, []);
+
+  // Music pauses on its own so the rest of the card keeps animating.
+  useEffect(() => {
+    if (!running) return;
+
+    const startedAt = performance.now();
+    const update = () =>
+      setElapsed(Math.floor((accumulated.current + performance.now() - startedAt) / 1000) % duration);
+    const interval = window.setInterval(update, 250);
     return () => {
-      observer.disconnect();
       window.clearInterval(interval);
+      accumulated.current += performance.now() - startedAt;
     };
-  }, [duration]);
+  }, [running, duration]);
 
   return (
     <div ref={root}>
@@ -142,6 +136,7 @@ export default function MusicPlayer({
   resumeLabel: string;
 }) {
   const [trackIndex, setTrackIndex] = useState(0);
+  const [playing, setPlaying] = useState(true);
   const track = tracks[trackIndex];
 
   function shuffleTrack() {
@@ -150,7 +145,7 @@ export default function MusicPlayer({
   }
 
   return (
-    <div className={`${showcase.scenePanel} ${styles.musicPlayer}`}>
+    <div className={`${showcase.scenePanel} ${styles.musicPlayer}`} data-music-paused={playing ? undefined : ''}>
       <div className={styles.playerTop} aria-hidden="true">
         <span>
           <Headphones size={12} /> ON REPEAT
@@ -162,16 +157,16 @@ export default function MusicPlayer({
         </span>
       </div>
       <span className="sr-only" aria-live="polite" aria-atomic="true">{track.title} · {track.artist}</span>
-      <TrackPlayback key={track.title} track={track} />
+      <TrackPlayback key={track.title} track={track} playing={playing} />
       <div className={styles.playerBottom}>
         <div className={styles.playerControls}>
           <SkipBack size={16} aria-hidden="true" />
           <button
             type="button"
             className={styles.playbackToggle}
-            data-scene-toggle
-            aria-label={pauseLabel}
-            aria-pressed="false"
+            aria-label={playing ? pauseLabel : resumeLabel}
+            aria-pressed={!playing}
+            onClick={() => setPlaying((value) => !value)}
           >
             <Pause size={13} fill="currentColor" className={showcase.pauseIcon} />
             <Play size={13} fill="currentColor" className={showcase.playIcon} />
