@@ -136,10 +136,15 @@
   line-height: 1.8;
 }
 .commitHash {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
   color: var(--accent);
+}
+.commitHash > :global(.paper-icon-tooltip) {
+  inset-inline: 0 auto;
+  transform: none;
 }
 .commitHash:hover,
 .commitHash:focus-visible {

@@ -74,10 +74,12 @@ export default async function CareerHistory({ entries, now, locale }: Props) {
                     href={`#trace-${row.id}`}
                     data-career-return
                     aria-label={t('backToTrace', { name: entry.organization[locale] })}
-                    title={t('backToTrace', { name: entry.organization[locale] })}
                   >
                     <CornerLeftUp size={12} aria-hidden="true" />
                     {careerHash(`${entry.id}-${type}`)}
+                    <span className="paper-icon-tooltip" aria-hidden="true">
+                      {t('backToTrace', { name: entry.organization[locale] })}
+                    </span>
                   </a>
                   {!merge && entry.id === latest?.id && <span className={styles.branchRef}>(HEAD → main)</span>}
                   {!merge && entry.branch && <span className={styles.branchRef}>({entry.branch})</span>}
