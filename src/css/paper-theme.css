@@ -98,11 +98,6 @@ body {
   transform: none;
 }
 
-:where(a, button:not([aria-expanded='true'])):focus-visible > .paper-icon-tooltip {
-  opacity: 1;
-  pointer-events: auto;
-}
-
 @media (hover: hover) {
   :where(a, button:not([aria-expanded='true'])):hover > .paper-icon-tooltip {
     opacity: 1;

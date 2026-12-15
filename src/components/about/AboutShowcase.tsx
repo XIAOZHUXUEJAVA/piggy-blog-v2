@@ -167,12 +167,14 @@ function ProjectsScene({ copy }: { copy: SceneCopy }) {
 function LifeScene() {
   return (
     <div className={`${styles.scene} ${styles.lifeScene}`}>
-      <div className={`${styles.scenePanel} ${motorcycle.motorcycleCard}`} aria-hidden="true">
-        <span className={motorcycle.motorcycleLabel}>OUT FOR A RIDE</span>
-        <CruiserMotorcycle />
+      <div className={styles.lifeGrid}>
+        <div className={`${styles.scenePanel} ${motorcycle.motorcycleCard}`} aria-hidden="true">
+          <span className={motorcycle.motorcycleLabel}>OUT FOR A RIDE</span>
+          <CruiserMotorcycle />
+        </div>
+        <MusicPlayer tracks={getAboutTracks()} />
+        <LifeClock />
       </div>
-      <MusicPlayer tracks={getAboutTracks()} />
-      <LifeClock />
     </div>
   );
 }

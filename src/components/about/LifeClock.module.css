@@ -93,27 +93,22 @@
 @container life (max-width: 460px) {
   .focusWidget {
     width: auto;
-    align-self: center;
+    align-self: stretch;
+    justify-self: stretch;
     transform: none;
-    padding: 0.8125rem 0.625rem;
-  }
-  .clockHeading {
-    font-size: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    padding: 0.75rem 0.75rem 0.625rem;
   }
   .clockTimezone,
   .clockTicks {
     display: none;
   }
   .focusWidget > .liveClock {
-    font-size: clamp(1.125rem, 5.8cqi, 1.625rem);
+    margin: 0.75rem 0 0.5rem;
+    font-size: clamp(1.125rem, 9cqi, 1.75rem);
   }
-}
-
-@container life (max-width: 360px) {
-  .focusWidget {
-    grid-column: 1 / -1;
-  }
-  .focusWidget {
-    grid-row: 3;
+  .clockFooter {
+    margin-top: auto;
   }
 }

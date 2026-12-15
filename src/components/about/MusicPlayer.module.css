@@ -257,7 +257,7 @@
 @container life (max-width: 460px) {
   .musicPlayer {
     width: auto;
-    grid-column: 1;
+    grid-column: 1 / -1;
     grid-row: 2;
     margin-top: 0;
     padding: 0.8125rem;
@@ -291,9 +291,6 @@
   }
   .trackDetails {
     width: 100%;
-  }
-  .musicPlayer {
-    grid-column: 1 / -1;
   }
 }
 

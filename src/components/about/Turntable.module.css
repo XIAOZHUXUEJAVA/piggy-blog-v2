@@ -222,7 +222,7 @@
 
 @container life (max-width: 460px) {
   .turntable {
-    width: min(108px, 56%);
+    width: min(150px, 68%);
   }
 }
 
