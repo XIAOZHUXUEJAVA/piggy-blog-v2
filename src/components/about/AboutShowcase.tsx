@@ -169,7 +169,7 @@ function LifeScene() {
     <div className={`${styles.scene} ${styles.lifeScene}`}>
       <div className={styles.lifeGrid}>
         <div className={`${styles.scenePanel} ${motorcycle.motorcycleCard}`} aria-hidden="true">
-          <span className={motorcycle.motorcycleLabel}>OUT FOR A RIDE</span>
+          <span className={motorcycle.motorcycleLabel}>RIDE RIDE RIDE</span>
           <CruiserMotorcycle />
         </div>
         <MusicPlayer tracks={getAboutTracks()} />

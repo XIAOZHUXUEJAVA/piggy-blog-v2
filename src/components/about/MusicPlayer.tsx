@@ -142,7 +142,7 @@ export default function MusicPlayer({ tracks }: { tracks: readonly AboutTrack[] 
       />
       <div className={styles.playerTop} aria-hidden="true">
         <span>
-          <Headphones size={12} /> ON REPEAT
+        <Headphones size={12} /> SONG SONG SONG
         </span>
         <span className={styles.equalizer}>
           {Array.from({ length: 5 }, (_, index) => (
