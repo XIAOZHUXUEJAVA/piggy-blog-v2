@@ -1,0 +1,206 @@
+.sceneryPhoto {
+  position: relative;
+  margin: 0;
+  min-width: 0;
+  border-radius: 6px;
+  background: var(--paper-solid);
+}
+
+.sceneryImage {
+  position: relative;
+  width: 100%;
+  clip-path: inset(0 round 6px);
+}
+
+.sceneryImage img {
+  display: block;
+  object-fit: cover;
+}
+
+.sceneryImage :global(.refine-frame) {
+  width: 100%;
+}
+
+.sceneryTrigger {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.sceneryTrigger:focus-visible,
+.sceneryClose:focus-visible,
+.sceneryVersionControl button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.sceneryHint {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+  max-inline-size: calc(100% - 16px);
+  padding: 3px 8px;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 8px;
+  color: white;
+  background: rgb(21 19 18 / 83%);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  opacity: 0;
+  transition: opacity 150ms ease;
+  pointer-events: none;
+}
+
+.sceneryTrigger:focus-visible + .sceneryHint {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sceneryPhoto:hover .sceneryHint {
+    opacity: 1;
+  }
+}
+
+.sceneryDialog {
+  position: fixed;
+  inset: 0;
+  isolation: isolate;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+.sceneryDialog[open] {
+  display: grid;
+  place-items: center;
+}
+
+.sceneryDialog::backdrop {
+  background: transparent;
+}
+
+.sceneryBackdrop {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background: rgb(21 19 18 / 78%);
+  opacity: 0;
+  transition: opacity 620ms cubic-bezier(0.25, 0.55, 0.3, 1);
+}
+
+.sceneryDialog[data-visible]:not([data-closing]) .sceneryBackdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .sceneryDialog[data-visible]:not([data-closing]) .sceneryBackdrop {
+    opacity: 0;
+  }
+}
+
+.sceneryDialog[data-closing] .sceneryBackdrop {
+  opacity: 0;
+  transition-duration: 500ms;
+}
+
+.sceneryZoomFrame {
+  position: relative;
+  z-index: 1;
+  width: min(88vw, calc(var(--photo-max-height, 80dvh) * var(--photo-aspect)), 1000px);
+  aspect-ratio: var(--photo-aspect);
+  border-radius: 8px;
+  background-size: cover;
+  background-position: center;
+  transform-origin: top left;
+  clip-path: inset(0 round 8px);
+}
+
+.sceneryZoomFrame .sceneryZoomedImage {
+  display: block;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+.sceneryDialog[data-photo-variants] {
+  --version-control-bottom: max(12px, env(safe-area-inset-bottom));
+  --photo-max-height: min(80dvh, calc(100dvh - 2 * (52px + var(--version-control-bottom))));
+}
+
+.sceneryVersionControl {
+  position: absolute;
+  z-index: 2;
+  inset-block-end: var(--version-control-bottom);
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 999px;
+  background: rgb(21 19 18 / 90%);
+  color: white;
+}
+
+.sceneryVersionControl button {
+  min-block-size: 40px;
+  min-inline-size: 56px;
+  border: 0;
+  border-radius: inherit;
+  padding-inline: 14px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.sceneryVersionControl button[aria-pressed='true'] {
+  background: #f6f1e9;
+  color: #211d1a;
+  font-weight: 600;
+}
+
+.sceneryVersionControl button[aria-pressed='false']:hover {
+  background: rgb(255 255 255 / 15%);
+}
+
+.sceneryClose {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: max(12px, env(safe-area-inset-top));
+  inset-inline-end: max(12px, env(safe-area-inset-right));
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 50%;
+  background: rgb(21 19 18 / 83%);
+  color: white;
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sceneryHint,
+  .sceneryBackdrop {
+    transition: none;
+  }
+
+  .sceneryImage :global(.refine-frame .refine-frame__media) {
+    animation: none;
+    filter: none;
+    opacity: 1;
+    transform: none;
+  }
+}

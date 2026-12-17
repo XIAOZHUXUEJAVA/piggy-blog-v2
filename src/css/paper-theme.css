@@ -22,6 +22,10 @@ html {
   scrollbar-color: color-mix(in srgb, var(--paper-accent) 70%, var(--paper-base)) var(--paper-base);
 }
 
+html:has(dialog[data-scenery-dialog][open]) {
+  overflow: hidden;
+}
+
 @media (forced-colors: active) {
   html {
     scrollbar-color: auto;

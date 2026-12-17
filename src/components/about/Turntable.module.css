@@ -7,7 +7,7 @@
   position: relative;
   display: inline-block;
   flex-shrink: 0;
-  width: min(174px, 52%);
+  width: min(200px, 54%);
   aspect-ratio: 190 / 186;
   vertical-align: middle;
   filter: drop-shadow(0 5px 9px color-mix(in srgb, var(--paper-ink) 9%, transparent))
@@ -222,7 +222,7 @@
 
 @container life (max-width: 460px) {
   .turntable {
-    width: min(150px, 68%);
+    width: min(162px, 66%);
   }
 }
 

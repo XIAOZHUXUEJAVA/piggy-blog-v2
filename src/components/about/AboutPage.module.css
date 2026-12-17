@@ -2,17 +2,6 @@
   padding: 3.5rem 0 3rem;
 }
 
-/* The gutter stays reserved, so revealing the showcase never shifts the page sideways. */
-html:has(.about[data-about-collapsed]) {
-  scrollbar-color: transparent transparent;
-}
-
-@media (forced-colors: active) {
-  html:has(.about[data-about-collapsed]) {
-    scrollbar-color: auto;
-  }
-}
-
 .about {
   --terminal-surface: var(--paper-solid);
   --terminal-text: var(--paper-ink);

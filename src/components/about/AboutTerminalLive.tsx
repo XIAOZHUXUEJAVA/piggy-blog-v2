@@ -2,11 +2,8 @@
 
 import { createContext, useContext, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { Clock3 } from 'lucide-react';
 import { lifeClock } from '@/utils/lifeClock';
 import { TypingAnimation } from '@/components/ui/typing-animation';
-import { AboutExploreContext } from './AboutMotion';
-import showcase from './AboutShowcase.module.css';
 import styles from './AboutTerminal.module.css';
 import clockStyles from './LifeClock.module.css';
 
@@ -51,7 +48,6 @@ export function FastfetchTerminal({ children }: { children: ReactNode }) {
 
 export function TerminalCommand() {
   const t = useTranslations('AboutProfile');
-  const explore = useContext(AboutExploreContext);
   const { replay: replayAscii } = useContext(FastfetchReplayContext);
   const hintId = useId();
   const [command, setCommand] = useState('');
@@ -70,14 +66,7 @@ export function TerminalCommand() {
     event.preventDefault();
     const value = command.trim();
     if (!value) return;
-    if (value === 'ls') {
-      setFeedback('');
-      explore?.reveal();
-    } else if (value === 'clear') {
-      setFeedback('');
-      setCommand('');
-      explore?.hide();
-    } else if (value === 'echo') {
+    if (value === 'echo') {
       setFeedback('');
       setCommand('');
       replayAscii();
@@ -101,7 +90,6 @@ export function TerminalCommand() {
             className={styles.commandInput}
             aria-label={t('terminalLabel')}
             aria-describedby={feedback === '' ? undefined : hintId}
-            aria-controls="about-explore"
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
@@ -187,31 +175,12 @@ export function LifeClock() {
   const time = clock?.time ?? '--:--:--';
 
   return (
-    <div ref={root} className={`${showcase.scenePanel} ${clockStyles.focusWidget}`}>
-      <div className={clockStyles.clockHeading}>
-        <span>
-          <Clock3 size={12} /> {t('focus')}
-        </span>
-        <span className={clockStyles.clockTimezone}>UTC+8</span>
-      </div>
-      <strong className={clockStyles.liveClock}>
-        <time dateTime={now?.toISOString()}>
-          {time.slice(0, 5)}
-          <span className={clockStyles.clockSeconds}>:{time.slice(6)}</span>
-        </time>
-      </strong>
-      <div className={clockStyles.clockFooter}>
-        <small>
-          <i /> {clock ? t(clock.isWeekend ? 'resting' : 'working') : '…'}
-        </small>
-        <span className={clockStyles.clockTicks} aria-hidden="true">
-          <i />
-          <i />
-          <i />
-          <i />
-          <i />
-        </span>
-      </div>
+    <div ref={root} className={clockStyles.focusWidget}>
+      <span className={clockStyles.status}>{clock ? t(clock.isWeekend ? 'resting' : 'working') : '…'}</span>
+      <time dateTime={now?.toISOString()} title={t('focus')}>
+        <span className="sr-only">{t('focus')} </span>
+        {time}
+      </time>
     </div>
   );
 }

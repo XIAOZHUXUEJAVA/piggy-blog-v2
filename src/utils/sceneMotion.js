@@ -14,8 +14,6 @@ export function attachSceneMotion(root) {
         visible.has(scene) &&
           !paused &&
           !scene.hasAttribute('data-about-revealing') &&
-          !root.hasAttribute('data-about-scrolling') &&
-          !root.hasAttribute('data-about-zoomed') &&
           !document.hidden &&
           !preference.matches
       );
@@ -29,8 +27,6 @@ export function attachSceneMotion(root) {
     element.setAttribute('data-about-revealed', '');
     if (preference.matches || !element.animate) return;
     const isCard = element.hasAttribute('data-about-scene');
-    const columns = window.innerWidth < 700 ? 1 : 2;
-    const column = Number(element.dataset.aboutRevealOrder || 0) % columns;
     const previousWillChange = element.style.willChange;
     element.style.willChange = 'transform, opacity';
     element.setAttribute('data-about-revealing', '');
@@ -41,7 +37,7 @@ export function attachSceneMotion(root) {
       ],
       {
         duration: isCard ? 1500 : 1200,
-        delay: isCard ? 280 + column * 200 : 80,
+        delay: isCard ? 280 : 80,
         easing: 'cubic-bezier(0.25, 0.1, 0.25, 1)',
         fill: 'backwards',
       }
@@ -100,14 +96,11 @@ export function attachSceneMotion(root) {
     scenes.forEach((scene) => visible.add(scene));
   }
   configure();
-  const scrollObserver = new MutationObserver(sync);
-  scrollObserver.observe(root, { attributes: true, attributeFilter: ['data-about-scrolling', 'data-about-zoomed'] });
   root.addEventListener('click', toggle);
   document.addEventListener('visibilitychange', sync);
   preference.addEventListener('change', configure);
   return () => {
     observer?.disconnect();
-    scrollObserver.disconnect();
     for (const animation of animations) animation.cancel();
     root.removeEventListener('click', toggle);
     document.removeEventListener('visibilitychange', sync);

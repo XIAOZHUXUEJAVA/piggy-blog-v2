@@ -1,0 +1,80 @@
+'use client';
+
+import { lazy, startTransition, Suspense, useState } from 'react';
+import SceneryImage, { type SceneryImageProps } from './SceneryImage';
+import styles from './PhotosGallery.module.css';
+
+const Masonry = lazy(() => import('./masonry/Masonry'));
+const masonrySizes = '(max-width: 563px) calc(100vw - 2.625rem), 190px';
+const modes = ['grouped', 'masonry'] as const;
+
+type Photo = {
+  image: Pick<SceneryImageProps, 'src' | 'alt' | 'painted' | 'zoomLabel' | 'hint'>;
+  width: number;
+  height: number;
+};
+type Group = { id: string; title: string; count: string; photos: Photo[] };
+type Props = {
+  groups: Group[];
+  labels: Record<'layout' | 'grouped' | 'masonry' | 'instructions' | 'credits' | 'closePhoto', string>;
+  versionLabels: SceneryImageProps['versionLabels'];
+  creditsHref: string;
+};
+
+export default function PhotosGalleryView({ groups, labels, versionLabels, creditsHref }: Props) {
+  const [mode, setMode] = useState<(typeof modes)[number]>('grouped');
+  const imageLabels = { closeLabel: labels.closePhoto, versionLabels };
+
+  return (
+    <div className={styles.gallery}>
+      <p className="sr-only">{labels.instructions}</p>
+      <div className={styles.layoutControl} role="group" aria-label={labels.layout}>
+        {modes.map((option) => (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={mode === option}
+            onClick={() => startTransition(() => setMode(option))}
+          >
+            {labels[option]}
+          </button>
+        ))}
+      </div>
+      <Suspense fallback={null}>
+        {mode === 'grouped' ? groups.map(({ id, title, count, photos }) => (
+          <section key={id} aria-labelledby={`photos-${id}`}>
+            <div className={styles.groupHeading}>
+              <h2 id={`photos-${id}`}>{title}</h2>
+              <span className={styles.count}>{count}</span>
+            </div>
+            <div className={styles.grid}>
+              {photos.map(({ image }) => (
+                <SceneryImage key={image.src} {...image} {...imageLabels} />
+              ))}
+            </div>
+          </section>
+        )) : (
+          <Masonry
+            items={groups.flatMap(({ photos }) => photos.map(({ width, height, image }) => ({
+              id: image.src,
+              img: image.src,
+              width,
+              height,
+              content: (
+                <SceneryImage {...image} {...imageLabels} aspectRatio={`${width} / ${height}`} sizes={masonrySizes} />
+              ),
+            })))}
+            gap={8}
+            columnWidth={168}
+            animateFrom="none"
+            revealOnScroll={false}
+            hoverEffect="none"
+            lightbox={false}
+            draggable={false}
+          />
+        )}
+      </Suspense>
+      <a className={styles.credits} href={creditsHref}>{labels.credits}</a>
+    </div>
+  );
+}

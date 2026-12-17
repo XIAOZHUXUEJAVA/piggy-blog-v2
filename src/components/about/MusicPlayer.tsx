@@ -1,9 +1,10 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslations } from 'next-intl';
-import { Headphones, Pause, Play, Shuffle, SkipBack, SkipForward } from 'lucide-react';
+import { Headphones, Pause, Play, Shuffle, SkipBack, SkipForward, Volume1, Volume2, VolumeX } from 'lucide-react';
 import Turntable from './Turntable';
+import WakeSlider from './WakeSlider';
 import type { AboutTrack } from './musicTracks';
 import showcase from './AboutShowcase.module.css';
 import styles from './MusicPlayer.module.css';
@@ -71,6 +72,11 @@ export default function MusicPlayer({ tracks }: { tracks: readonly AboutTrack[] 
   const t = useTranslations('AboutStudio');
   const audioRef = useRef<HTMLAudioElement>(null);
   const playRequest = useRef(0);
+  const volumeControl = useRef<HTMLDivElement>(null);
+  const volumeButton = useRef<HTMLButtonElement>(null);
+  const volumePanelId = useId();
+  const [volumeOpen, setVolumeOpen] = useState(false);
+  const [volume, setVolume] = useState(100);
   const [trackIndex, setTrackIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [elapsed, setElapsed] = useState(0);
@@ -78,6 +84,25 @@ export default function MusicPlayer({ tracks }: { tracks: readonly AboutTrack[] 
   const [failed, setFailed] = useState(false);
   const track = tracks[trackIndex];
   const progress = duration > 0 ? Math.min(elapsed / duration, 1) * 100 : 0;
+  const VolumeIcon = volume === 0 ? VolumeX : volume < 50 ? Volume1 : Volume2;
+
+  useEffect(() => {
+    if (!volumeOpen) return;
+    const dismiss = (event: PointerEvent) => {
+      if (event.target instanceof Node && !volumeControl.current?.contains(event.target)) setVolumeOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setVolumeOpen(false);
+      volumeButton.current?.focus({ preventScroll: true });
+    };
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [volumeOpen]);
 
   function play(audio: HTMLAudioElement) {
     const request = ++playRequest.current;
@@ -127,6 +152,10 @@ export default function MusicPlayer({ tracks }: { tracks: readonly AboutTrack[] 
       <audio
         ref={audioRef}
         preload="metadata"
+        onVolumeChange={(event) => {
+          const audio = event.currentTarget;
+          setVolume(audio.muted ? 0 : Math.round(audio.volume * 100));
+        }}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onTimeUpdate={(event) => setElapsed(event.currentTarget.currentTime)}
@@ -186,6 +215,50 @@ export default function MusicPlayer({ tracks }: { tracks: readonly AboutTrack[] 
         <span aria-hidden="true">{formatTime(duration)}</span>
       </div>
       <div className={styles.playerBottom}>
+        <div
+          ref={volumeControl}
+          className={styles.volumeControl}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setVolumeOpen(false);
+          }}
+        >
+          <button
+            ref={volumeButton}
+            type="button"
+            className={styles.volumeButton}
+            aria-label={t('adjustVolume')}
+            aria-expanded={volumeOpen}
+            aria-controls={volumePanelId}
+            onClick={() => setVolumeOpen((open) => !open)}
+          >
+            <VolumeIcon size={19} strokeWidth={1.5} aria-hidden="true" />
+            {!volumeOpen && <span className="paper-icon-tooltip" aria-hidden="true">{t('musicVolume')}</span>}
+          </button>
+          {volumeOpen && (
+            <div id={volumePanelId} className={styles.volumePanel} role="group" aria-label={t('musicVolume')}>
+              <span className={styles.volumeValue} aria-hidden="true">{volume}%</span>
+              <WakeSlider
+                orientation="vertical"
+                value={volume}
+                onChange={(next) => {
+                  const audio = audioRef.current;
+                  if (!audio) return;
+                  audio.volume = next / 100;
+                  audio.muted = false;
+                  setVolume(next);
+                }}
+                bars={26}
+                height={40}
+                restHeight={7}
+                gap={3}
+                fillColor="var(--scene-tone)"
+                trackColor="var(--line)"
+                ariaLabel={t('musicVolume')}
+                formatValue={(value) => `${value}%`}
+              />
+            </div>
+          )}
+        </div>
         <div className={styles.playerControls}>
           <button type="button" className={styles.skipTrack} aria-label={t('previousTrack')} onClick={() => selectTrack(trackIndex - 1)}>
             <SkipBack size={16} aria-hidden="true" />
