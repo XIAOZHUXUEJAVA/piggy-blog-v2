@@ -222,13 +222,15 @@ test('Masonry rearranges the same photos and keeps the existing preview', async 
   await expect(preview).toHaveCount(0);
   await expect(trigger).toBeFocused();
 
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect.poll(async () => {
-    const left = await items.nth(0).boundingBox();
-    const right = await items.nth(1).boundingBox();
-    const next = await items.nth(2).boundingBox();
-    return !!left && !!right && !!next && right.x > left.x && next.y > left.y + left.height;
-  }).toBe(true);
+  for (const width of [320, 360, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect.poll(async () => {
+      const left = await items.nth(0).boundingBox();
+      const right = await items.nth(1).boundingBox();
+      const next = await items.nth(2).boundingBox();
+      return !!left && !!right && !!next && right.x > left.x && Math.abs(left.x - next.x) < 1 && left.width < width / 2;
+    }, { message: `Expected two masonry columns at ${width}px` }).toBe(true);
+  }
   await grouped.click();
   await expect(grouped).toHaveAttribute('aria-pressed', 'true');
   await expect(items).toHaveCount(0);

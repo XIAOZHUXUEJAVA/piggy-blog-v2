@@ -308,7 +308,7 @@
 
 @container life (max-width: 460px) {
   .musicPlayer {
-    width: auto;
+    width: 100%;
     padding: 0.8125rem;
   }
   .playerTrack {

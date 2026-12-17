@@ -1,11 +1,11 @@
 'use client';
 
-import { lazy, startTransition, Suspense, useState } from 'react';
+import { lazy, startTransition, Suspense, useEffect, useRef, useState } from 'react';
 import SceneryImage, { type SceneryImageProps } from './SceneryImage';
 import styles from './PhotosGallery.module.css';
 
 const Masonry = lazy(() => import('./masonry/Masonry'));
-const masonrySizes = '(max-width: 563px) calc(100vw - 2.625rem), 190px';
+const masonrySizes = '(max-width: 563px) min(190px, calc((100vw - 3.125rem) / 2)), 190px';
 const modes = ['grouped', 'masonry'] as const;
 
 type Photo = {
@@ -23,10 +23,21 @@ type Props = {
 
 export default function PhotosGalleryView({ groups, labels, versionLabels, creditsHref }: Props) {
   const [mode, setMode] = useState<(typeof modes)[number]>('grouped');
+  const [galleryWidth, setGalleryWidth] = useState(0);
+  const galleryRef = useRef<HTMLDivElement>(null);
   const imageLabels = { closeLabel: labels.closePhoto, versionLabels };
 
+  useEffect(() => {
+    const gallery = galleryRef.current;
+    if (!gallery) return;
+    const observer = new ResizeObserver(([entry]) => setGalleryWidth(entry.contentRect.width));
+    observer.observe(gallery);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className={styles.gallery}>
+    <div ref={galleryRef} className={styles.gallery}>
+
       <p className="sr-only">{labels.instructions}</p>
       <div className={styles.layoutControl} role="group" aria-label={labels.layout}>
         {modes.map((option) => (
@@ -65,6 +76,7 @@ export default function PhotosGalleryView({ groups, labels, versionLabels, credi
               ),
             })))}
             gap={8}
+            columns={galleryWidth > 0 && galleryWidth <= 563 ? 2 : 'auto'}
             columnWidth={168}
             animateFrom="none"
             revealOnScroll={false}
