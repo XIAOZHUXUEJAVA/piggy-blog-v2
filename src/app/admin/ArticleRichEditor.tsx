@@ -77,7 +77,6 @@ export default function ArticleRichEditor({
   const rootRef = useRef<HTMLDivElement>(null);
   const lastValue = useRef(value);
   const pendingImagesRef = useRef(pendingImages);
-  pendingImagesRef.current = pendingImages;
   const [bubble, setBubble] = useState<BubblePosition | null>(null);
   const [slash, setSlash] = useState<SlashState | null>(null);
   const [slashIndex, setSlashIndex] = useState(0);
@@ -111,7 +110,7 @@ export default function ArticleRichEditor({
     immediatelyRender: false,
     editable: !disabled,
     extensions,
-    content: resolvePendingImages(value, pendingImagesRef.current),
+    content: resolvePendingImages(value, pendingImages),
     contentType: 'markdown',
     onUpdate: ({ editor: current }) => {
       const next = storePendingImages(current.getMarkdown(), pendingImagesRef.current);
@@ -178,6 +177,10 @@ export default function ArticleRichEditor({
     }
     setSlash(null);
   }, [editor]);
+
+  useEffect(() => {
+    pendingImagesRef.current = pendingImages;
+  }, [pendingImages]);
 
   useEffect(() => {
     if (!editor) return;
