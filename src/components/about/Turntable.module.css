@@ -13,26 +13,6 @@
   filter: drop-shadow(0 5px 9px color-mix(in srgb, var(--paper-ink) 9%, transparent))
     drop-shadow(0 1px 2px color-mix(in srgb, var(--paper-ink) 7%, transparent));
 }
-.turntable::after {
-  position: absolute;
-  z-index: 1;
-  top: var(--platter-y);
-  left: var(--platter-x);
-  width: var(--platter-size);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    transparent 0 44%,
-    color-mix(in srgb, var(--paper-accent) 58%, var(--artwork-glow)) 52%,
-    color-mix(in srgb, var(--paper-accent) 42%, transparent) 64%,
-    transparent 70.7%
-  );
-  content: '';
-  mix-blend-mode: color;
-  pointer-events: none;
-  transform: translate(-50%, -50%);
-}
 
 .turntableBase {
   position: absolute;
@@ -63,63 +43,25 @@
   overflow: hidden;
   isolation: isolate;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--paper-accent) 32%, var(--paper-solid));
+  background: #f5f5ed;
   box-shadow:
-    0 1px 1px color-mix(in srgb, var(--paper-ink) 14%, transparent),
-    0 8px 16px -6px color-mix(in srgb, var(--paper-ink) 32%, transparent),
-    inset 0 0 0 1px color-mix(in srgb, var(--paper-solid) 65%, var(--paper-accent));
+    0 1px 1px rgb(35 43 23 / 12%),
+    0 8px 16px -6px rgb(35 43 23 / 25%),
+    inset 0 0 0 1px rgb(255 255 255 / 80%);
   transform: translate(-50%, -50%);
 }
 
-.platterGrooves {
-  position: absolute;
-  inset: 0;
+.lemonRecord {
+  display: block;
+  width: 106%;
+  height: 106%;
+  max-width: none;
+  margin: -3%;
   border-radius: 50%;
-  background:
-    repeating-radial-gradient(
-      circle,
-      color-mix(in srgb, var(--paper-solid) 17%, transparent) 0 1px,
-      color-mix(in srgb, var(--paper-ink) 8%, transparent) 1px 2px,
-      transparent 2px 3px
-    ),
-    repeating-conic-gradient(
-      from 0deg,
-      color-mix(in srgb, var(--paper-solid) 10%, transparent) 0deg 0.6deg,
-      transparent 0.6deg 1.8deg,
-      color-mix(in srgb, var(--paper-ink) 7%, transparent) 1.8deg 2.4deg,
-      transparent 2.4deg 3.6deg
-    );
+  object-fit: cover;
+  transform-origin: center;
+  filter: hue-rotate(var(--lemon-hue-shift, 0deg)) saturate(var(--lemon-saturation, 0.88));
   animation: record-spin 18s linear infinite;
-}
-
-.platterInner {
-  position: absolute;
-  inset: 7%;
-  overflow: hidden;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--paper-accent-soft) 45%, var(--paper-solid));
-  box-shadow:
-    0 2px 5px color-mix(in srgb, var(--paper-ink) 20%, transparent),
-    inset 0 1px 1px color-mix(in srgb, var(--paper-solid) 78%, var(--paper-accent)),
-    inset 0 0 0 1px color-mix(in srgb, var(--paper-accent) 16%, transparent),
-    inset 0 -3px 6px color-mix(in srgb, var(--paper-ink) 12%, transparent);
-}
-
-.platterSheen {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: conic-gradient(
-    from 0deg,
-    color-mix(in srgb, var(--paper-solid) 68%, var(--paper-accent)) 0deg,
-    color-mix(in srgb, var(--paper-accent) 68%, var(--paper-ink)) 110deg,
-    color-mix(in srgb, var(--paper-solid) 52%, var(--paper-accent)) 170deg,
-    color-mix(in srgb, var(--paper-accent-soft) 58%, var(--paper-solid)) 250deg,
-    color-mix(in srgb, var(--paper-solid) 82%, var(--paper-accent)) 310deg,
-    color-mix(in srgb, var(--paper-solid) 68%, var(--paper-accent)) 360deg
-  );
-  mix-blend-mode: overlay;
-  opacity: 0.56;
 }
 
 .turntable::before {
@@ -160,41 +102,6 @@
   animation: tonearm-track 8s ease-in-out infinite alternate;
 }
 
-.centerLabel {
-  position: absolute;
-  z-index: 2;
-  top: var(--platter-y);
-  left: var(--platter-x);
-  display: grid;
-  width: 47%;
-  aspect-ratio: 1;
-  place-items: center;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--paper-accent) 54%, color-mix(in srgb, var(--artwork-glow) 22%, var(--paper-solid)));
-  box-shadow:
-    0 2px 4px color-mix(in srgb, var(--paper-ink) 24%, transparent),
-    inset 0 0 0 1px color-mix(in srgb, var(--paper-solid) 28%, transparent);
-  padding: 6.5%;
-  transform: translate(-50%, -50%);
-}
-.centerArtworkFrame {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1;
-  overflow: hidden;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--panel) 0 8%, transparent 9% 52%, var(--panel) 53% 55%, transparent 56%);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--paper-solid) 52%, var(--paper-accent));
-}
-.centerArtwork {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 50%;
-  transform-origin: center;
-  animation: record-spin 18s linear infinite;
-}
 
 .turntableBadge {
   position: absolute;

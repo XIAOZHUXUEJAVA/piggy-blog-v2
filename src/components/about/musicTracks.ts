@@ -8,7 +8,6 @@ export type AboutTrack = {
   title: string;
   artist: string;
   src: string;
-  artwork?: string;
   lyrics?: readonly TimedLyric[];
 };
 
@@ -18,20 +17,17 @@ const tracks: readonly AboutTrack[] = [
     title: '我不配',
     artist: '周杰伦',
     src: `${audioDirectory}/wo-bu-pei.mp3`,
-    artwork: 'turntable-wo-bu-pei.jpg',
     lyrics: trackLyrics.woBuPei,
   },
   {
     title: '半岛铁盒',
     artist: '周杰伦',
     src: `${audioDirectory}/ban-dao-tie-he.mp3`,
-    artwork: 'turntable-eight-dimensions.jpg',
   },
   {
     title: '暗号',
     artist: '周杰伦',
     src: `${audioDirectory}/an-hao.mp3`,
-    artwork: 'turntable-eight-dimensions.jpg',
   },
 ];
 

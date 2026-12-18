@@ -1,63 +1,73 @@
 'use client';
 
 import Image from 'next/image';
-import { useState, type CSSProperties, type SyntheticEvent } from 'react';
+import { useLayoutEffect, useRef } from 'react';
+import { paletteChangeEvent } from '@/utils/palettes';
 import styles from './Turntable.module.css';
 
-function artworkColor(image: HTMLImageElement) {
+function colorHue(color: string) {
   const canvas = document.createElement('canvas');
-  canvas.width = 24;
-  canvas.height = 24;
-
+  canvas.width = 1;
+  canvas.height = 1;
   const context = canvas.getContext('2d', { willReadFrequently: true });
   if (!context) return null;
 
-  context.drawImage(image, 0, 0, canvas.width, canvas.height);
-  const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
-  let red = 0;
-  let green = 0;
-  let blue = 0;
-  let weightTotal = 0;
+  context.fillStyle = color;
+  context.fillRect(0, 0, 1, 1);
+  const [red, green, blue] = context.getImageData(0, 0, 1, 1).data;
+  const r = red / 255;
+  const g = green / 255;
+  const b = blue / 255;
+  const maximum = Math.max(r, g, b);
+  const minimum = Math.min(r, g, b);
+  const delta = maximum - minimum;
+  const saturation = maximum === 0 ? 0 : delta / maximum;
+  if (delta === 0) return { hue: 0, saturation };
 
-  for (let index = 0; index < pixels.length; index += 4) {
-    const r = pixels[index];
-    const g = pixels[index + 1];
-    const b = pixels[index + 2];
-    const maximum = Math.max(r, g, b);
-    const minimum = Math.min(r, g, b);
-    const saturation = maximum === 0 ? 0 : (maximum - minimum) / maximum;
-    const weight = pixels[index + 3] / 255 * saturation;
-
-    red += r * weight;
-    green += g * weight;
-    blue += b * weight;
-    weightTotal += weight;
-  }
-
-  if (!weightTotal) return null;
-
-  return `rgb(${Math.round(red / weightTotal)} ${Math.round(green / weightTotal)} ${Math.round(blue / weightTotal)})`;
+  let hue = maximum === r
+    ? 60 * (((g - b) / delta) % 6)
+    : maximum === g
+      ? 60 * ((b - r) / delta + 2)
+      : 60 * ((r - g) / delta + 4);
+  if (hue < 0) hue += 360;
+  return { hue, saturation };
 }
 
-export default function Turntable({ artworkSrc }: { artworkSrc?: string }) {
-  const [artwork, setArtwork] = useState<{ src: string; color: string }>();
-  const glow = artwork && artwork.src === artworkSrc ? artwork.color : 'rgb(32 137 166)';
-  const style = { '--artwork-glow': glow } as CSSProperties;
+export default function Turntable() {
+  const turntable = useRef<HTMLSpanElement>(null);
 
-  const updateArtworkColor = (event: SyntheticEvent<HTMLImageElement>) => {
-    const color = artworkColor(event.currentTarget);
-    if (color && artworkSrc) setArtwork({ src: artworkSrc, color });
-  };
+  useLayoutEffect(() => {
+    const syncLemonHue = () => {
+      const accent = getComputedStyle(document.documentElement).getPropertyValue('--paper-accent').trim();
+      const accentColor = colorHue(accent);
+      if (!accentColor) return;
+      // The lemon flesh is approximately yellow (58°); match both palette hue and mutedness.
+      // Near-neutral palettes have unreliable hue values, so render those as a soft monochrome instead.
+      const isNeutralPalette = accentColor.saturation < 0.2;
+      turntable.current?.style.setProperty('--lemon-hue-shift', `${isNeutralPalette ? 0 : accentColor.hue - 58}deg`);
+      turntable.current?.style.setProperty('--lemon-saturation', String(
+        isNeutralPalette ? 0.08 : Math.min(0.95, accentColor.saturation / 0.48),
+      ));
+    };
+
+    syncLemonHue();
+    window.addEventListener(paletteChangeEvent, syncLemonHue);
+    return () => window.removeEventListener(paletteChangeEvent, syncLemonHue);
+  }, []);
 
   return (
-    <span className={styles.turntable} style={style} aria-hidden="true">
+    <span ref={turntable} className={styles.turntable} aria-hidden="true">
       <span className={styles.turntableBase} />
       <span className={styles.platter}>
-        <span className={styles.platterGrooves} />
-        <span className={styles.platterInner}>
-          <span className={styles.platterGrooves} />
-        </span>
-        <span className={styles.platterSheen} />
+        <Image
+          className={styles.lemonRecord}
+          src="/static/music/lemon_large.png"
+          alt=""
+          width={462}
+          height={462}
+          unoptimized
+          draggable={false}
+        />
       </span>
       <span className={styles.tonearmLift}>
         <Image
@@ -69,23 +79,6 @@ export default function Turntable({ artworkSrc }: { artworkSrc?: string }) {
           unoptimized
           draggable={false}
         />
-      </span>
-      <span className={styles.centerLabel}>
-        <span className={styles.centerArtworkFrame}>
-          {artworkSrc && (
-            <Image
-              key={artworkSrc}
-              className={styles.centerArtwork}
-              src={artworkSrc}
-              alt=""
-              width={108}
-              height={108}
-              unoptimized
-              draggable={false}
-              onLoad={updateArtworkColor}
-            />
-          )}
-        </span>
       </span>
       <span className={styles.turntableBadge}>
         <Image

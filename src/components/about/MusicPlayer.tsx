@@ -181,7 +181,7 @@ export default function MusicPlayer({ tracks }: { tracks: readonly AboutTrack[] 
       </div>
       <span className="sr-only" aria-live="polite" aria-atomic="true">{track.title} · {track.artist}</span>
       <div className={styles.playerTrack}>
-        <Turntable artworkSrc={track.artwork && `/static/images/about/${track.artwork}`} />
+        <Turntable />
         <div className={styles.trackDetails}>
           <strong>{track.title}</strong>
           <span className={styles.trackArtist}>{track.artist}</span>
