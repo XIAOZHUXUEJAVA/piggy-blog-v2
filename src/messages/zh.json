@@ -9,7 +9,6 @@
     "career": "历程",
     "about": "关于",
     "photos": "照片",
-    "portfolio": "作品集",
     "search": "搜索",
     "language": "语言",
     "switchLanguage": "切换语言"
@@ -159,20 +158,14 @@
     "introEmail": "给我写信",
     "introRss": "订阅 RSS",
     "featuredPosts": "特别收录",
-    "collectionNote": "留在书页之间，值得再读。",
     "topicsCount": "{count} 个标签",
-    "updatedDaily": "每日更新",
     "recentPosts": "近期文章",
     "browseTopics": "按主题浏览",
     "noTopicsFound": "还没有标签。",
-    "articleLabel": "文章",
     "discoverAllPosts": "查看全部文章",
     "discoverAllTags": "查看全部标签",
     "articlesCount": "{count} 篇文章",
-    "freshContent": "持续更新",
     "noPostsFound": "没有找到文章。",
-    "latest": "最新",
-    "readMore": "阅读全文",
     "githubActivity": {
       "heatmap": "最近 {weeks, number} 周的贡献热力图，共 {total, number} 次贡献",
       "day": "{date} · {count, number} 次贡献",
@@ -195,7 +188,6 @@
     "title": "归档",
     "description": "分享技术与开发领域的见解、教程与思考。",
     "archiveLabel": "归档",
-    "archiveDescription": "按时间浏览所有文章，寻找过去留下的记录。",
     "searchLabel": "搜索文章",
     "searchPlaceholder": "搜索文章...",
     "noPostsFound": "没有找到文章",
@@ -216,14 +208,7 @@
     "showMoreTags": "展开其余 {count} 个标签",
     "showFewerTags": "收起标签",
     "clearFilters": "清除筛选",
-    "clearMonth": "清除月份筛选",
-    "totalPosts": "文章总数",
-    "topics": "话题",
-    "readArticle": "阅读文章：{title}",
-    "moreTags": "另有 {count} 个",
-    "previous": "上一页",
-    "previousShort": "上一页",
-    "next": "下一页"
+    "clearMonth": "清除月份筛选"
   },
   "WritingArchive": {
     "title": "写作档案",
@@ -259,7 +244,6 @@
     "readingProgress": "正文阅读进度 {percent}%",
     "publishedOn": "发布于",
     "authors": "作者",
-    "authorName": "姓名",
     "avatarAlt": "{name} 的头像",
     "tags": "标签",
     "previousArticle": "上一篇",
@@ -270,8 +254,6 @@
     "viewOnGithub": "在 GitHub 上查看",
     "readingTime": "阅读约需 {minutes} 分钟",
     "comments": "评论",
-    "loadComments": "加载评论",
-    "scrollToComments": "跳转到评论",
     "copyCode": "复制代码",
     "copied": "已复制！"
   },
@@ -292,7 +274,6 @@
       "wip": "进行中",
       "experiment": "实验中"
     },
-    "visitLink": "访问",
     "link": {
       "github": "GitHub",
       "demo": "演示",
@@ -358,7 +339,6 @@
   },
   "AboutProfile": {
     "avatarAlt": "{name} 的头像",
-    "intro": "记录开发、项目，以及一路上的思考。",
     "contactLabel": "头像与联系入口",
     "profileNote": "写代码，也记录生活。",
     "githubLabel": "访问我的 GitHub",
@@ -376,34 +356,13 @@
     "writing": "技术笔记、项目实践与日常想法",
     "postsLabel": "Posts",
     "postsCount": "{count} 篇已发布",
-    "signoff": "在这里，一点点积累，一点点变好。",
     "terminalLabel": "终端命令",
     "terminalHint": "输入 echo 重绘小猪。",
     "terminalUnknown": "zsh: command not found: {command}。试试 echo。"
   },
   "Career": {
-    "backToCareer": "返回职业历程",
     "title": "职业历程",
     "description": "做过的工作，亲手搭建的项目，以及一路积累的经验。把成长写成一段可以回看的提交记录。",
-    "sampleBadge": "示例履历",
-    "sampleNote": "以上公司、经历与统计均为虚构示例，后续会替换为真实内容。",
-    "statsLabel": "示例经历概览",
-    "stats": {
-      "experience": "开发工作时间",
-      "companies": "工作过的团队",
-      "projects": "参与的项目",
-      "technologies": "探索过的技术"
-    },
-    "overview": "时间概览",
-    "overviewHint": "点击时间段，查看对应经历",
-    "lane": {
-      "work": "工作",
-      "education": "学习",
-      "project": "创造"
-    },
-    "ongoing": "持续记录中",
-    "overviewScrollLabel": "经历年份概览，可左右滚动",
-    "now": "现在",
     "present": "至今",
     "kind": {
       "work": "工作经历",
@@ -413,29 +372,12 @@
     "history": "经历记录",
     "mergeMessage": "Merge branch ''{branch}'' into main",
     "completed": "完成「{name}」，带着新的积累继续向前。",
-    "stackHint": "+ 首次接触 · 持续使用",
     "newTool": "在这段经历中首次接触",
     "keptTool": "继续使用已有技术",
     "logEnd": "开始的开始",
-    "contactTitle": "下一段故事，保持联系。",
-    "contactDescription": "看看我正在做的东西，或来聊聊你的想法。",
-    "email": "邮件联系",
-    "about": "关于我",
     "backToTrace": "回到提交轨迹中的「{name}」"
   },
-  "AboutJourney": {
-    "title": "我的历程",
-    "description": "工作、项目与成长中的一些时刻。点击一段经历，读读背后的故事。",
-    "sampleNote": "以下为虚构的示例履历，后续会替换为真实经历。",
-    "backToJourney": "返回我的历程"
-  },
   "AboutStudio": {
-    "eyebrow": "保持好奇，持续生长",
-    "hello": "你好，我是 {name}。",
-    "headline": "把好奇心，写进日常。",
-    "description": "写一点代码，做一些小东西，也记录沿途的发现。这里是我的个人空间，收集技术、想法，以及屏幕之外的生活。",
-    "explore": "往下认识我",
-    "career": "我的历程",
     "lifeTitle": "最近在听",
     "lifeSummary": "黑胶播放器为视觉演示，可播放曲目、查看歌词，并通过随机按钮切换歌曲和封面。",
     "shuffleTrack": "随机切歌",
@@ -452,19 +394,9 @@
     "pauseMusic": "暂停音乐",
     "resumeMusic": "播放音乐",
     "scene": {
-      "typecheck": "类型检查通过",
-      "garden": "个人博客与知识花园",
-      "tools": "解决日常小问题",
-      "ideas": "还没完成的好奇心",
-      "previewTitle": "让想法慢慢生长。",
-      "previewDescription": "代码、笔记，还有沿途的风景。",
       "focus": "北京时间",
       "working": "搬砖中",
-      "resting": "休息中",
-      "readingNotes": "把阅读变成积累",
-      "focusTool": "专注于眼前的一件事",
-      "designSystem": "打磨颜色与交互",
-      "releaseNotes": "记录每一次小更新"
+      "resting": "休息中"
     },
     "zoomImage": "放大图片：{name}",
     "closeImage": "关闭图片"
@@ -474,7 +406,6 @@
     "resume": "继续自动播放",
     "shipped": "下一段经历，继续向前",
     "commitDetails": "最新提交",
-    "commit": "提交",
     "date": "时间",
     "branch": "分支",
     "search": "搜索提交轨迹",

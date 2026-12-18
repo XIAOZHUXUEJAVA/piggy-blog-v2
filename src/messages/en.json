@@ -9,7 +9,6 @@
     "career": "Career",
     "about": "About",
     "photos": "Photos",
-    "portfolio": "Portfolio",
     "search": "Search",
     "language": "Language",
     "switchLanguage": "Switch language"
@@ -159,20 +158,14 @@
     "introEmail": "Send me an email",
     "introRss": "Subscribe via RSS",
     "featuredPosts": "Selected Posts",
-    "collectionNote": "Tucked between pages. Worth returning to.",
     "topicsCount": "{count, plural, one {# Tag} other {# Tags}}",
-    "updatedDaily": "Updated Daily",
     "recentPosts": "Recent Posts",
     "browseTopics": "Browse by topic",
     "noTopicsFound": "No tags found.",
-    "articleLabel": "Article",
     "discoverAllPosts": "Discover All Posts",
     "discoverAllTags": "Discover All Tags",
     "articlesCount": "{count, plural, one {# Article} other {# Articles}}",
-    "freshContent": "Fresh Content",
     "noPostsFound": "No posts found.",
-    "latest": "Latest",
-    "readMore": "Read more",
     "githubActivity": {
       "heatmap": "Contribution heatmap for the past {weeks, number} weeks with {total, plural, one {# contribution} other {# contributions}}",
       "day": "{date} · {count, plural, one {# contribution} other {# contributions}}",
@@ -195,7 +188,6 @@
     "title": "Archive",
     "description": "Discover insights, tutorials, and thoughts on technology and development.",
     "archiveLabel": "Archive",
-    "archiveDescription": "Browse every article by date and revisit what you have learned.",
     "searchLabel": "Search articles",
     "searchPlaceholder": "Search articles...",
     "noPostsFound": "No posts found",
@@ -216,14 +208,7 @@
     "showMoreTags": "Show {count} more tags",
     "showFewerTags": "Show fewer tags",
     "clearFilters": "Clear filters",
-    "clearMonth": "Clear month filter",
-    "totalPosts": "Total Posts",
-    "topics": "Topics",
-    "readArticle": "Read article: {title}",
-    "moreTags": "+{count} more",
-    "previous": "Previous",
-    "previousShort": "Prev",
-    "next": "Next"
+    "clearMonth": "Clear month filter"
   },
   "WritingArchive": {
     "title": "Writing archive",
@@ -259,7 +244,6 @@
     "readingProgress": "Article reading progress {percent}%",
     "publishedOn": "Published on",
     "authors": "Authors",
-    "authorName": "Name",
     "avatarAlt": "Avatar of {name}",
     "tags": "Tags",
     "previousArticle": "Previous Article",
@@ -270,8 +254,6 @@
     "viewOnGithub": "View on GitHub",
     "readingTime": "{minutes, plural, one {# min read} other {# mins read}}",
     "comments": "Comments",
-    "loadComments": "Load Comments",
-    "scrollToComments": "Scroll to comments",
     "copyCode": "Copy code",
     "copied": "Copied!"
   },
@@ -292,7 +274,6 @@
       "wip": "In progress",
       "experiment": "Experiment"
     },
-    "visitLink": "Visit",
     "link": {
       "github": "GitHub",
       "demo": "Demo",
@@ -358,7 +339,6 @@
   },
   "AboutProfile": {
     "avatarAlt": "Avatar of {name}",
-    "intro": "Notes on development, projects, and thoughts along the way.",
     "contactLabel": "Profile and contact links",
     "profileNote": "Writing code & taking notes.",
     "githubLabel": "Visit my GitHub",
@@ -376,34 +356,13 @@
     "writing": "Tech notes, side projects & everyday thoughts",
     "postsLabel": "Posts",
     "postsCount": "{count, plural, one {# published post} other {# published posts}}",
-    "signoff": "A little learning, a little building, a little better every day.",
     "terminalLabel": "Terminal command",
     "terminalHint": "Type echo to redraw the pig.",
     "terminalUnknown": "zsh: command not found: {command}. Try echo."
   },
   "Career": {
-    "backToCareer": "Back to career",
     "title": "Career",
     "description": "The work, the projects, and the things learned along the way. A commit history of a developer in progress.",
-    "sampleBadge": "Sample history",
-    "sampleNote": "Companies, experiences and statistics above are fictional examples, to be replaced with real stories.",
-    "statsLabel": "Sample career at a glance",
-    "stats": {
-      "experience": "working in development",
-      "companies": "teams worked with",
-      "projects": "projects contributed to",
-      "technologies": "technologies explored"
-    },
-    "overview": "Timeline",
-    "overviewHint": "Select a time span to read the details.",
-    "lane": {
-      "work": "Work",
-      "education": "Learn",
-      "project": "Build"
-    },
-    "ongoing": "In progress",
-    "overviewScrollLabel": "Career overview by year; scroll horizontally",
-    "now": "now",
     "present": "Present",
     "kind": {
       "work": "Work",
@@ -413,29 +372,12 @@
     "history": "The commit history",
     "mergeMessage": "Merge branch ''{branch}'' into main",
     "completed": "Completed {name}, taking the lessons into the next chapter.",
-    "stackHint": "+ First encountered · Used before",
     "newTool": "First encountered in this chapter",
     "keptTool": "Previously used technology",
     "logEnd": "It all starts with curiosity.",
-    "contactTitle": "Here’s to the next chapter.",
-    "contactDescription": "See what I’m working on, or drop a note about your ideas.",
-    "email": "Email",
-    "about": "About me",
     "backToTrace": "Return to {name} in the commit history"
   },
-  "AboutJourney": {
-    "title": "Journey",
-    "description": "Moments from work, projects, and learning. Open an entry to read the story behind it.",
-    "sampleNote": "These are fictional sample experiences, to be replaced with real stories.",
-    "backToJourney": "Back to my journey"
-  },
   "AboutStudio": {
-    "eyebrow": "STAY CURIOUS. KEEP GROWING.",
-    "hello": "Hello, I’m {name}.",
-    "headline": "A little curiosity, every day.",
-    "description": "Writing code, making small things, and collecting discoveries along the way. A personal space for technology, ideas, and life beyond the screen.",
-    "explore": "A little more about me",
-    "career": "My journey",
     "lifeTitle": "Recently listening",
     "lifeSummary": "The vinyl player is a visual demo with playback, lyrics, and a shuffle button that changes the track and cover art.",
     "shuffleTrack": "Shuffle track",
@@ -452,19 +394,9 @@
     "pauseMusic": "Pause music",
     "resumeMusic": "Play music",
     "scene": {
-      "typecheck": "Checks passed",
-      "garden": "A home for notes & ideas",
-      "tools": "Small everyday solutions",
-      "ideas": "Experiments in curiosity",
-      "previewTitle": "Let ideas grow.",
-      "previewDescription": "Code, notes, and things along the way.",
       "focus": "BEIJING TIME",
       "working": "Working",
-      "resting": "Resting",
-      "readingNotes": "Notes from the bookshelf",
-      "focusTool": "One thing at a time",
-      "designSystem": "Colors and interactions",
-      "releaseNotes": "A log of little updates"
+      "resting": "Resting"
     },
     "zoomImage": "Zoom image: {name}",
     "closeImage": "Close image"
@@ -474,7 +406,6 @@
     "resume": "Resume autoplay",
     "shipped": "The next chapter is still ahead",
     "commitDetails": "Latest commit",
-    "commit": "Commit",
     "date": "Date",
     "branch": "Branch",
     "search": "Search commits",
