@@ -8,6 +8,37 @@ export class UnsupportedArticleMdx extends Error {
   name = 'UnsupportedArticleMdx';
 }
 
+function applyImageWidths(tree) {
+  visit(tree, (node) => {
+    if (!Array.isArray(node.children)) return;
+    for (let index = 0; index < node.children.length; index += 1) {
+      const image = node.children[index];
+      if (image.type !== 'image') continue;
+      const next = node.children[index + 1];
+      if (!next) continue;
+      let suffixIndex = index + 1;
+      if (next.type === 'text' && next.value.trim() === '') suffixIndex += 1;
+      const suffix = node.children[suffixIndex];
+      if (!suffix) continue;
+      const match = suffix.type === 'mdxTextExpression'
+        ? /^\s*width=(\d+)\s*$/.exec(suffix.value ?? '')
+        : suffix.type === 'text' ? /^\s*\{width=(\d+)\}/.exec(suffix.value ?? '') : null;
+      if (!match) continue;
+      const width = Number(match[1]);
+      if (!Number.isSafeInteger(width) || width <= 0) continue;
+      image.data = { ...(image.data ?? {}), hProperties: { ...(image.data?.hProperties ?? {}), width } };
+      if (suffix.type === 'text') {
+        const rest = suffix.value.slice(match[0].length);
+        if (rest) suffix.value = rest;
+        else node.children.splice(suffixIndex, 1);
+        if (suffixIndex > index + 1) node.children.splice(index + 1, 1);
+      } else {
+        node.children.splice(index + 1, suffixIndex - index);
+      }
+    }
+  });
+}
+
 export default function remarkArticle({ restrictMdx = false } = {}) {
   remarkFrontmatter.call(this);
   remarkGfm.call(this);
@@ -15,6 +46,7 @@ export default function remarkArticle({ restrictMdx = false } = {}) {
   const addAlerts = remarkAlert.call(this);
 
   return (tree, file) => {
+    applyImageWidths(tree);
     if (restrictMdx) {
       visit(tree, (node) => {
         if (!node.type.startsWith('mdx')) return;

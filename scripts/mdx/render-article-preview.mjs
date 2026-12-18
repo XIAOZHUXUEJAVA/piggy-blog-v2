@@ -25,7 +25,10 @@ export async function renderArticlePreview(source, components) {
           properties.href = defaultUrlTransform(properties.href);
         }
         if (tagName === 'img' && typeof properties.src === 'string') {
-          properties.src = defaultUrlTransform(properties.src);
+          // Preserve browser object URLs for images staged in unsaved admin drafts.
+          properties.src = properties.src.startsWith('blob:')
+            ? properties.src
+            : defaultUrlTransform(properties.src);
         }
       });
       preview = toJsxRuntime(document, { Fragment, jsx, jsxs, components });
@@ -33,3 +36,4 @@ export async function renderArticlePreview(source, components) {
   });
   return preview;
 }
+

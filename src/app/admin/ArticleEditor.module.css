@@ -177,6 +177,510 @@ textarea.control {
   padding: 1rem;
 }
 
+.richEditor {
+  position: relative;
+  min-width: 0;
+}
+
+.editorToolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  border-bottom: 1px solid var(--paper-line-hover);
+  padding: 0.5rem 0.625rem;
+  background: color-mix(in srgb, var(--paper-solid) 94%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.toolbarGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  border-inline-end: 1px solid var(--paper-line-hover);
+  padding-inline-end: 0.35rem;
+}
+
+.toolbarGroup button,
+.editorModeSwitch button {
+  display: inline-flex;
+  min-width: 2rem;
+  min-height: 2rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.35rem;
+  color: var(--paper-muted);
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.toolbarGroup button:hover:not(:disabled),
+.toolbarGroup button[aria-pressed='true'],
+.editorModeSwitch button:hover:not(:disabled),
+.editorModeSwitch button[aria-pressed='true'] {
+  background: var(--paper-inset);
+  color: var(--paper-accent-hover);
+}
+
+.toolbarGroup button:disabled,
+.editorModeSwitch button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.editorModeSwitch {
+  display: inline-flex;
+  gap: 0.125rem;
+  margin-inline-start: auto;
+  border: 1px solid var(--paper-line-hover);
+  border-radius: 0.45rem;
+  padding: 0.15rem;
+  background: var(--paper-solid);
+}
+
+.editorModeSwitch button {
+  min-width: auto;
+  padding-inline: 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.richEditorContent {
+  min-height: 22rem;
+}
+
+.richEditorContent :global(.tiptap) {
+  min-height: 22rem;
+  outline: none;
+  padding: 1.25rem clamp(1rem, 3vw, 2rem) 2rem;
+  color: var(--paper-ink);
+  font-size: 1.05rem;
+  line-height: 1.85;
+}
+
+.richEditorContent :global(.tiptap > *:first-child) {
+  margin-top: 0;
+}
+
+.richEditorContent :global(.tiptap h1),
+.richEditorContent :global(.tiptap h2),
+.richEditorContent :global(.tiptap h3) {
+  margin: 1.35em 0 0.45em;
+  color: var(--paper-ink);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.richEditorContent :global(.tiptap h1) { font-size: clamp(1.75rem, 4vw, 2.35rem); }
+.richEditorContent :global(.tiptap h2) { font-size: clamp(1.4rem, 3vw, 1.8rem); }
+.richEditorContent :global(.tiptap h3) { font-size: 1.25rem; }
+
+.richEditorContent :global(.tiptap p) {
+  margin: 0.85em 0;
+}
+
+.richEditorContent :global(.tiptap ul),
+.richEditorContent :global(.tiptap ol) {
+  margin: 0.85em 0;
+  padding-inline-start: 1.5rem;
+}
+
+.richEditorContent :global(.tiptap blockquote) {
+  margin: 1rem 0;
+  border-inline-start: 3px solid var(--paper-accent);
+  padding-inline-start: 1rem;
+  color: var(--paper-muted);
+}
+
+.richEditorContent :global(.tiptap pre) {
+  overflow-x: auto;
+  margin: 1rem 0;
+  border: 1px solid var(--paper-line-hover);
+  border-radius: 0.5rem;
+  padding: 1rem;
+  background: var(--paper-inset);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+.richEditorContent :global(.tiptap code) {
+  border-radius: 0.25rem;
+  padding: 0.12em 0.3em;
+  background: var(--paper-inset);
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+.richEditorContent :global(.tiptap pre code) {
+  padding: 0;
+  background: transparent;
+}
+
+.richEditorContent :global(.tiptap table) {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 1rem 0;
+  overflow: hidden;
+  border: 1px solid var(--paper-line-hover);
+  border-radius: 0.45rem;
+}
+
+.richEditorContent :global(.tiptap th),
+.richEditorContent :global(.tiptap td) {
+  min-width: 5rem;
+  border-inline-end: 1px solid var(--paper-line-hover);
+  border-bottom: 1px solid var(--paper-line-hover);
+  padding: 0.55rem 0.75rem;
+  text-align: start;
+  vertical-align: top;
+}
+
+.richEditorContent :global(.tiptap th) {
+  background: var(--paper-inset);
+  font-weight: 650;
+}
+
+.richEditorContent :global(.tiptap .selectedCell) {
+  background: color-mix(in srgb, var(--paper-accent) 16%, var(--paper-solid));
+}
+
+.richEditorContent :global(.tiptap ul[data-type='taskList']) {
+  list-style: none;
+  padding-inline-start: 0.25rem;
+}
+
+.richEditorContent :global(.tiptap ul[data-type='taskList'] li) {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.richEditorContent :global(.tiptap ul[data-type='taskList'] li label) {
+  flex: 0 0 auto;
+}
+
+.richEditorContent :global(.tiptap ul[data-type='taskList'] li input) {
+  accent-color: var(--paper-accent);
+}
+
+.richEditorContent :global(.tiptap ul[data-type='taskList'] li[data-checked='true'] > div) {
+  color: var(--paper-muted);
+  text-decoration: line-through;
+}
+
+.richEditorContent :global(.tiptap a) {
+  color: var(--paper-accent-hover);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.bubbleToolbar {
+  position: absolute;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  transform: translateX(-50%);
+  border: 1px solid var(--paper-line-hover);
+  border-radius: 0.6rem;
+  padding: 0.25rem;
+  background: var(--paper-solid);
+  box-shadow: 0 8px 24px rgb(26 27 23 / 14%), 0 1px 3px rgb(26 27 23 / 8%);
+  animation: editor-pop-in 140ms ease-out both;
+}
+
+.bubbleToolbar > button,
+.linkPopover button {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.4rem;
+  color: var(--paper-ink);
+}
+
+.bubbleToolbar > button:hover,
+.bubbleToolbar > button[aria-pressed='true'],
+.linkPopover button:hover {
+  background: var(--paper-inset);
+  color: var(--paper-accent-hover);
+}
+
+.linkPopover {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 50%;
+  display: flex;
+  min-width: 17rem;
+  align-items: center;
+  gap: 0.2rem;
+  transform: translateX(-50%);
+  border: 1px solid var(--paper-line-hover);
+  border-radius: 0.55rem;
+  padding: 0.3rem;
+  background: var(--paper-solid);
+  box-shadow: 0 8px 24px rgb(26 27 23 / 14%);
+}
+
+.linkPopover input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  padding: 0.4rem 0.55rem;
+  color: var(--paper-ink);
+  font-size: 0.82rem;
+}
+
+.slashMenu {
+  position: absolute;
+  z-index: 7;
+  width: min(20rem, calc(100vw - 4rem));
+  max-height: 22rem;
+  overflow: auto;
+  border: 1px solid var(--paper-line-hover);
+  border-radius: 0.75rem;
+  padding: 0.4rem;
+  background: var(--paper-solid);
+  box-shadow: 0 12px 34px rgb(26 27 23 / 14%), 0 2px 6px rgb(26 27 23 / 7%);
+  animation: editor-pop-in 140ms ease-out both;
+}
+
+.slashMenuTitle {
+  margin: 0;
+  padding: 0.45rem 0.6rem 0.35rem;
+  color: var(--paper-muted);
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.slashMenu > button {
+  display: flex;
+  width: 100%;
+  min-height: 3.2rem;
+  align-items: center;
+  gap: 0.7rem;
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.55rem;
+  text-align: start;
+}
+
+.slashMenu > button:hover,
+.slashMenu > button[aria-selected='true'] {
+  background: var(--paper-inset);
+}
+
+.slashMenu > button > span:last-child {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.slashMenu strong {
+  color: var(--paper-ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.slashMenu small {
+  color: var(--paper-muted);
+  font-size: 0.7rem;
+}
+
+.slashIcon {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--paper-line-hover);
+  border-radius: 0.45rem;
+  background: var(--paper-solid);
+  color: var(--paper-accent-hover);
+}
+
+.dragHandle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.1rem;
+  border: 1px solid var(--paper-line-hover);
+  border-radius: 0.45rem;
+  padding: 0.12rem;
+  background: var(--paper-solid);
+  box-shadow: 0 3px 10px rgb(26 27 23 / 8%);
+}
+
+.dragHandle button {
+  display: grid;
+  width: 1.65rem;
+  height: 1.65rem;
+  place-items: center;
+  border-radius: 0.3rem;
+  color: var(--paper-muted);
+  cursor: grab;
+}
+
+.dragHandle button:hover {
+  background: var(--paper-inset);
+  color: var(--paper-accent-hover);
+}
+
+.dragHandle button:active {
+  cursor: grabbing;
+}
+
+.dragMenu {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 0.25rem);
+  left: 0;
+  display: grid;
+  min-width: 11rem;
+  gap: 0.15rem;
+  border: 1px solid var(--paper-line-hover);
+  border-radius: 0.6rem;
+  padding: 0.35rem;
+  background: var(--paper-solid);
+  box-shadow: 0 8px 24px rgb(26 27 23 / 14%);
+}
+
+.dragMenu button {
+  display: flex;
+  width: 100%;
+  height: auto;
+  min-height: 2.2rem;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.55rem;
+  border-radius: 0.35rem;
+  padding-inline: 0.55rem;
+  color: var(--paper-ink);
+  cursor: pointer;
+  font-size: 0.78rem;
+  text-align: start;
+}
+
+.dragMenu button:hover {
+  background: var(--paper-inset);
+}
+
+.editorStatusLine,
+.editorErrorLine {
+  margin: 0;
+  border-bottom: 1px solid var(--paper-line-hover);
+  padding: 0.55rem 1rem;
+  color: var(--paper-muted);
+  font-size: 0.8rem;
+}
+
+.editorErrorLine {
+  color: var(--paper-danger, #81443a);
+}
+
+@keyframes editor-pop-in {
+  from { opacity: 0; transform: translateY(4px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.richEditorContent :global(.tiptap img) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1rem auto;
+  border-radius: 0.5rem;
+}
+
+.richEditorContent :global([data-resize-container]) {
+  justify-content: center;
+  margin: 1rem 0;
+}
+
+.richEditorContent :global([data-resize-container] img) {
+  max-width: 100%;
+  height: auto !important;
+  margin: 0;
+}
+
+.richEditorContent :global([data-resize-handle]) {
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 2px solid var(--paper-accent);
+  border-radius: 999px;
+  background: var(--paper-solid);
+  box-shadow: 0 1px 4px rgb(26 27 23 / 20%);
+  opacity: 0.75;
+  touch-action: none;
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+
+.richEditorContent :global([data-resize-container]:hover [data-resize-handle]),
+.richEditorContent :global([data-resize-container][data-resize-state='true'] [data-resize-handle]) {
+  opacity: 1;
+}
+
+.richEditorContent :global([data-resize-handle='top-left']) {
+  transform: translate(-50%, -50%);
+  cursor: nwse-resize;
+}
+
+.richEditorContent :global([data-resize-handle='top-right']) {
+  transform: translate(50%, -50%);
+  cursor: nesw-resize;
+}
+
+.richEditorContent :global([data-resize-handle='bottom-left']) {
+  transform: translate(-50%, 50%);
+  cursor: nesw-resize;
+}
+
+.richEditorContent :global([data-resize-handle='bottom-right']) {
+  transform: translate(50%, 50%);
+  cursor: nwse-resize;
+}
+
+.richEditorContent :global(.tiptap hr) {
+  margin: 1.5rem 0;
+  border: 0;
+  border-top: 1px solid var(--paper-line-hover);
+}
+
+.richEditorContent :global(.tiptap p.is-editor-empty:first-child::before) {
+  float: left;
+  height: 0;
+  color: var(--paper-muted);
+  content: attr(data-placeholder);
+  pointer-events: none;
+}
+
+.sourceBody {
+  min-height: 22rem;
+  border: 0;
+  border-radius: 0 0 0.625rem 0.625rem;
+  box-shadow: none;
+  padding: 1.25rem clamp(1rem, 3vw, 2rem);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  line-height: 1.7;
+  resize: vertical;
+}
+
+.editorWarning {
+  margin: 0;
+  border-bottom: 1px solid var(--paper-line-hover);
+  padding: 0.6rem 1rem;
+  background: var(--paper-inset);
+  color: var(--paper-muted);
+  font-size: 0.8rem;
+}
+
 .body:not([hidden]) {
   display: block;
 }

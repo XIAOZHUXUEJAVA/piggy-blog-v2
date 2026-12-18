@@ -5,19 +5,21 @@ import { useTranslations } from 'next-intl';
 import { articleMdxComponents } from '@/components/blog/articleMdxComponents';
 import admin from './Admin.module.css';
 import styles from './ArticleEditor.module.css';
+import type { PendingArticleImage } from './pending-article-image';
 
 type PreviewResult = { content: ReactNode } | { error: unknown };
 
-export default function ArticlePreview({ source }: { source: string }) {
+export default function ArticlePreview({ source, pendingImages = [] }: { source: string; pendingImages?: PendingArticleImage[] }) {
   const t = useTranslations('Admin.editor');
   const errors = useTranslations('Admin.errors');
+  const previewSource = pendingImages.reduce((text, image) => text.split('pending-image:' + image.id).join(image.url), source);
   const [result, setResult] = useState<PreviewResult | null>(null);
 
   useEffect(() => {
-    if (!source.trim()) return;
+    if (!previewSource.trim()) return;
     let active = true;
     import('../../../scripts/mdx/render-article-preview.mjs')
-      .then(({ renderArticlePreview }) => renderArticlePreview(source, articleMdxComponents))
+      .then(({ renderArticlePreview }) => renderArticlePreview(previewSource, articleMdxComponents))
       .then((content) => {
         if (active) setResult({ content });
       })
@@ -25,11 +27,11 @@ export default function ArticlePreview({ source }: { source: string }) {
         if (active) setResult({ error });
       });
     return () => { active = false; };
-  }, [source]);
+  }, [previewSource]);
 
   return (
     <div className={`paper-reading ${styles.preview}`}>
-      {!source.trim() ? <p className={admin.description}>{t('emptyPreview')}</p>
+      {!previewSource.trim() ? <p className={admin.description}>{t('emptyPreview')}</p>
         : !result ? <p role="status" className={admin.description}>{t('loadingPreview')}</p>
         : 'error' in result ? (
           <p role="alert" className={admin.notice}>

@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import matter from 'gray-matter';
 import { z } from 'zod';
 import { articleSchema } from '../../scripts/mdx/article-schema.mjs';
@@ -15,6 +15,8 @@ import { authors } from './generated/metadata';
 const repoApi = 'https://api.github.com/repos/' + githubOwner + '/piggy-blog-v2';
 const branch = 'main';
 const articleDirectory = 'src/content/blog/';
+const imageDirectory = 'public/static/images/articles/';
+export const articleImageSizeLimit = 2 * 1024 * 1024;
 
 export type ArticleErrorKey = keyof typeof import('@/messages/zh.json')['Admin']['errors'];
 
@@ -98,6 +100,41 @@ async function github(path: string, options: RequestInit = {}) {
 
 function githubFilePath(slug: string) {
   return '/contents/' + articleDirectory + slug.split('/').map(encodeURIComponent).join('/') + '.mdx';
+}
+
+function githubImagePath(slug: string, filename: string) {
+  return '/contents/' + imageDirectory + slug.split('/').map(encodeURIComponent).join('/') + '/' + encodeURIComponent(filename);
+}
+
+function safeImageFilename(filename: string) {
+  const extension = filename.toLowerCase().match(/\.(avif|gif|jpe?g|png|webp)$/)?.[1];
+  if (!extension) throw new ArticleError('invalidImageType');
+  const stem = filename.slice(0, filename.length - extension.length - 1)
+    .normalize('NFKD').replace(/[^\p{L}\p{N}\-_]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'image';
+  return `${randomUUID()}-${stem}.${extension}`;
+}
+
+export async function uploadArticleImage(slug: string, file: File) {
+  const path = slugSchema.parse(slug);
+  if (!/^image\/(avif|gif|jpeg|png|webp)$/.test(file.type)) throw new ArticleError('invalidImageType');
+  if (file.size > articleImageSizeLimit) throw new ArticleError('imageTooLarge');
+  const filename = safeImageFilename(file.name);
+  const response = await github(githubImagePath(path, filename), {
+    method: 'PUT',
+    body: JSON.stringify({
+      branch,
+      message: `Upload article image: ${path}/${filename}`,
+      content: Buffer.from(await file.arrayBuffer()).toString('base64'),
+    }),
+  });
+  if ([409, 422].includes(response.status)) throw new ArticleError('imageUploadFailed', 502);
+  if (!response.ok) throw new ArticleError('imageUploadFailed', 502);
+  const result: { content?: { sha: string }; commit?: { html_url?: string } } = await response.json();
+  return {
+    url: `https://raw.githubusercontent.com/${githubOwner}/piggy-blog-v2/main/public/static/images/articles/${path.split('/').map(encodeURIComponent).join('/')}/${encodeURIComponent(filename)}`,
+    sha: result.content?.sha ?? null,
+    commit: result.commit?.html_url ?? null,
+  };
 }
 
 async function listArticleFiles() {

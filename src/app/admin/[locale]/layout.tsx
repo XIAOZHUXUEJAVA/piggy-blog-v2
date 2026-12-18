@@ -30,6 +30,7 @@ export async function generateMetadata({ params }: LayoutProps<'/admin/[locale]'
     title: `${t('title')} · Piggy Blog`,
     icons: { icon: '/static/favicons/tennis-racquet.png' },
     robots: { index: false, follow: false },
+    other: { google: 'notranslate' },
   };
 }
 

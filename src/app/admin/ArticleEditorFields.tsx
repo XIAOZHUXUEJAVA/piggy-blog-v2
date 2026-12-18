@@ -1,10 +1,13 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useState, type FormEvent } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import { Eye, NotebookPen, Pencil, Send, Trash2 } from 'lucide-react';
-import type { FormEvent } from 'react';
 import type { ArticleDraft } from '@/data/admin-article';
 import ArticlePreview from './ArticlePreview';
+import ArticleRichEditor from './ArticleRichEditor';
+import type { PendingArticleImage } from './pending-article-image';
+import { hasUnsupportedVisualSyntax } from '../../../scripts/mdx/editor-compatibility.mjs';
 import admin from './Admin.module.css';
 import styles from './ArticleEditor.module.css';
 
@@ -13,8 +16,8 @@ type EditableField = keyof Omit<ArticleDraft, 'sha' | 'frontmatter'>;
 interface Props {
   draft: ArticleDraft;
   update: (field: EditableField, value: string) => void;
-  preview: boolean;
-  setPreview: (preview: boolean) => void;
+  pendingImages: PendingArticleImage[];
+  onPendingImage: (image: PendingArticleImage) => void;
   error: string;
   draftReady: boolean;
   canCommit: boolean;
@@ -27,8 +30,8 @@ interface Props {
 export default function ArticleEditorFields({
   draft,
   update,
-  preview,
-  setPreview,
+  pendingImages,
+  onPendingImage,
   error,
   draftReady,
   canCommit,
@@ -38,9 +41,17 @@ export default function ArticleEditorFields({
   onSubmit,
 }: Props) {
   const t = useTranslations('Admin.editor');
+  const locale = useLocale();
+  const advanced = hasUnsupportedVisualSyntax(draft.body);
+  const [viewState, setViewState] = useState<{ slug: string; mode: 'visual' | 'source' | 'preview' }>(() => ({
+    slug: draft.slug, mode: advanced ? 'source' : 'visual',
+  }));
+  if (viewState.slug !== draft.slug) setViewState({ slug: draft.slug, mode: advanced ? 'source' : 'visual' });
+  const mode = advanced ? 'source' : viewState.mode;
+  const setMode = (next: 'visual' | 'source' | 'preview') => setViewState({ slug: draft.slug, mode: next });
 
   return (
-    <form onSubmit={onSubmit}>
+    <form onSubmit={onSubmit} translate="no">
       <fieldset disabled={busy || !draftReady} className={styles.fields}>
         <div className={styles.metadata}>
           <label className={styles.field}>
@@ -73,20 +84,26 @@ export default function ArticleEditorFields({
         <div className={styles.writing}>
           <div className={styles.writingHeader}>
             <label htmlFor="article-body">{t('body')}</label>
-            <div className={styles.modeSwitch} role="group" aria-label={t('view')}>
-              <button type="button" aria-pressed={!preview} onClick={() => setPreview(false)}>
-                <Pencil size={14} aria-hidden="true" />
-                {t('edit')}
-              </button>
-              <button type="button" aria-pressed={preview} onClick={() => setPreview(true)}>
-                <Eye size={16} aria-hidden="true" />
-                {t('preview')}
-              </button>
+            <div className={styles.modeSwitch} role="group" aria-label={t('editingMode')}>
+              <button type="button" aria-pressed={mode === 'visual'} disabled={advanced} onClick={() => setMode('visual')}><Pencil size={14} aria-hidden="true" />{t('visual')}</button>
+              <button type="button" aria-pressed={mode === 'source'} onClick={() => setMode('source')}>{t('source')}</button>
+              <button type="button" aria-pressed={mode === 'preview'} onClick={() => setMode('preview')}><Eye size={16} aria-hidden="true" />{t('preview')}</button>
             </div>
           </div>
-          <textarea id="article-body" className={`${styles.control} ${styles.body}`} hidden={preview}
-            value={draft.body} onChange={(event) => update('body', event.target.value)} />
-          {preview && <ArticlePreview source={draft.body} />}
+          {mode !== 'preview' && (
+            <ArticleRichEditor
+              value={draft.body}
+              mode={mode}
+              onModeChange={setMode}
+              pendingImages={pendingImages}
+              onPendingImage={onPendingImage}
+              disabled={busy || !draftReady}
+              slug={draft.slug}
+              locale={locale}
+              onChange={(value) => update('body', value)}
+            />
+          )}
+          {mode === 'preview' && <ArticlePreview source={draft.body} pendingImages={pendingImages} />}
         </div>
         {error && <p role="alert" className={admin.notice}>{error}</p>}
         <div className={styles.publishRow}>

@@ -15,6 +15,7 @@ import { articleDraftStorage, hasDraftChanges, type StoredArticleDraft } from '.
 import RepositoryFileTree from './RepositoryFileTree';
 import { watchArticleDeployment, type ArticleDeploymentOutcome } from './watch-article-deployment';
 import styles from './ArticleEditor.module.css';
+import type { PendingArticleImage } from './pending-article-image';
 
 function emptyDraft(): ArticleDraft {
   const parts = new Intl.DateTimeFormat('en', {
@@ -22,6 +23,14 @@ function emptyDraft(): ArticleDraft {
   }).formatToParts();
   const date = ['year', 'month', 'day'].map((type) => parts.find((part) => part.type === type)?.value).join('-');
   return { slug: '', sha: null, title: '', date, tags: '', summary: '', body: '', frontmatter: '' };
+}
+
+// Pending images only live in memory; drop stale local-image references from
+// restored drafts so they cannot render as broken or be published verbatim.
+function withoutStaleImages(snapshot: StoredArticleDraft): StoredArticleDraft {
+  if (!/(?:blob:|pending-image:)/.test(snapshot.draft.body)) return snapshot;
+  const body = snapshot.draft.body.replace(/!\[([^\]]*)\]\((?:blob:|pending-image:)[^)]*\)(?:\{width=\d+\})?/g, '$1');
+  return body === snapshot.draft.body ? snapshot : { ...snapshot, draft: { ...snapshot.draft, body } };
 }
 
 class AdminRequestError extends Error {}
@@ -54,15 +63,18 @@ export default function ArticleEditor() {
   const [error, setError] = useState('');
   const [listError, setListError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [pendingImages, setPendingImages] = useState<PendingArticleImage[]>([]);
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
-  const [preview, setPreview] = useState(false);
   const [change, setChange] = useState<ArticleChange | null>(null);
   const [deployment, setDeployment] = useState<{ change: ArticleChange; outcome: ArticleDeploymentOutcome } | null>(null);
   const editorRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
-      setActiveDraft(articleDraftStorage.restore(initialDraft));
+      const restored = articleDraftStorage.restore(initialDraft);
+      const snapshot = restored ? withoutStaleImages(restored) : null;
+      if (snapshot && snapshot !== restored) articleDraftStorage.remember(snapshot);
+      setActiveDraft(snapshot);
       setLocalDrafts(articleDraftStorage.list());
       setDraftReady(true);
     });
@@ -106,20 +118,30 @@ export default function ArticleEditor() {
     setActiveDraft(articleDraftStorage.save(next, nextBaseline, previous));
   }
 
+  function addPendingImage(image: PendingArticleImage) {
+    setPendingImages((images) => [...images, image]);
+  }
+
+  function clearPendingImages() {
+    pendingImages.forEach((image) => URL.revokeObjectURL(image.url));
+    setPendingImages([]);
+  }
+
   function update(field: keyof Omit<ArticleDraft, 'sha' | 'frontmatter'>, value: string) {
     saveDraft({ ...draft, [field]: value });
   }
 
   function switchArticle(next: ArticleDraft, nextBaseline = next, restored?: StoredArticleDraft) {
+    clearPendingImages();
     if (restored) {
-      articleDraftStorage.remember(restored);
-      setActiveDraft(restored);
+      const snapshot = withoutStaleImages(restored);
+      articleDraftStorage.remember(snapshot);
+      setActiveDraft(snapshot);
     } else {
       saveDraft(next, nextBaseline, null);
     }
     setLocalDrafts(articleDraftStorage.list());
     setError('');
-    setPreview(false);
     setChange(null);
     if (window.matchMedia('(max-width: 767px)').matches) {
       window.requestAnimationFrame(() => {
@@ -184,9 +206,23 @@ export default function ArticleEditor() {
     const submitter = (event.nativeEvent as SubmitEvent).submitter;
     const saveAsDraft = submitter instanceof HTMLButtonElement ? submitter.value === 'draft' : isDraft;
     void work(async () => {
-      const next = await adminRequest<ArticleSave>(locale, '', { action: saveAsDraft ? 'saveDraft' : 'publish', ...draft });
+      let body = draft.body;
+      for (const image of pendingImages) {
+        const placeholder = 'pending-image:' + image.id;
+        if (!body.includes(placeholder)) continue;
+        const form = new FormData();
+        form.append('slug', draft.slug);
+        form.append('file', image.file);
+        const response = await fetch('/api/admin/images', { method: 'POST', headers: { 'Accept-Language': locale }, body: form });
+        const result = await response.json();
+        if (!response.ok) throw new AdminRequestError(result.error || errors('imageUploadFailed'));
+        body = body.split(placeholder).join(result.url);
+      }
+      const next = await adminRequest<ArticleSave>(locale, '', { action: saveAsDraft ? 'saveDraft' : 'publish', ...draft, body });
+      pendingImages.forEach((image) => URL.revokeObjectURL(image.url));
+      setPendingImages([]);
       setChange(next);
-      const committed = { ...draft, slug: next.slug, sha: next.sha };
+      const committed = { ...draft, body, slug: next.slug, sha: next.sha };
       saveDraft(committed, committed);
       setLocalDrafts(articleDraftStorage.list());
       updateArticle({ slug: next.slug, title: committed.title.trim(), isDraft: next.kind === 'draft' });
@@ -264,8 +300,8 @@ export default function ArticleEditor() {
         <ArticleEditorFields
           draft={draft}
           update={update}
-          preview={preview}
-          setPreview={setPreview}
+          pendingImages={pendingImages}
+          onPendingImage={addPendingImage}
           error={error}
           draftReady={draftReady}
           canCommit={canCommit}
@@ -295,3 +331,4 @@ export default function ArticleEditor() {
     </div>
   );
 }
+
