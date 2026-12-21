@@ -38,6 +38,13 @@ export default function Turntable() {
 
   useLayoutEffect(() => {
     const syncLemonHue = () => {
+      if (document.documentElement.dataset.palette === 'lemon-green') {
+        // The lemon palette is defined by this original artwork; keep its source colors untouched.
+        turntable.current?.style.setProperty('--lemon-hue-shift', '0deg');
+        turntable.current?.style.setProperty('--lemon-saturation', '1');
+        return;
+      }
+
       const accent = getComputedStyle(document.documentElement).getPropertyValue('--paper-accent').trim();
       const accentColor = colorHue(accent);
       if (!accentColor) return;

@@ -1,6 +1,7 @@
 export const palettes = [
   { id: 'green-soft', color: '#667d6d' },
   { id: 'green-vivid', color: '#4f855f' },
+  { id: 'lemon-green', color: '#91b64c' },
   { id: 'rose-soft', color: '#95696d' },
   { id: 'pink-soft', color: '#9c6a83' },
   { id: 'purple-soft', color: '#7b6fa8' },

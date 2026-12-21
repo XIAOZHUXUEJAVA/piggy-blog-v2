@@ -22,6 +22,16 @@
   --paper-texture-ink: rgba(51, 105, 66, 0.012);
 }
 
+:root[data-palette='lemon-green'] {
+  --accent: #91b64c;
+  --accent-dark: #536b2c;
+  --paper-accent-soft: #f1f5e5;
+  --paper-fog: #e6edce;
+  --paper-dust: #f0eddf;
+  --paper-rule: rgba(83, 107, 44, 0.026);
+  --paper-texture-ink: rgba(83, 107, 44, 0.012);
+}
+
 :root[data-palette='rose-soft'] {
   --accent: #9b6b70;
   --accent-dark: #74494f;
