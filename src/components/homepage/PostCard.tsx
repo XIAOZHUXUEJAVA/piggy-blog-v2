@@ -2,6 +2,7 @@ import Image from 'next/image';
 import { FileText } from 'lucide-react';
 import type { PostSummary } from '@/data/published-content';
 import Link from '@/components/ui/Link';
+import { formatPostDate } from '@/utils/formatDate';
 import styles from './PostCard.module.css';
 
 const covers: Record<string, string> = {
@@ -37,7 +38,7 @@ export default function PostCard({ post }: { post: PostSummary }) {
           <span>{post.title}</span>
         </h3>
         <div className={styles.meta}>
-          <time dateTime={post.date}>{new Date(post.date).toISOString().slice(0, 10)}</time>
+          <time dateTime={post.date}>{formatPostDate(post.date)}</time>
         </div>
         {post.tags.length > 0 && (
           <span className={styles.topic}>

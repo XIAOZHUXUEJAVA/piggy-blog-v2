@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import type { PostSummary } from '@/data/published-content';
 import Link from '@/components/ui/Link';
 import { articlePath } from '@/utils/article-paths';
+import { formatPostDate } from '@/utils/formatDate';
 import styles from './ArchiveFileTree.module.css';
 
 interface Props {
@@ -33,7 +34,7 @@ export default function ArchiveFileTree({ path, groups }: Props) {
                     <Link href={articlePath(post.slug)} className={styles.link}>
                       <FileText size={15} className={styles.fileIcon} aria-hidden="true" />
                       <span className={styles.title}>{post.title}</span>
-                      <time dateTime={post.date}>{new Date(post.date).toISOString().slice(0, 10)}</time>
+                      <time dateTime={post.date}>{formatPostDate(post.date)}</time>
                       {post.tags.length > 0 && (
                         <span className={styles.tags}>{post.tags.map((tag) => `#${tag}`).join(' ')}</span>
                       )}

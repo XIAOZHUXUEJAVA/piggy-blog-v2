@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import Link from '@/components/ui/Link';
 import { TypingAnimation } from '@/components/ui/typing-animation';
 import { tagPath } from '@/utils/article-paths';
+import { formatPostDate } from '@/utils/formatDate';
 import terminal from './HomeTerminal.module.css';
 import styles from './RecentPosts.module.css';
 
@@ -47,7 +48,7 @@ export default function RecentPosts({ posts, topics }: { posts: PostSummary[]; t
                     <FileText size={15} aria-hidden="true" />
                     <span className={styles.rowTitle}>{post.title}</span>
                     <time className={styles.rowDate} dateTime={post.date}>
-                      {new Date(post.date).toISOString().slice(0, 10)}
+                      {formatPostDate(post.date)}
                     </time>
                   </Link>
                 </li>
