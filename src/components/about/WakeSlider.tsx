@@ -11,7 +11,7 @@ const FULL_SPEED = 320;
 const MIN_REACH = 1.5;
 const FLAT = 0.002;
 
-export interface WakeSliderProps {
+interface WakeSliderProps {
   orientation?: 'horizontal' | 'vertical';
   value?: number;
   defaultValue?: number;

@@ -1,5 +1,4 @@
 .explore {
-  --column-gap: clamp(2rem, 4vw, 3.5rem);
   max-width: 70rem;
   margin: 5.5rem auto 0;
   scroll-margin-top: 7rem;

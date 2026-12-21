@@ -11,11 +11,4 @@ details summary::-webkit-details-marker {
   display: none;
 }
 
-.line-clamp-3 {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
 /* Removed stretched-link to avoid interference with tag clicks */

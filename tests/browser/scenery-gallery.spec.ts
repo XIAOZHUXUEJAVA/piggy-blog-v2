@@ -186,8 +186,8 @@ test('Masonry rearranges the same photos and keeps the existing preview', async 
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/zh/photos');
   const controls = page.getByRole('group', { name: '照片布局' });
-  const grouped = controls.getByRole('button', { name: '分组', exact: true });
-  const masonry = controls.getByRole('button', { name: '瀑布流', exact: true });
+  const grouped = controls.getByRole('button', { name: '日历', exact: true });
+  const masonry = controls.getByRole('button', { name: '瀑布', exact: true });
   const photos = page.locator(photosSelector);
   await expect(grouped).toHaveAttribute('aria-pressed', 'true');
   const labels = await photos.getByRole('button', { name: /^放大图片/ }).evaluateAll((buttons) => (
@@ -236,4 +236,44 @@ test('Masonry rearranges the same photos and keeps the existing preview', async 
   await expect(items).toHaveCount(0);
   await expect(page.getByRole('heading', { name: '上周', exact: true })).toBeVisible();
   await expect(photos).toHaveCount(30);
+});
+
+test('photo layout waits for the slider and respects reversals and reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/en/photos');
+  const control = page.getByRole('group', { name: 'Photo layout' });
+  const calendar = control.getByRole('button', { name: 'Calendar' });
+  const waterfall = control.getByRole('button', { name: 'Waterfall' });
+  const thumb = control.locator('[aria-hidden="true"]');
+  const items = page.locator('.masonry > [role="listitem"]');
+
+  await expect(page.locator('.refine-frame').first()).toHaveAttribute('data-status', 'complete');
+  await waterfall.click();
+  await expect(items).toHaveCount(30);
+  expect(await thumb.boundingBox()).toEqual(await waterfall.boundingBox());
+
+  // Freeze the return trip halfway instead of relying on machine-dependent click timing.
+  await thumb.evaluate((node) => {
+    node.addEventListener('transitionrun', () => {
+      const [slide] = node.getAnimations();
+      slide.pause();
+      slide.currentTime = Number(slide.effect!.getComputedTiming().endTime) / 2;
+    }, { once: true });
+  });
+  await calendar.click();
+  await expect.poll(() => thumb.evaluate((node) => node.getAnimations()[0]?.playState)).toBe('paused');
+  const halfway = (await thumb.boundingBox())!.x;
+  expect(halfway).toBeGreaterThan((await calendar.boundingBox())!.x);
+  expect(halfway).toBeLessThan((await waterfall.boundingBox())!.x);
+  await expect(items).toHaveCount(30);
+
+  await waterfall.click();
+  await expect.poll(() => thumb.boundingBox()).toEqual(await waterfall.boundingBox());
+  await expect(items).toHaveCount(30);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await calendar.press('Enter');
+  await expect(page.getByRole('region', { name: 'Today' })).toBeVisible();
+  expect(await thumb.evaluate((node) => node.getAnimations().length)).toBe(0);
+  expect(await thumb.boundingBox()).toEqual(await calendar.boundingBox());
 });

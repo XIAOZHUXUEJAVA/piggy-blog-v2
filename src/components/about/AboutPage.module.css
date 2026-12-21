@@ -9,7 +9,6 @@
   --terminal-accent: var(--paper-accent);
   --terminal-green: var(--paper-success, #507644);
   --terminal-border: var(--paper-line);
-  --terminal-hover: var(--paper-inset);
   --panel: var(--paper-solid);
   --panel-subtle: var(--paper-inset);
   --line: var(--paper-line);

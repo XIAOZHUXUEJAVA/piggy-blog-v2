@@ -6,9 +6,9 @@ import { Alert02Icon, Loading03Icon, RefreshIcon, Tick02Icon } from '@hugeicons/
 // Adapted from React Bits RefineFrame. See RefineFrame.LICENSE.
 import './RefineFrame.css';
 
-export type RefineFrameStatus = 'queued' | 'generating' | 'refining' | 'complete' | 'error';
+type RefineFrameStatus = 'queued' | 'generating' | 'refining' | 'complete' | 'error';
 
-export interface RefineFrameProps {
+interface RefineFrameProps {
   status?: RefineFrameStatus;
   children?: ReactNode;
   aspectRatio?: string;

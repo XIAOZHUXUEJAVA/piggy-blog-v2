@@ -83,19 +83,6 @@
   @apply no-underline;
 }
 
-.csl-entry {
-  @apply my-5;
-}
-
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
-.no-scrollbar {
-  -ms-overflow-style: none; /* IE and Edge */
-  scrollbar-width: none; /* Firefox */
-}
-
 /* https://stackoverflow.com/questions/61083813/how-to-avoid-internal-autofill-selected-style-to-be-applied */
 input:-webkit-autofill,
 input:-webkit-autofill:focus {
@@ -124,39 +111,6 @@ input:-webkit-autofill:focus {
   vertical-align: middle;
 }
 
-/* body {
-  cursor: url('/cursors/icons8-cursor-48.png'), auto;
-}
-a,
-button {
-  cursor: url('/cursors/icons8-cursor-48.png'), pointer;
-} */
-/* START: CSS popular tags */
-.popular-tags .javascript {
-  @apply bg-amber-400;
-}
-
-.popular-tags .typescript {
-  @apply bg-blue-500;
-}
-
-.popular-tags .nestjs {
-  @apply bg-rose-500;
-}
-
-.popular-tags .react {
-  @apply bg-sky-500;
-}
-
-.popular-tags .devops {
-  @apply bg-sky-600;
-}
-
-.popular-tags .database {
-  @apply bg-green-900;
-}
-/* END: CSS popular tags */
-
 /* START: CSS Prose */
 .prose {
   font-size: 18px;
@@ -182,118 +136,3 @@ button {
   background: #ebebeb;
 }
 /* END: CSS Prose */
-
-@keyframes shimmer {
-  0% {
-    transform: translateX(-100%) rotate(15deg);
-  }
-  100% {
-    transform: translateX(100%) rotate(15deg);
-  }
-}
-
-.animate-shimmer {
-  animation: shimmer 2s infinite;
-}
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes fade-in-up {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes bounce-subtle {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-3px);
-  }
-}
-
-.transform-style-3d {
-  transform-style: preserve-3d;
-  perspective: 2000px;
-}
-
-/* 添加这些新的样式 */
-.transform-style-3d > div {
-  backface-visibility: visible;
-  transform-style: preserve-3d;
-}
-.transform-style-3d {
-  transform-style: preserve-3d;
-  perspective: 2000px;
-}
-
-.transform-style-3d > div {
-  transform-style: preserve-3d;
-  backface-visibility: visible;
-}
-
-.transform-style-3d > div > div {
-  backface-visibility: visible;
-}
-.animate-fade-in {
-  animation: fade-in 0.6s ease-out forwards;
-}
-
-.animate-fade-in-up {
-  animation: fade-in-up 0.6s ease-out forwards;
-}
-
-.animate-bounce-subtle {
-  animation: bounce-subtle 2s ease-in-out infinite;
-}
-
-/* 背景网格效果 */
-.bg-grid {
-  background-image: linear-gradient(to right, rgba(0, 0, 0, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
-  background-size: 20px 20px;
-}
-
-/* 玻璃态效果 */
-.glass-effect {
-  @apply bg-white/20 backdrop-blur-xs;
-}
-
-.glass-effect-strong {
-  @apply bg-white/40 backdrop-blur-sm;
-}
-
-/* 渐变边框效果 */
-.gradient-border {
-  position: relative;
-  background-clip: padding-box;
-  border: 2px solid transparent;
-}
-
-.gradient-border::before {
-  content: '';
-  position: absolute;
-  inset: -2px;
-  z-index: -1;
-  border-radius: inherit;
-  background: linear-gradient(to right, #fbbf24, #f59e0b);
-  mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-}
-/* END: Custom Animations */
-

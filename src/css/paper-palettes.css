@@ -9,7 +9,6 @@
   --paper-fog: #dfe8e8;
   --paper-dust: #e9e2eb;
   --paper-rule: rgba(73, 88, 75, 0.026);
-  --paper-texture-ink: rgba(73, 88, 75, 0.012);
 }
 
 :root[data-palette='green-vivid'] {
@@ -19,7 +18,6 @@
   --paper-fog: #dceade;
   --paper-dust: #e8eadb;
   --paper-rule: rgba(51, 105, 66, 0.026);
-  --paper-texture-ink: rgba(51, 105, 66, 0.012);
 }
 
 :root[data-palette='lemon-green'] {
@@ -29,7 +27,6 @@
   --paper-fog: #e6edce;
   --paper-dust: #f0eddf;
   --paper-rule: rgba(83, 107, 44, 0.026);
-  --paper-texture-ink: rgba(83, 107, 44, 0.012);
 }
 
 :root[data-palette='rose-soft'] {
@@ -39,7 +36,6 @@
   --paper-fog: #eadfe0;
   --paper-dust: #ebe5dc;
   --paper-rule: rgba(122, 72, 77, 0.024);
-  --paper-texture-ink: rgba(122, 72, 77, 0.012);
 }
 
 :root[data-palette='pink-soft'] {
@@ -49,7 +45,6 @@
   --paper-fog: #eadfea;
   --paper-dust: #e7e4dc;
   --paper-rule: rgba(126, 72, 102, 0.024);
-  --paper-texture-ink: rgba(126, 72, 102, 0.012);
 }
 
 :root[data-palette='purple-soft'] {
@@ -59,7 +54,6 @@
   --paper-fog: #e6e1f1;
   --paper-dust: #efe3eb;
   --paper-rule: rgba(104, 88, 145, 0.026);
-  --paper-texture-ink: rgba(104, 88, 145, 0.012);
 }
 
 :root[data-palette='blue-soft'] {
@@ -69,7 +63,6 @@
   --paper-fog: #dde7f0;
   --paper-dust: #e5e5dc;
   --paper-rule: rgba(63, 88, 125, 0.026);
-  --paper-texture-ink: rgba(63, 88, 125, 0.012);
 }
 
 :root[data-palette='orange-soft'] {
@@ -79,7 +72,6 @@
   --paper-fog: #eee3d4;
   --paper-dust: #e5e7dc;
   --paper-rule: rgba(122, 84, 42, 0.024);
-  --paper-texture-ink: rgba(122, 84, 42, 0.012);
 }
 
 :root[data-palette='brown-soft'] {
@@ -89,7 +81,6 @@
   --paper-fog: #e8e2d9;
   --paper-dust: #e2e6dc;
   --paper-rule: rgba(93, 75, 56, 0.024);
-  --paper-texture-ink: rgba(93, 75, 56, 0.012);
 }
 
 :root[data-palette='gray-warm'] {
@@ -99,5 +90,4 @@
   --paper-fog: #e1e3e3;
   --paper-dust: #e8e3db;
   --paper-rule: rgba(68, 65, 61, 0.026);
-  --paper-texture-ink: rgba(68, 65, 61, 0.012);
 }

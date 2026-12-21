@@ -1,7 +1,7 @@
 export type ProjectLocale = 'zh' | 'en';
-export type ProjectText = Record<ProjectLocale, string>;
+type ProjectText = Record<ProjectLocale, string>;
 
-export interface ProjectLink {
+interface ProjectLink {
   type: 'github' | 'demo' | 'docs';
   url: string;
 }

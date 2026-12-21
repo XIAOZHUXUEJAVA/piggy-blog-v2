@@ -7,7 +7,7 @@ import type { ImageProps as NextImageProps } from 'next/image';
 
 import useImageLoadedState from '@/hooks/use-image-loaded-state';
 
-export interface ImageProps extends Omit<NextImageProps, 'src'> {
+interface ImageProps extends Omit<NextImageProps, 'src'> {
   src: string;
 }
 

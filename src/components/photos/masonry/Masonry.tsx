@@ -20,7 +20,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowLeft01Icon, ArrowRight01Icon, ArrowUpRight01Icon, Cancel01Icon } from '@hugeicons/core-free-icons';
 import './Masonry.css';
 
-export interface MasonryItem {
+interface MasonryItem {
   id: string | number;
   img: string;
   width?: number;
@@ -33,7 +33,7 @@ export interface MasonryItem {
   content?: ReactNode;
 }
 
-export interface MasonryProps {
+interface MasonryProps {
   items?: MasonryItem[];
   columns?: 'auto' | number;
   columnWidth?: number;

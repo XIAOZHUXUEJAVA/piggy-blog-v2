@@ -18,10 +18,10 @@ import './FolderFloat.css';
 
 const { Bodies, Body, Composite, Engine } = Matter;
 
-export type FolderFloatItem = string | Entry;
-export type FolderFloatTrigger = 'hover' | 'click';
+type FolderFloatItem = string | Entry;
+type FolderFloatTrigger = 'hover' | 'click';
 
-export interface FolderFloatProps {
+interface FolderFloatProps {
   items?: FolderFloatItem[];
   label?: string;
   sublabel?: string;

@@ -13,7 +13,7 @@ import {
 // Adapted from React Bits PixelSwap. See PixelSwap.LICENSE.
 import './PixelSwap.css';
 
-export interface PixelSwapProps {
+interface PixelSwapProps {
   firstContent?: ReactNode;
   secondContent?: ReactNode;
   pattern?:

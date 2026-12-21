@@ -18,7 +18,7 @@ const articleDirectory = 'src/content/blog/';
 const imageDirectory = 'public/static/images/articles/';
 export const articleImageSizeLimit = 2 * 1024 * 1024;
 
-export type ArticleErrorKey = keyof typeof import('@/messages/zh.json')['Admin']['errors'];
+type ArticleErrorKey = keyof typeof import('@/messages/zh.json')['Admin']['errors'];
 
 export class ArticleError extends Error {
   constructor(readonly key: ArticleErrorKey, readonly status = 400, readonly values?: Record<string, string>) {

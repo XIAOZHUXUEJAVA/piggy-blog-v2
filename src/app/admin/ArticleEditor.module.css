@@ -162,19 +162,11 @@ textarea.control {
   color: var(--paper-accent-hover);
 }
 
-.body,
 .preview {
   min-height: 22rem;
   border: 0;
   border-radius: 0 0 0.625rem 0.625rem;
   box-shadow: none;
-}
-
-.body {
-  scrollbar-width: thin;
-  scrollbar-color: var(--scroll-thumb) transparent;
-  vertical-align: top;
-  padding: 1rem;
 }
 
 .richEditor {
@@ -204,8 +196,7 @@ textarea.control {
   padding-inline-end: 0.35rem;
 }
 
-.toolbarGroup button,
-.editorModeSwitch button {
+.toolbarGroup button {
   display: inline-flex;
   min-width: 2rem;
   min-height: 2rem;
@@ -217,34 +208,14 @@ textarea.control {
 }
 
 .toolbarGroup button:hover:not(:disabled),
-.toolbarGroup button[aria-pressed='true'],
-.editorModeSwitch button:hover:not(:disabled),
-.editorModeSwitch button[aria-pressed='true'] {
+.toolbarGroup button[aria-pressed='true'] {
   background: var(--paper-inset);
   color: var(--paper-accent-hover);
 }
 
-.toolbarGroup button:disabled,
-.editorModeSwitch button:disabled {
+.toolbarGroup button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
-}
-
-.editorModeSwitch {
-  display: inline-flex;
-  gap: 0.125rem;
-  margin-inline-start: auto;
-  border: 1px solid var(--paper-line-hover);
-  border-radius: 0.45rem;
-  padding: 0.15rem;
-  background: var(--paper-solid);
-}
-
-.editorModeSwitch button {
-  min-width: auto;
-  padding-inline: 0.6rem;
-  font-size: 0.75rem;
-  font-weight: 600;
 }
 
 .richEditorContent {
@@ -572,7 +543,6 @@ textarea.control {
   background: var(--paper-inset);
 }
 
-.editorStatusLine,
 .editorErrorLine {
   margin: 0;
   border-bottom: 1px solid var(--paper-line-hover);
@@ -679,10 +649,6 @@ textarea.control {
   background: var(--paper-inset);
   color: var(--paper-muted);
   font-size: 0.8rem;
-}
-
-.body:not([hidden]) {
-  display: block;
 }
 
 .preview {

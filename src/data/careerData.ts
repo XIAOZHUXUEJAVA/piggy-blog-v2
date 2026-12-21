@@ -1,7 +1,7 @@
 export type CareerLocale = 'zh' | 'en';
-export type CareerText = Record<CareerLocale, string>;
+type CareerText = Record<CareerLocale, string>;
 
-export interface CareerHighlight {
+interface CareerHighlight {
   title: CareerText;
   description: CareerText;
   projectId?: string;

@@ -5,7 +5,7 @@ export function monthIndex(value: string): number {
   return year * 12 + month - 1;
 }
 
-export function currentMonthIndex(now: Date): number {
+function currentMonthIndex(now: Date): number {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: 'Asia/Shanghai',
     year: 'numeric',
@@ -26,17 +26,6 @@ export function formatDuration(months: number, locale: string): string {
   if (locale === 'zh')
     return [years ? `${years} 年` : '', remaining || !years ? `${remaining} 个月` : ''].filter(Boolean).join(' ');
   return [years ? `${years}y` : '', remaining || !years ? `${remaining}m` : ''].filter(Boolean).join(' ');
-}
-
-// Count overlapping jobs once, and exclude education and personal projects.
-export function workingMonths(entries: CareerEntry[], now: Date): number {
-  const months = new Set<number>();
-  const current = currentMonthIndex(now);
-  for (const entry of entries.filter((item) => item.kind === 'work')) {
-    const end = Math.min(entry.end ? monthIndex(entry.end) : current, current);
-    for (let month = monthIndex(entry.start); month <= end; month++) months.add(month);
-  }
-  return months.size;
 }
 
 export function formatMonth(value: string, locale: string): string {
@@ -65,38 +54,7 @@ export function stackChanges(entries: CareerEntry[]): Map<string, { name: string
   return changes;
 }
 
-export interface CareerBar {
-  entry: CareerEntry;
-  track: number;
-  left: number;
-  width: number;
-}
-
-export function careerRuler(entries: CareerEntry[], now: Date) {
-  const current = currentMonthIndex(now);
-  const sorted = [...entries]
-    .filter((entry) => monthIndex(entry.start) <= current)
-    .sort((a, b) => monthIndex(a.start) - monthIndex(b.start));
-  if (!sorted.length) return { years: [], bars: [] as CareerBar[], tracks: 0, nowLeft: 0 };
-
-  const firstYear = Math.floor(monthIndex(sorted[0].start) / 12);
-  const lastYear = Math.floor(current / 12);
-  const from = firstYear * 12;
-  const span = (lastYear - firstYear + 1) * 12;
-  const tracks: number[] = [];
-  const bars = sorted.map((entry) => {
-    const start = monthIndex(entry.start);
-    const end = Math.min(entry.end ? monthIndex(entry.end) + 1 : current + 1, current + 1);
-    let track = tracks.findIndex((trackEnd) => trackEnd <= start);
-    if (track < 0) track = tracks.length;
-    tracks[track] = end;
-    return { entry, track, left: ((start - from) / span) * 100, width: ((end - start) / span) * 100 };
-  });
-  const years = Array.from({ length: lastYear - firstYear + 1 }, (_, index) => firstYear + index);
-  return { years, bars, tracks: tracks.length, nowLeft: ((current + 1 - from) / span) * 100 };
-}
-
-export interface GraphRow {
+interface GraphRow {
   id: string;
   entry: CareerEntry;
   type: 'commit' | 'merge';
